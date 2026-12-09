@@ -1,0 +1,2180 @@
+{
+ "meta": {
+  "title": "New Molecules Digital Control Room – DEMO",
+  "disclaimer": "DEMO – fictional projects and data. Not National Gas data.",
+  "data_date": "2026-11-30",
+  "currency": "GBP thousands",
+  "months": [
+   "2026-04",
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12",
+   "2027-01",
+   "2027-02",
+   "2027-03"
+  ],
+  "actuals_to": "2026-11",
+  "seed": 2026
+ },
+ "sections": [
+  {
+   "id": "S1",
+   "name": "Section A – Northern Mainline (fictional)",
+   "type": "Repurposed",
+   "region": "Teesside",
+   "stage": "FEED",
+   "allowance_gbpk": 4200,
+   "design_partner": "A",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -1.2,
+      54.58
+     ],
+     [
+      -1.158,
+      54.4543
+     ],
+     [
+      -1.0735,
+      54.4214
+     ],
+     [
+      -1.1082,
+      54.2923
+     ],
+     [
+      -1.0265,
+      54.2721
+     ],
+     [
+      -0.9859,
+      54.214
+     ],
+     [
+      -0.95,
+      54.1
+     ]
+    ]
+   },
+   "land_access_segments": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Granted",
+    "Granted",
+    "Pending"
+   ],
+   "land_access": "Pending"
+  },
+  {
+   "id": "S2",
+   "name": "Section B – Moors Link (fictional)",
+   "type": "New build",
+   "region": "North Yorkshire",
+   "stage": "FEED",
+   "allowance_gbpk": 3600,
+   "design_partner": "A",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -0.95,
+      54.1
+     ],
+     [
+      -0.7953,
+      53.9733
+     ],
+     [
+      -0.6789,
+      53.934
+     ],
+     [
+      -0.5785,
+      53.8822
+     ],
+     [
+      -0.5132,
+      53.7452
+     ],
+     [
+      -0.3151,
+      53.7576
+     ],
+     [
+      -0.25,
+      53.62
+     ]
+    ]
+   },
+   "land_access_segments": [
+    "Pending",
+    "Pending",
+    "Granted",
+    "Granted",
+    "Granted",
+    "Granted"
+   ],
+   "land_access": "Pending"
+  },
+  {
+   "id": "S3",
+   "name": "Section C – Estuary Crossing (fictional)",
+   "type": "Repurposed",
+   "region": "Humber",
+   "stage": "Consents",
+   "allowance_gbpk": 5100,
+   "design_partner": "B",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -0.25,
+      53.62
+     ],
+     [
+      -0.2801,
+      53.5417
+     ],
+     [
+      -0.2755,
+      53.5585
+     ],
+     [
+      -0.382,
+      53.4693
+     ],
+     [
+      -0.3664,
+      53.432
+     ],
+     [
+      -0.3871,
+      53.344
+     ],
+     [
+      -0.4,
+      53.3
+     ]
+    ]
+   },
+   "land_access_segments": [
+    "Pending",
+    "Granted",
+    "Granted",
+    "Granted",
+    "Pending",
+    "Pending"
+   ],
+   "land_access": "Pending"
+  },
+  {
+   "id": "S4",
+   "name": "Section D – Southern Mainline (fictional)",
+   "type": "New build",
+   "region": "Lincolnshire",
+   "stage": "FEED",
+   "allowance_gbpk": 3900,
+   "design_partner": "B",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -0.4,
+      53.3
+     ],
+     [
+      -0.4667,
+      53.2489
+     ],
+     [
+      -0.6429,
+      53.171
+     ],
+     [
+      -0.7525,
+      53.2011
+     ],
+     [
+      -0.9236,
+      53.1022
+     ],
+     [
+      -1.0279,
+      53.0169
+     ],
+     [
+      -1.1,
+      53.0
+     ]
+    ]
+   },
+   "land_access_segments": [
+    "Granted",
+    "Refused",
+    "Refused",
+    "Granted",
+    "Pending",
+    "Pending"
+   ],
+   "land_access": "Refused"
+  },
+  {
+   "id": "S5",
+   "name": "Section E – Industrial Spur (fictional)",
+   "type": "Spur",
+   "region": "East Midlands",
+   "stage": "Feasibility",
+   "allowance_gbpk": 1500,
+   "design_partner": "A",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -1.1,
+      53.0
+     ],
+     [
+      -1.2492,
+      52.9579
+     ],
+     [
+      -1.3181,
+      52.9663
+     ],
+     [
+      -1.45,
+      52.88
+     ]
+    ]
+   },
+   "land_access_segments": [
+    "Granted",
+    "Granted",
+    "Pending"
+   ],
+   "land_access": "Pending"
+  },
+  {
+   "id": "S6",
+   "name": "Section F – CO2 Corridor Study (fictional)",
+   "type": "CO2 study",
+   "region": "Scotland",
+   "stage": "Feasibility",
+   "allowance_gbpk": 900,
+   "design_partner": "B",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.3,
+     56.2
+    ]
+   },
+   "land_access_segments": [],
+   "land_access": "N/A"
+  }
+ ],
+ "monthly_cost": [
+  {
+   "section_id": "S1",
+   "month": "2026-04",
+   "planned_gbpk": 168.0,
+   "earned_gbpk": 176.0,
+   "actual_gbpk": 225.8
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-05",
+   "planned_gbpk": 252.0,
+   "earned_gbpk": 242.8,
+   "actual_gbpk": 285.3
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-06",
+   "planned_gbpk": 294.0,
+   "earned_gbpk": 284.1,
+   "actual_gbpk": 324.4
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-07",
+   "planned_gbpk": 336.0,
+   "earned_gbpk": 331.7,
+   "actual_gbpk": 376.8
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-08",
+   "planned_gbpk": 378.0,
+   "earned_gbpk": 347.1,
+   "actual_gbpk": 374.7
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-09",
+   "planned_gbpk": 420.0,
+   "earned_gbpk": 425.1,
+   "actual_gbpk": 522.0
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-10",
+   "planned_gbpk": 420.0,
+   "earned_gbpk": 401.2,
+   "actual_gbpk": 487.0
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-11",
+   "planned_gbpk": 420.0,
+   "earned_gbpk": 399.3,
+   "actual_gbpk": 471.6
+  },
+  {
+   "section_id": "S1",
+   "month": "2026-12",
+   "planned_gbpk": 420.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S1",
+   "month": "2027-01",
+   "planned_gbpk": 378.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S1",
+   "month": "2027-02",
+   "planned_gbpk": 378.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S1",
+   "month": "2027-03",
+   "planned_gbpk": 336.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-04",
+   "planned_gbpk": 144.0,
+   "earned_gbpk": 140.0,
+   "actual_gbpk": 135.3
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-05",
+   "planned_gbpk": 216.0,
+   "earned_gbpk": 208.6,
+   "actual_gbpk": 215.5
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-06",
+   "planned_gbpk": 252.0,
+   "earned_gbpk": 264.4,
+   "actual_gbpk": 269.4
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-07",
+   "planned_gbpk": 288.0,
+   "earned_gbpk": 265.3,
+   "actual_gbpk": 244.2
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-08",
+   "planned_gbpk": 324.0,
+   "earned_gbpk": 312.6,
+   "actual_gbpk": 323.6
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-09",
+   "planned_gbpk": 360.0,
+   "earned_gbpk": 349.1,
+   "actual_gbpk": 306.8
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-10",
+   "planned_gbpk": 360.0,
+   "earned_gbpk": 371.1,
+   "actual_gbpk": 368.0
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-11",
+   "planned_gbpk": 360.0,
+   "earned_gbpk": 369.8,
+   "actual_gbpk": 373.5
+  },
+  {
+   "section_id": "S2",
+   "month": "2026-12",
+   "planned_gbpk": 360.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S2",
+   "month": "2027-01",
+   "planned_gbpk": 324.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S2",
+   "month": "2027-02",
+   "planned_gbpk": 324.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S2",
+   "month": "2027-03",
+   "planned_gbpk": 288.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-04",
+   "planned_gbpk": 204.0,
+   "earned_gbpk": 194.6,
+   "actual_gbpk": 233.8
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-05",
+   "planned_gbpk": 306.0,
+   "earned_gbpk": 288.3,
+   "actual_gbpk": 318.5
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-06",
+   "planned_gbpk": 357.0,
+   "earned_gbpk": 371.2,
+   "actual_gbpk": 468.1
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-07",
+   "planned_gbpk": 408.0,
+   "earned_gbpk": 424.4,
+   "actual_gbpk": 500.8
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-08",
+   "planned_gbpk": 459.0,
+   "earned_gbpk": 466.5,
+   "actual_gbpk": 554.8
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-09",
+   "planned_gbpk": 510.0,
+   "earned_gbpk": 483.1,
+   "actual_gbpk": 524.0
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-10",
+   "planned_gbpk": 510.0,
+   "earned_gbpk": 442.8,
+   "actual_gbpk": 478.9
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-11",
+   "planned_gbpk": 510.0,
+   "earned_gbpk": 462.5,
+   "actual_gbpk": 564.6
+  },
+  {
+   "section_id": "S3",
+   "month": "2026-12",
+   "planned_gbpk": 510.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S3",
+   "month": "2027-01",
+   "planned_gbpk": 459.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S3",
+   "month": "2027-02",
+   "planned_gbpk": 459.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S3",
+   "month": "2027-03",
+   "planned_gbpk": 408.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-04",
+   "planned_gbpk": 156.0,
+   "earned_gbpk": 131.8,
+   "actual_gbpk": 135.1
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-05",
+   "planned_gbpk": 234.0,
+   "earned_gbpk": 166.8,
+   "actual_gbpk": 155.0
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-06",
+   "planned_gbpk": 273.0,
+   "earned_gbpk": 224.8,
+   "actual_gbpk": 216.0
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-07",
+   "planned_gbpk": 312.0,
+   "earned_gbpk": 230.4,
+   "actual_gbpk": 233.8
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-08",
+   "planned_gbpk": 351.0,
+   "earned_gbpk": 279.6,
+   "actual_gbpk": 294.2
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-09",
+   "planned_gbpk": 390.0,
+   "earned_gbpk": 318.6,
+   "actual_gbpk": 346.7
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-10",
+   "planned_gbpk": 390.0,
+   "earned_gbpk": 331.0,
+   "actual_gbpk": 329.9
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-11",
+   "planned_gbpk": 390.0,
+   "earned_gbpk": 313.6,
+   "actual_gbpk": 326.8
+  },
+  {
+   "section_id": "S4",
+   "month": "2026-12",
+   "planned_gbpk": 390.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S4",
+   "month": "2027-01",
+   "planned_gbpk": 351.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S4",
+   "month": "2027-02",
+   "planned_gbpk": 351.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S4",
+   "month": "2027-03",
+   "planned_gbpk": 312.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-04",
+   "planned_gbpk": 60.0,
+   "earned_gbpk": 51.4,
+   "actual_gbpk": 54.7
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-05",
+   "planned_gbpk": 90.0,
+   "earned_gbpk": 78.5,
+   "actual_gbpk": 81.2
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-06",
+   "planned_gbpk": 105.0,
+   "earned_gbpk": 98.7,
+   "actual_gbpk": 104.6
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-07",
+   "planned_gbpk": 120.0,
+   "earned_gbpk": 121.0,
+   "actual_gbpk": 113.8
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-08",
+   "planned_gbpk": 135.0,
+   "earned_gbpk": 134.1,
+   "actual_gbpk": 128.9
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-09",
+   "planned_gbpk": 150.0,
+   "earned_gbpk": 138.7,
+   "actual_gbpk": 144.1
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-10",
+   "planned_gbpk": 150.0,
+   "earned_gbpk": 127.1,
+   "actual_gbpk": 124.9
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-11",
+   "planned_gbpk": 150.0,
+   "earned_gbpk": 143.3,
+   "actual_gbpk": 131.7
+  },
+  {
+   "section_id": "S5",
+   "month": "2026-12",
+   "planned_gbpk": 150.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S5",
+   "month": "2027-01",
+   "planned_gbpk": 135.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S5",
+   "month": "2027-02",
+   "planned_gbpk": 135.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S5",
+   "month": "2027-03",
+   "planned_gbpk": 120.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-04",
+   "planned_gbpk": 36.0,
+   "earned_gbpk": 34.2,
+   "actual_gbpk": 34.5
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-05",
+   "planned_gbpk": 54.0,
+   "earned_gbpk": 52.4,
+   "actual_gbpk": 50.9
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-06",
+   "planned_gbpk": 63.0,
+   "earned_gbpk": 71.5,
+   "actual_gbpk": 69.2
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-07",
+   "planned_gbpk": 72.0,
+   "earned_gbpk": 69.0,
+   "actual_gbpk": 67.1
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-08",
+   "planned_gbpk": 81.0,
+   "earned_gbpk": 82.7,
+   "actual_gbpk": 77.0
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-09",
+   "planned_gbpk": 90.0,
+   "earned_gbpk": 92.0,
+   "actual_gbpk": 101.0
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-10",
+   "planned_gbpk": 90.0,
+   "earned_gbpk": 99.9,
+   "actual_gbpk": 102.0
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-11",
+   "planned_gbpk": 90.0,
+   "earned_gbpk": 85.8,
+   "actual_gbpk": 91.7
+  },
+  {
+   "section_id": "S6",
+   "month": "2026-12",
+   "planned_gbpk": 90.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S6",
+   "month": "2027-01",
+   "planned_gbpk": 81.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S6",
+   "month": "2027-02",
+   "planned_gbpk": 81.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  },
+  {
+   "section_id": "S6",
+   "month": "2027-03",
+   "planned_gbpk": 72.0,
+   "earned_gbpk": null,
+   "actual_gbpk": null
+  }
+ ],
+ "milestones": [
+  {
+   "id": "M01",
+   "section_id": "S1",
+   "name": "Route options report",
+   "baseline_date": "2026-04-15",
+   "forecast_date": "2026-05-09",
+   "actual_date": "2026-05-09",
+   "slip_days": 24,
+   "status": "Complete"
+  },
+  {
+   "id": "M02",
+   "section_id": "S1",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-07-26",
+   "forecast_date": "2026-08-09",
+   "actual_date": "2026-08-09",
+   "slip_days": 14,
+   "status": "Complete"
+  },
+  {
+   "id": "M03",
+   "section_id": "S1",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-09-21",
+   "forecast_date": "2026-10-21",
+   "actual_date": "2026-10-21",
+   "slip_days": 30,
+   "status": "Complete"
+  },
+  {
+   "id": "M04",
+   "section_id": "S1",
+   "name": "Statutory consultation start",
+   "baseline_date": "2026-12-07",
+   "forecast_date": "2027-01-04",
+   "actual_date": null,
+   "slip_days": 28,
+   "status": "At risk"
+  },
+  {
+   "id": "M05",
+   "section_id": "S1",
+   "name": "Statutory consultation close",
+   "baseline_date": "2027-03-06",
+   "forecast_date": "2027-03-30",
+   "actual_date": null,
+   "slip_days": 24,
+   "status": "At risk"
+  },
+  {
+   "id": "M06",
+   "section_id": "S1",
+   "name": "Design freeze",
+   "baseline_date": "2027-06-17",
+   "forecast_date": "2027-07-24",
+   "actual_date": null,
+   "slip_days": 37,
+   "status": "Late"
+  },
+  {
+   "id": "M07",
+   "section_id": "S1",
+   "name": "Consent application submitted",
+   "baseline_date": "2027-10-15",
+   "forecast_date": "2027-11-07",
+   "actual_date": null,
+   "slip_days": 23,
+   "status": "At risk"
+  },
+  {
+   "id": "M08",
+   "section_id": "S2",
+   "name": "Route options report",
+   "baseline_date": "2026-04-17",
+   "forecast_date": "2026-05-01",
+   "actual_date": "2026-05-01",
+   "slip_days": 14,
+   "status": "Complete"
+  },
+  {
+   "id": "M09",
+   "section_id": "S2",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-07-15",
+   "forecast_date": "2026-07-15",
+   "actual_date": "2026-07-15",
+   "slip_days": 0,
+   "status": "Complete"
+  },
+  {
+   "id": "M10",
+   "section_id": "S2",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-09-28",
+   "forecast_date": "2026-10-09",
+   "actual_date": "2026-10-09",
+   "slip_days": 11,
+   "status": "Complete"
+  },
+  {
+   "id": "M11",
+   "section_id": "S2",
+   "name": "Statutory consultation start",
+   "baseline_date": "2026-11-28",
+   "forecast_date": "2026-12-07",
+   "actual_date": null,
+   "slip_days": 9,
+   "status": "At risk"
+  },
+  {
+   "id": "M12",
+   "section_id": "S2",
+   "name": "Statutory consultation close",
+   "baseline_date": "2027-03-07",
+   "forecast_date": "2027-03-08",
+   "actual_date": null,
+   "slip_days": 1,
+   "status": "At risk"
+  },
+  {
+   "id": "M13",
+   "section_id": "S2",
+   "name": "Design freeze",
+   "baseline_date": "2027-06-30",
+   "forecast_date": "2027-06-30",
+   "actual_date": null,
+   "slip_days": 0,
+   "status": "On track"
+  },
+  {
+   "id": "M14",
+   "section_id": "S2",
+   "name": "Consent application submitted",
+   "baseline_date": "2027-10-07",
+   "forecast_date": "2027-10-23",
+   "actual_date": null,
+   "slip_days": 16,
+   "status": "At risk"
+  },
+  {
+   "id": "M15",
+   "section_id": "S3",
+   "name": "Route options report",
+   "baseline_date": "2026-03-18",
+   "forecast_date": "2026-04-05",
+   "actual_date": "2026-04-05",
+   "slip_days": 18,
+   "status": "Complete"
+  },
+  {
+   "id": "M16",
+   "section_id": "S3",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-06-16",
+   "forecast_date": "2026-07-06",
+   "actual_date": "2026-07-06",
+   "slip_days": 20,
+   "status": "Complete"
+  },
+  {
+   "id": "M17",
+   "section_id": "S3",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-08-04",
+   "forecast_date": "2026-08-29",
+   "actual_date": "2026-08-29",
+   "slip_days": 25,
+   "status": "Complete"
+  },
+  {
+   "id": "M18",
+   "section_id": "S3",
+   "name": "Statutory consultation start",
+   "baseline_date": "2026-10-30",
+   "forecast_date": "2026-12-01",
+   "actual_date": null,
+   "slip_days": 32,
+   "status": "Late"
+  },
+  {
+   "id": "M19",
+   "section_id": "S3",
+   "name": "Statutory consultation close",
+   "baseline_date": "2027-01-19",
+   "forecast_date": "2027-03-05",
+   "actual_date": null,
+   "slip_days": 45,
+   "status": "Late"
+  },
+  {
+   "id": "M20",
+   "section_id": "S3",
+   "name": "Design freeze",
+   "baseline_date": "2027-05-19",
+   "forecast_date": "2027-06-22",
+   "actual_date": null,
+   "slip_days": 34,
+   "status": "Late"
+  },
+  {
+   "id": "M21",
+   "section_id": "S3",
+   "name": "Consent application submitted",
+   "baseline_date": "2027-09-05",
+   "forecast_date": "2027-10-20",
+   "actual_date": null,
+   "slip_days": 45,
+   "status": "Late"
+  },
+  {
+   "id": "M22",
+   "section_id": "S4",
+   "name": "Route options report",
+   "baseline_date": "2026-04-16",
+   "forecast_date": "2026-05-27",
+   "actual_date": "2026-05-27",
+   "slip_days": 41,
+   "status": "Complete"
+  },
+  {
+   "id": "M23",
+   "section_id": "S4",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-07-15",
+   "forecast_date": "2026-08-29",
+   "actual_date": "2026-08-29",
+   "slip_days": 45,
+   "status": "Complete"
+  },
+  {
+   "id": "M24",
+   "section_id": "S4",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-09-22",
+   "forecast_date": "2026-11-21",
+   "actual_date": "2026-11-21",
+   "slip_days": 60,
+   "status": "Complete"
+  },
+  {
+   "id": "M25",
+   "section_id": "S4",
+   "name": "Statutory consultation start",
+   "baseline_date": "2026-12-10",
+   "forecast_date": "2027-02-09",
+   "actual_date": null,
+   "slip_days": 61,
+   "status": "Late"
+  },
+  {
+   "id": "M26",
+   "section_id": "S4",
+   "name": "Statutory consultation close",
+   "baseline_date": "2027-03-01",
+   "forecast_date": "2027-05-05",
+   "actual_date": null,
+   "slip_days": 65,
+   "status": "Late"
+  },
+  {
+   "id": "M27",
+   "section_id": "S4",
+   "name": "Design freeze",
+   "baseline_date": "2027-06-25",
+   "forecast_date": "2027-09-17",
+   "actual_date": null,
+   "slip_days": 84,
+   "status": "Late"
+  },
+  {
+   "id": "M28",
+   "section_id": "S4",
+   "name": "Consent application submitted",
+   "baseline_date": "2027-10-18",
+   "forecast_date": "2028-01-15",
+   "actual_date": null,
+   "slip_days": 89,
+   "status": "Late"
+  },
+  {
+   "id": "M29",
+   "section_id": "S5",
+   "name": "Route options report",
+   "baseline_date": "2026-06-13",
+   "forecast_date": "2026-06-29",
+   "actual_date": "2026-06-29",
+   "slip_days": 16,
+   "status": "Complete"
+  },
+  {
+   "id": "M30",
+   "section_id": "S5",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-09-24",
+   "forecast_date": "2026-10-03",
+   "actual_date": "2026-10-03",
+   "slip_days": 9,
+   "status": "Complete"
+  },
+  {
+   "id": "M31",
+   "section_id": "S5",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-11-10",
+   "forecast_date": "2026-11-19",
+   "actual_date": "2026-11-19",
+   "slip_days": 9,
+   "status": "Complete"
+  },
+  {
+   "id": "M32",
+   "section_id": "S6",
+   "name": "Route options report",
+   "baseline_date": "2026-07-07",
+   "forecast_date": "2026-07-07",
+   "actual_date": "2026-07-07",
+   "slip_days": 0,
+   "status": "Complete"
+  },
+  {
+   "id": "M33",
+   "section_id": "S6",
+   "name": "Environmental surveys complete",
+   "baseline_date": "2026-09-30",
+   "forecast_date": "2026-10-02",
+   "actual_date": "2026-10-02",
+   "slip_days": 2,
+   "status": "Complete"
+  },
+  {
+   "id": "M34",
+   "section_id": "S6",
+   "name": "Preferred route selected",
+   "baseline_date": "2026-12-17",
+   "forecast_date": "2026-12-17",
+   "actual_date": null,
+   "slip_days": 0,
+   "status": "On track"
+  }
+ ],
+ "deliverables": [
+  {
+   "id": "D01",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Above-ground installation layout",
+   "due_date": "2026-07-30",
+   "submitted_date": "2026-07-27",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D02",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Cost estimate (Class 4)",
+   "due_date": "2026-09-20",
+   "submitted_date": "2026-09-17",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D03",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Environmental baseline report",
+   "due_date": "2026-10-19",
+   "submitted_date": "2026-10-18",
+   "review_status": "Comments",
+   "resubmissions": 1
+  },
+  {
+   "id": "D04",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Route corridor drawings",
+   "due_date": "2026-08-20",
+   "submitted_date": "2026-08-26",
+   "review_status": "Comments",
+   "resubmissions": 1
+  },
+  {
+   "id": "D05",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Land referencing schedule",
+   "due_date": "2026-10-13",
+   "submitted_date": "2026-10-08",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D06",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Tie-in concept design",
+   "due_date": "2026-07-14",
+   "submitted_date": "2026-07-12",
+   "review_status": "Accepted",
+   "resubmissions": 1
+  },
+  {
+   "id": "D07",
+   "section_id": "S1",
+   "partner": "A",
+   "deliverable": "Pipe material specification",
+   "due_date": "2026-08-14",
+   "submitted_date": "2026-08-10",
+   "review_status": "Accepted",
+   "resubmissions": 1
+  },
+  {
+   "id": "D08",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Pipe material specification",
+   "due_date": "2026-09-21",
+   "submitted_date": "2026-09-16",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D09",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Hydraulic model",
+   "due_date": "2026-10-08",
+   "submitted_date": "2026-10-08",
+   "review_status": "Comments",
+   "resubmissions": 2
+  },
+  {
+   "id": "D10",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Route corridor drawings",
+   "due_date": "2026-10-03",
+   "submitted_date": "2026-09-26",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D11",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Crossing method statement",
+   "due_date": "2026-05-31",
+   "submitted_date": "2026-05-27",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D12",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Tie-in concept design",
+   "due_date": "2026-07-31",
+   "submitted_date": "2026-08-30",
+   "review_status": "Comments",
+   "resubmissions": 2
+  },
+  {
+   "id": "D13",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Hazard identification report",
+   "due_date": "2026-10-25",
+   "submitted_date": "2026-10-24",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D14",
+   "section_id": "S2",
+   "partner": "A",
+   "deliverable": "Land referencing schedule",
+   "due_date": "2026-09-27",
+   "submitted_date": "2026-09-22",
+   "review_status": "Accepted",
+   "resubmissions": 1
+  },
+  {
+   "id": "D15",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Pipe material specification",
+   "due_date": "2026-09-11",
+   "submitted_date": "2026-10-03",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D16",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Environmental baseline report",
+   "due_date": "2026-07-31",
+   "submitted_date": "2026-08-27",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D17",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Hazard identification report",
+   "due_date": "2026-06-26",
+   "submitted_date": "2026-06-24",
+   "review_status": "Comments",
+   "resubmissions": 2
+  },
+  {
+   "id": "D18",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Tie-in concept design",
+   "due_date": "2026-07-05",
+   "submitted_date": "2026-07-02",
+   "review_status": "Accepted",
+   "resubmissions": 1
+  },
+  {
+   "id": "D19",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Cost estimate (Class 4)",
+   "due_date": "2026-08-31",
+   "submitted_date": "2026-09-23",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D20",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Route corridor drawings",
+   "due_date": "2026-05-23",
+   "submitted_date": "2026-05-23",
+   "review_status": "Comments",
+   "resubmissions": 2
+  },
+  {
+   "id": "D21",
+   "section_id": "S3",
+   "partner": "B",
+   "deliverable": "Consultation materials pack",
+   "due_date": "2026-07-27",
+   "submitted_date": "2026-07-22",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D22",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Geotechnical desk study",
+   "due_date": "2026-06-08",
+   "submitted_date": "2026-06-02",
+   "review_status": "Rejected",
+   "resubmissions": 2
+  },
+  {
+   "id": "D23",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Hydraulic model",
+   "due_date": "2026-06-29",
+   "submitted_date": "2026-06-25",
+   "review_status": "Accepted",
+   "resubmissions": 1
+  },
+  {
+   "id": "D24",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Consultation materials pack",
+   "due_date": "2026-07-31",
+   "submitted_date": "2026-07-24",
+   "review_status": "Comments",
+   "resubmissions": 2
+  },
+  {
+   "id": "D25",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Route corridor drawings",
+   "due_date": "2026-10-20",
+   "submitted_date": "2026-10-17",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D26",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Tie-in concept design",
+   "due_date": "2026-09-02",
+   "submitted_date": "2026-08-28",
+   "review_status": "Rejected",
+   "resubmissions": 3
+  },
+  {
+   "id": "D27",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Land referencing schedule",
+   "due_date": "2026-10-27",
+   "submitted_date": "2026-11-01",
+   "review_status": "Comments",
+   "resubmissions": 1
+  },
+  {
+   "id": "D28",
+   "section_id": "S4",
+   "partner": "B",
+   "deliverable": "Crossing method statement",
+   "due_date": "2026-07-16",
+   "submitted_date": "2026-08-04",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D29",
+   "section_id": "S5",
+   "partner": "A",
+   "deliverable": "Route corridor drawings",
+   "due_date": "2026-09-24",
+   "submitted_date": "2026-10-22",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D30",
+   "section_id": "S5",
+   "partner": "A",
+   "deliverable": "Cost estimate (Class 4)",
+   "due_date": "2026-09-10",
+   "submitted_date": "2026-09-08",
+   "review_status": "Comments",
+   "resubmissions": 1
+  },
+  {
+   "id": "D31",
+   "section_id": "S5",
+   "partner": "A",
+   "deliverable": "Hydraulic model",
+   "due_date": "2026-05-22",
+   "submitted_date": "2026-06-18",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D32",
+   "section_id": "S5",
+   "partner": "A",
+   "deliverable": "Crossing method statement",
+   "due_date": "2026-05-11",
+   "submitted_date": "2026-05-08",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D33",
+   "section_id": "S6",
+   "partner": "B",
+   "deliverable": "Cost estimate (Class 4)",
+   "due_date": "2026-08-08",
+   "submitted_date": "2026-08-11",
+   "review_status": "Rejected",
+   "resubmissions": 3
+  },
+  {
+   "id": "D34",
+   "section_id": "S6",
+   "partner": "B",
+   "deliverable": "Crossing method statement",
+   "due_date": "2026-08-31",
+   "submitted_date": "2026-08-26",
+   "review_status": "Rejected",
+   "resubmissions": 3
+  },
+  {
+   "id": "D35",
+   "section_id": "S6",
+   "partner": "B",
+   "deliverable": "Land referencing schedule",
+   "due_date": "2026-06-13",
+   "submitted_date": "2026-06-13",
+   "review_status": "Accepted",
+   "resubmissions": 0
+  },
+  {
+   "id": "D36",
+   "section_id": "S6",
+   "partner": "B",
+   "deliverable": "Environmental baseline report",
+   "due_date": "2026-06-11",
+   "submitted_date": "2026-06-21",
+   "review_status": "Comments",
+   "resubmissions": 1
+  }
+ ],
+ "risks": [
+  {
+   "id": "R01",
+   "section_id": "S1",
+   "title": "Estimate growth from crossing method change",
+   "category": "Cost",
+   "probability": 2,
+   "impact": 3,
+   "score": 6,
+   "cost_exposure_gbpk": 150,
+   "owner_role": "Commercial Manager",
+   "status": "Closed",
+   "last_reviewed": "2026-08-26"
+  },
+  {
+   "id": "R02",
+   "section_id": "S1",
+   "title": "Protected habitat on preferred route option",
+   "category": "Environmental",
+   "probability": 2,
+   "impact": 5,
+   "score": 10,
+   "cost_exposure_gbpk": 560,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-08-26"
+  },
+  {
+   "id": "R03",
+   "section_id": "S1",
+   "title": "Outage window for tie-in not available",
+   "category": "Interface",
+   "probability": 2,
+   "impact": 4,
+   "score": 8,
+   "cost_exposure_gbpk": 190,
+   "owner_role": "Interface Manager",
+   "status": "Closed",
+   "last_reviewed": "2026-10-03"
+  },
+  {
+   "id": "R04",
+   "section_id": "S1",
+   "title": "Interface date with hydrogen producer slips",
+   "category": "Interface",
+   "probability": 1,
+   "impact": 4,
+   "score": 4,
+   "cost_exposure_gbpk": 260,
+   "owner_role": "Interface Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-11-10"
+  },
+  {
+   "id": "R05",
+   "section_id": "S1",
+   "title": "Hydrogen pipe material standard not final",
+   "category": "Design change",
+   "probability": 4,
+   "impact": 4,
+   "score": 16,
+   "cost_exposure_gbpk": 220,
+   "owner_role": "Engineering Manager",
+   "status": "Open",
+   "last_reviewed": "2026-10-03"
+  },
+  {
+   "id": "R06",
+   "section_id": "S2",
+   "title": "Storage site interface requirements change",
+   "category": "Interface",
+   "probability": 3,
+   "impact": 4,
+   "score": 12,
+   "cost_exposure_gbpk": 300,
+   "owner_role": "Interface Manager",
+   "status": "Open",
+   "last_reviewed": "2026-11-10"
+  },
+  {
+   "id": "R07",
+   "section_id": "S2",
+   "title": "Hydrogen pipe material standard not final",
+   "category": "Design change",
+   "probability": 1,
+   "impact": 3,
+   "score": 3,
+   "cost_exposure_gbpk": 180,
+   "owner_role": "Engineering Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R08",
+   "section_id": "S2",
+   "title": "Compulsory acquisition powers challenged",
+   "category": "Land access",
+   "probability": 1,
+   "impact": 4,
+   "score": 4,
+   "cost_exposure_gbpk": 340,
+   "owner_role": "Land Manager",
+   "status": "Open",
+   "last_reviewed": "2026-11-25"
+  },
+  {
+   "id": "R09",
+   "section_id": "S2",
+   "title": "Estimate growth from crossing method change",
+   "category": "Cost",
+   "probability": 4,
+   "impact": 4,
+   "score": 16,
+   "cost_exposure_gbpk": 300,
+   "owner_role": "Commercial Manager",
+   "status": "Open",
+   "last_reviewed": "2026-10-28"
+  },
+  {
+   "id": "R10",
+   "section_id": "S2",
+   "title": "Outage window for tie-in not available",
+   "category": "Interface",
+   "probability": 3,
+   "impact": 3,
+   "score": 9,
+   "cost_exposure_gbpk": 150,
+   "owner_role": "Interface Manager",
+   "status": "Open",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R11",
+   "section_id": "S3",
+   "title": "Compulsory acquisition powers challenged",
+   "category": "Land access",
+   "probability": 5,
+   "impact": 2,
+   "score": 10,
+   "cost_exposure_gbpk": 130,
+   "owner_role": "Land Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R12",
+   "section_id": "S3",
+   "title": "Inflation on survey contracts above allowance",
+   "category": "Cost",
+   "probability": 2,
+   "impact": 5,
+   "score": 10,
+   "cost_exposure_gbpk": 420,
+   "owner_role": "Commercial Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-11-18"
+  },
+  {
+   "id": "R13",
+   "section_id": "S3",
+   "title": "Wintering bird survey season missed",
+   "category": "Environmental",
+   "probability": 1,
+   "impact": 3,
+   "score": 3,
+   "cost_exposure_gbpk": 170,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-08-26"
+  },
+  {
+   "id": "R14",
+   "section_id": "S3",
+   "title": "Storage site interface requirements change",
+   "category": "Interface",
+   "probability": 2,
+   "impact": 2,
+   "score": 4,
+   "cost_exposure_gbpk": 100,
+   "owner_role": "Interface Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-11-10"
+  },
+  {
+   "id": "R15",
+   "section_id": "S3",
+   "title": "Archaeology finds extend survey programme",
+   "category": "Environmental",
+   "probability": 5,
+   "impact": 4,
+   "score": 20,
+   "cost_exposure_gbpk": 370,
+   "owner_role": "Environmental Lead",
+   "status": "Closed",
+   "last_reviewed": "2026-08-26"
+  },
+  {
+   "id": "R16",
+   "section_id": "S4",
+   "title": "Repurposing integrity results require pipe replacement",
+   "category": "Design change",
+   "probability": 4,
+   "impact": 4,
+   "score": 16,
+   "cost_exposure_gbpk": 200,
+   "owner_role": "Engineering Manager",
+   "status": "Open",
+   "last_reviewed": "2026-08-26"
+  },
+  {
+   "id": "R17",
+   "section_id": "S4",
+   "title": "Outage window for tie-in not available",
+   "category": "Interface",
+   "probability": 4,
+   "impact": 4,
+   "score": 16,
+   "cost_exposure_gbpk": 260,
+   "owner_role": "Interface Manager",
+   "status": "Open",
+   "last_reviewed": "2026-09-16"
+  },
+  {
+   "id": "R18",
+   "section_id": "S4",
+   "title": "Storage site interface requirements change",
+   "category": "Interface",
+   "probability": 2,
+   "impact": 3,
+   "score": 6,
+   "cost_exposure_gbpk": 360,
+   "owner_role": "Interface Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R19",
+   "section_id": "S4",
+   "title": "Design partner resource shortfall",
+   "category": "Supply chain",
+   "probability": 2,
+   "impact": 5,
+   "score": 10,
+   "cost_exposure_gbpk": 340,
+   "owner_role": "Commercial Manager",
+   "status": "Open",
+   "last_reviewed": "2026-10-03"
+  },
+  {
+   "id": "R20",
+   "section_id": "S4",
+   "title": "Archaeology finds extend survey programme",
+   "category": "Environmental",
+   "probability": 3,
+   "impact": 5,
+   "score": 15,
+   "cost_exposure_gbpk": 570,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-11-18"
+  },
+  {
+   "id": "R21",
+   "section_id": "S5",
+   "title": "Landowner access refused for surveys",
+   "category": "Land access",
+   "probability": 2,
+   "impact": 4,
+   "score": 8,
+   "cost_exposure_gbpk": 410,
+   "owner_role": "Land Manager",
+   "status": "Open",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R22",
+   "section_id": "S5",
+   "title": "Archaeology finds extend survey programme",
+   "category": "Environmental",
+   "probability": 4,
+   "impact": 4,
+   "score": 16,
+   "cost_exposure_gbpk": 330,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-09-16"
+  },
+  {
+   "id": "R23",
+   "section_id": "S5",
+   "title": "Hydrogen pipe material standard not final",
+   "category": "Design change",
+   "probability": 2,
+   "impact": 4,
+   "score": 8,
+   "cost_exposure_gbpk": 200,
+   "owner_role": "Engineering Manager",
+   "status": "Open",
+   "last_reviewed": "2026-11-10"
+  },
+  {
+   "id": "R24",
+   "section_id": "S6",
+   "title": "Protected habitat on preferred route option",
+   "category": "Environmental",
+   "probability": 1,
+   "impact": 3,
+   "score": 3,
+   "cost_exposure_gbpk": 350,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-10-20"
+  },
+  {
+   "id": "R25",
+   "section_id": "S6",
+   "title": "Wintering bird survey season missed",
+   "category": "Environmental",
+   "probability": 3,
+   "impact": 2,
+   "score": 6,
+   "cost_exposure_gbpk": 190,
+   "owner_role": "Environmental Lead",
+   "status": "Open",
+   "last_reviewed": "2026-11-10"
+  },
+  {
+   "id": "R26",
+   "section_id": "S6",
+   "title": "Repurposing integrity results require pipe replacement",
+   "category": "Design change",
+   "probability": 4,
+   "impact": 2,
+   "score": 8,
+   "cost_exposure_gbpk": 150,
+   "owner_role": "Engineering Manager",
+   "status": "Mitigating",
+   "last_reviewed": "2026-11-18"
+  }
+ ],
+ "changes": [
+  {
+   "id": "C01",
+   "section_id": "S1",
+   "title": "Revised tie-in design for outage window",
+   "date_raised": "2026-05-22",
+   "status": "Approved",
+   "cost_impact_gbpk": 210,
+   "schedule_impact_days": 0,
+   "decision_date": "2026-06-05"
+  },
+  {
+   "id": "C02",
+   "section_id": "S1",
+   "title": "Extra ecology survey season",
+   "date_raised": "2026-05-09",
+   "status": "Under assessment",
+   "cost_impact_gbpk": 360,
+   "schedule_impact_days": 30,
+   "decision_date": null
+  },
+  {
+   "id": "C03",
+   "section_id": "S1",
+   "title": "Change crossing to trenchless method",
+   "date_raised": "2026-11-09",
+   "status": "Under assessment",
+   "cost_impact_gbpk": 330,
+   "schedule_impact_days": 0,
+   "decision_date": null
+  },
+  {
+   "id": "C04",
+   "section_id": "S2",
+   "title": "Scope transfer between sections",
+   "date_raised": "2026-06-02",
+   "status": "Approved",
+   "cost_impact_gbpk": 190,
+   "schedule_impact_days": 14,
+   "decision_date": "2026-06-19"
+  },
+  {
+   "id": "C05",
+   "section_id": "S3",
+   "title": "Relocate block valve site",
+   "date_raised": "2026-06-11",
+   "status": "Approved",
+   "cost_impact_gbpk": 110,
+   "schedule_impact_days": 0,
+   "decision_date": "2026-07-24"
+  },
+  {
+   "id": "C06",
+   "section_id": "S3",
+   "title": "Extra ecology survey season",
+   "date_raised": "2026-08-30",
+   "status": "Rejected",
+   "cost_impact_gbpk": 310,
+   "schedule_impact_days": 14,
+   "decision_date": "2026-10-08"
+  },
+  {
+   "id": "C07",
+   "section_id": "S3",
+   "title": "Update hydraulic design for new producer",
+   "date_raised": "2026-11-20",
+   "status": "Under assessment",
+   "cost_impact_gbpk": 110,
+   "schedule_impact_days": 10,
+   "decision_date": null
+  },
+  {
+   "id": "C08",
+   "section_id": "S4",
+   "title": "Additional ground investigation",
+   "date_raised": "2026-05-08",
+   "status": "Approved",
+   "cost_impact_gbpk": 320,
+   "schedule_impact_days": 0,
+   "decision_date": "2026-06-02"
+  },
+  {
+   "id": "C09",
+   "section_id": "S4",
+   "title": "Scope transfer between sections",
+   "date_raised": "2026-10-25",
+   "status": "Submitted",
+   "cost_impact_gbpk": 310,
+   "schedule_impact_days": 21,
+   "decision_date": null
+  },
+  {
+   "id": "C10",
+   "section_id": "S4",
+   "title": "Update hydraulic design for new producer",
+   "date_raised": "2026-10-08",
+   "status": "Submitted",
+   "cost_impact_gbpk": 100,
+   "schedule_impact_days": 30,
+   "decision_date": null
+  },
+  {
+   "id": "C11",
+   "section_id": "S5",
+   "title": "Revised tie-in design for outage window",
+   "date_raised": "2026-06-02",
+   "status": "Approved",
+   "cost_impact_gbpk": 40,
+   "schedule_impact_days": 0,
+   "decision_date": "2026-07-11"
+  },
+  {
+   "id": "C12",
+   "section_id": "S6",
+   "title": "Add consultation event",
+   "date_raised": "2026-06-27",
+   "status": "Approved",
+   "cost_impact_gbpk": 30,
+   "schedule_impact_days": 21,
+   "decision_date": "2026-08-03"
+  }
+ ],
+ "interfaces": [
+  {
+   "id": "I01",
+   "section_id": "S1",
+   "counterparty_type": "Hydrogen producer",
+   "description": "Producer A (fictional) – entry connection near northern terminus",
+   "need_date": "2027-06-30",
+   "status": "At risk",
+   "lat": 54.55,
+   "lng": -1.1
+  },
+  {
+   "id": "I02",
+   "section_id": "S1",
+   "counterparty_type": "Other gas network",
+   "description": "Network operator X (fictional) – shared corridor crossing",
+   "need_date": "2027-03-31",
+   "status": "In discussion",
+   "lat": 54.3,
+   "lng": -1.05
+  },
+  {
+   "id": "I03",
+   "section_id": "S2",
+   "counterparty_type": "Power station",
+   "description": "Generator Y (fictional) – offtake study",
+   "need_date": "2027-09-30",
+   "status": "Agreed",
+   "lat": 53.85,
+   "lng": -0.7
+  },
+  {
+   "id": "I04",
+   "section_id": "S3",
+   "counterparty_type": "Storage",
+   "description": "Storage operator Z (fictional) – salt cavern connection",
+   "need_date": "2027-02-28",
+   "status": "At risk",
+   "lat": 53.7,
+   "lng": -0.05
+  },
+  {
+   "id": "I05",
+   "section_id": "S3",
+   "counterparty_type": "Hydrogen producer",
+   "description": "Producer B (fictional) – estuary hub entry point",
+   "need_date": "2027-05-31",
+   "status": "In discussion",
+   "lat": 53.58,
+   "lng": -0.15
+  },
+  {
+   "id": "I06",
+   "section_id": "S4",
+   "counterparty_type": "Other gas network",
+   "description": "Distribution network W (fictional) – tie-in at southern end",
+   "need_date": "2027-01-31",
+   "status": "At risk",
+   "lat": 53.05,
+   "lng": -1.0
+  },
+  {
+   "id": "I07",
+   "section_id": "S5",
+   "counterparty_type": "Power station",
+   "description": "Industrial cluster user (fictional) – spur offtake",
+   "need_date": "2027-11-30",
+   "status": "Agreed",
+   "lat": 52.9,
+   "lng": -1.4
+  },
+  {
+   "id": "I08",
+   "section_id": "S6",
+   "counterparty_type": "Storage",
+   "description": "Offshore store operator (fictional) – CO2 export study",
+   "need_date": "2028-03-31",
+   "status": "In discussion",
+   "lat": 56.25,
+   "lng": -3.1
+  }
+ ],
+ "improvement_pipeline": [
+  {
+   "id": "P01",
+   "improvement": "Automated monthly cost report from ERP extract",
+   "area": "Cost",
+   "value": 5,
+   "effort": 2,
+   "hours_saved_per_month": 40,
+   "status": "In delivery"
+  },
+  {
+   "id": "P02",
+   "improvement": "Change request workflow with approvals",
+   "area": "Change",
+   "value": 4,
+   "effort": 3,
+   "hours_saved_per_month": 24,
+   "status": "Backlog"
+  },
+  {
+   "id": "P03",
+   "improvement": "Risk register in a shared list",
+   "area": "Risk",
+   "value": 4,
+   "effort": 1,
+   "hours_saved_per_month": 16,
+   "status": "Live"
+  },
+  {
+   "id": "P04",
+   "improvement": "Design deliverable tracker with partner",
+   "area": "Design",
+   "value": 5,
+   "effort": 3,
+   "hours_saved_per_month": 30,
+   "status": "Discovery"
+  },
+  {
+   "id": "P05",
+   "improvement": "Consultation response tracker",
+   "area": "Consents",
+   "value": 3,
+   "effort": 2,
+   "hours_saved_per_month": 20,
+   "status": "Backlog"
+  },
+  {
+   "id": "P06",
+   "improvement": "Board pack auto-generation",
+   "area": "Reporting",
+   "value": 5,
+   "effort": 4,
+   "hours_saved_per_month": 35,
+   "status": "Discovery"
+  },
+  {
+   "id": "P07",
+   "improvement": "Data quality checks on cost codes and WBS",
+   "area": "Data",
+   "value": 4,
+   "effort": 1,
+   "hours_saved_per_month": 12,
+   "status": "In delivery"
+  },
+  {
+   "id": "P08",
+   "improvement": "GIS layer for land access status",
+   "area": "Land",
+   "value": 4,
+   "effort": 2,
+   "hours_saved_per_month": 18,
+   "status": "Idea"
+  },
+  {
+   "id": "P09",
+   "improvement": "Document control status from the CDE",
+   "area": "Information",
+   "value": 3,
+   "effort": 3,
+   "hours_saved_per_month": 14,
+   "status": "Idea"
+  },
+  {
+   "id": "P10",
+   "improvement": "AI summary of monthly narratives",
+   "area": "Reporting",
+   "value": 3,
+   "effort": 2,
+   "hours_saved_per_month": 22,
+   "status": "Discovery"
+  }
+ ],
+ "data_quality": [
+  {
+   "source": "ERP cost extract",
+   "check": "Cost lines missing WBS code",
+   "fail_rate_pct": 11.8,
+   "area": "Cost"
+  },
+  {
+   "source": "ERP cost extract",
+   "check": "Accruals without commitment reference",
+   "fail_rate_pct": 6.4,
+   "area": "Cost"
+  },
+  {
+   "source": "Schedule (P6 export)",
+   "check": "Milestones without baseline",
+   "fail_rate_pct": 4.2,
+   "area": "Schedule"
+  },
+  {
+   "source": "Schedule (P6 export)",
+   "check": "Activities with open ends",
+   "fail_rate_pct": 8.9,
+   "area": "Schedule"
+  },
+  {
+   "source": "Risk register",
+   "check": "Risks not reviewed in 60 days",
+   "fail_rate_pct": 21.7,
+   "area": "Risk"
+  },
+  {
+   "source": "Risk register",
+   "check": "Risks without cost exposure",
+   "fail_rate_pct": 3.1,
+   "area": "Risk"
+  },
+  {
+   "source": "Design tracker",
+   "check": "Deliverables without review status",
+   "fail_rate_pct": 7.5,
+   "area": "Design"
+  },
+  {
+   "source": "GIS land register",
+   "check": "Parcels without access status",
+   "fail_rate_pct": 14.6,
+   "area": "Land"
+  }
+ ]
+}

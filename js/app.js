@@ -1,0 +1,358 @@
+/* app.js – loads data, computes ALL metrics once, renders panels.
+ * Every number on cards, tables, charts and assistant answers comes from DCR.M.
+ */
+(function () {
+  'use strict';
+  const DCR = (window.DCR = window.DCR || {});
+
+  // ---------- formatting helpers
+  const f = {
+    k: (v) => '£' + Math.round(v).toLocaleString('en-GB') + 'k',
+    m: (v) => '£' + (v / 1000).toFixed(2) + 'm',
+    r2: (v) => (v == null || !isFinite(v) ? '–' : v.toFixed(2)),
+    pct: (v) => (v == null || !isFinite(v) ? '–' : Math.round(v * 100) + '%'),
+    pct1: (v) => (v == null || !isFinite(v) ? '–' : (v * 100).toFixed(1) + '%'),
+    date: (s) => (s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '–'),
+    signedK: (v) => (v >= 0 ? '+' : '−') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB') + 'k',
+  };
+  DCR.fmt = f;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  DCR.esc = esc;
+
+  const RAG_COL = { Red: '#C00000', Amber: '#FFC000', Green: '#00B050' };
+  DCR.RAG_COL = RAG_COL;
+  function rag(cpi, spi) {
+    if (cpi < 0.9 || spi < 0.9) return 'Red';
+    if (cpi < 0.95 || spi < 0.95) return 'Amber';
+    return 'Green';
+  }
+  const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+  // ---------- metrics
+  function computeMetrics(d) {
+    const dataDate = d.meta.data_date;
+    const actualMonths = d.meta.months.slice(0, d.meta.months.indexOf(d.meta.actuals_to) + 1);
+    const isActual = (m) => actualMonths.includes(m);
+    const openRisk = (r) => r.status !== 'Closed';
+    const riskExp = (r) => (r.cost_exposure_gbpk * r.probability) / 5;
+
+    const sections = d.sections.map((s) => {
+      const rows = d.monthly_cost.filter((r) => r.section_id === s.id);
+      const pv = rows.filter((r) => isActual(r.month)).reduce((a, r) => a + r.planned_gbpk, 0);
+      const ev = rows.reduce((a, r) => a + (r.earned_gbpk || 0), 0);
+      const ac = rows.reduce((a, r) => a + (r.actual_gbpk || 0), 0);
+      const cpi = ev / ac, spi = ev / pv;
+      const eac = ac + (s.allowance_gbpk - ev) / cpi;
+      const ms = d.milestones.filter((m) => m.section_id === s.id);
+      const next = ms.filter((m) => !m.actual_date).sort((a, b) => a.forecast_date.localeCompare(b.forecast_date))[0] || null;
+      const risks = d.risks.filter((r) => r.section_id === s.id && openRisk(r)).sort((a, b) => b.score - a.score || b.cost_exposure_gbpk - a.cost_exposure_gbpk);
+      const ifs = d.interfaces.filter((i) => i.section_id === s.id && i.status !== 'Agreed');
+      return {
+        id: s.id, name: s.name, short: s.name.split(' – ')[0], type: s.type, region: s.region, stage: s.stage,
+        partner: s.design_partner, land_access: s.land_access,
+        allowance: s.allowance_gbpk, pv, ev, ac, cpi, spi, eac, vac: s.allowance_gbpk - eac,
+        spent_pct: ac / s.allowance_gbpk, rag: rag(cpi, spi),
+        next_milestone: next, late_milestones: ms.filter((m) => !m.actual_date && m.status === 'Late').length,
+        max_slip: Math.max(0, ...ms.filter((m) => !m.actual_date).map((m) => m.slip_days)),
+        top_risks: risks.slice(0, 3), open_risks: risks.length, open_interfaces: ifs,
+      };
+    });
+    const byId = Object.fromEntries(sections.map((s) => [s.id, s]));
+
+    // portfolio
+    const sum = (k) => sections.reduce((a, s) => a + s[k], 0);
+    const P = { allowance: sum('allowance'), pv: sum('pv'), ev: sum('ev'), ac: sum('ac'), eac: sum('eac') };
+    P.cpi = P.ev / P.ac; P.spi = P.ev / P.pv; P.vac = P.allowance - P.eac; P.spent_pct = P.ac / P.allowance;
+    P.rag = rag(P.cpi, P.spi);
+
+    // S-curve
+    const months = d.meta.months;
+    let cpv = 0, cev = 0, cac = 0;
+    const scurve = months.map((m) => {
+      const rows = d.monthly_cost.filter((r) => r.month === m);
+      cpv += rows.reduce((a, r) => a + r.planned_gbpk, 0);
+      const act = isActual(m);
+      if (act) { cev += rows.reduce((a, r) => a + r.earned_gbpk, 0); cac += rows.reduce((a, r) => a + r.actual_gbpk, 0); }
+      return { month: m, pv: cpv, ev: act ? cev : null, ac: act ? cac : null };
+    });
+
+    // deliverables by partner
+    const partners = ['A', 'B'].map((p) => {
+      const ds = d.deliverables.filter((x) => x.partner === p);
+      const submitted = ds.filter((x) => x.submitted_date);
+      const onTime = ds.filter((x) => x.submitted_date && x.submitted_date <= x.due_date);
+      const ftAccept = submitted.filter((x) => x.review_status === 'Accepted' && x.resubmissions === 0);
+      return {
+        partner: p, label: 'Design Partner ' + p, due: ds.length, submitted: submitted.length,
+        on_time_pct: onTime.length / ds.length, first_time_accept_pct: ftAccept.length / submitted.length,
+        resubmissions: ds.reduce((a, x) => a + x.resubmissions, 0),
+        rejected: ds.filter((x) => x.review_status === 'Rejected').length,
+        sections: [...new Set(ds.map((x) => x.section_id))],
+      };
+    });
+    const late = d.deliverables
+      .filter((x) => !x.submitted_date || x.submitted_date > x.due_date || x.review_status === 'Rejected')
+      .map((x) => ({ ...x, days_late: x.submitted_date ? Math.max(0, daysBetween(x.due_date, x.submitted_date)) : daysBetween(x.due_date, dataDate) }))
+      .sort((a, b) => b.days_late - a.days_late);
+    const allD = d.deliverables, allSub = allD.filter((x) => x.submitted_date);
+    const deliv = {
+      on_time_pct: allD.filter((x) => x.submitted_date && x.submitted_date <= x.due_date).length / allD.length,
+      first_time_accept_pct: allSub.filter((x) => x.review_status === 'Accepted' && x.resubmissions === 0).length / allSub.length,
+      late, partners,
+    };
+
+    // risks
+    const open = d.risks.filter(openRisk);
+    const risks = {
+      open: open.length, high: open.filter((r) => r.score >= 15).length,
+      expected_exposure: open.reduce((a, r) => a + riskExp(r), 0),
+      top10: open.slice().sort((a, b) => b.score - a.score || b.cost_exposure_gbpk - a.cost_exposure_gbpk).slice(0, 10),
+      open_list: open,
+      by_category: {},
+      stale: open.filter((r) => daysBetween(r.last_reviewed, dataDate) > 60).length,
+    };
+    open.forEach((r) => {
+      const c = (risks.by_category[r.category] = risks.by_category[r.category] || { count: 0, exposure: 0, ids: [] });
+      c.count++; c.exposure += riskExp(r); c.ids.push(r.id);
+    });
+    risks.consent = open.filter((r) => r.category === 'Consent' || r.category === 'Land access' || r.category === 'Environmental')
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+
+    // changes
+    const pending = d.changes.filter((c) => c.status === 'Submitted' || c.status === 'Under assessment');
+    const decided = d.changes.filter((c) => c.decision_date);
+    const changes = {
+      pending: pending.length, pending_cost: pending.reduce((a, c) => a + c.cost_impact_gbpk, 0),
+      approved_cost: d.changes.filter((c) => c.status === 'Approved').reduce((a, c) => a + c.cost_impact_gbpk, 0),
+      avg_days_to_decision: decided.length ? decided.reduce((a, c) => a + daysBetween(c.date_raised, c.decision_date), 0) / decided.length : null,
+      list: d.changes.slice().sort((a, b) => b.date_raised.localeCompare(a.date_raised)),
+    };
+
+    // interfaces
+    const interfaces = {
+      at_risk: d.interfaces.filter((i) => i.status === 'At risk').sort((a, b) => a.need_date.localeCompare(b.need_date)),
+      in_discussion: d.interfaces.filter((i) => i.status === 'In discussion'),
+      all: d.interfaces,
+    };
+
+    // milestones
+    const msOpen = d.milestones.filter((m) => !m.actual_date);
+    const milestones = {
+      late: msOpen.filter((m) => m.status === 'Late').sort((a, b) => b.slip_days - a.slip_days),
+      at_risk: msOpen.filter((m) => m.status === 'At risk'),
+      complete: d.milestones.filter((m) => m.actual_date).length,
+      total: d.milestones.length,
+      consent: msOpen.filter((m) => /consultation|Consent/.test(m.name)).sort((a, b) => b.slip_days - a.slip_days),
+    };
+
+    // data quality
+    const dq = d.data_quality.slice().sort((a, b) => b.fail_rate_pct - a.fail_rate_pct);
+
+    // pipeline
+    const pipeline = d.improvement_pipeline.map((p) => ({ ...p, priority: p.value * 2 - p.effort, quick_win: p.value >= 4 && p.effort <= 2 }))
+      .sort((a, b) => b.priority - a.priority || b.hours_saved_per_month - a.hours_saved_per_month);
+    const pipeSummary = {
+      total_hours: pipeline.reduce((a, p) => a + p.hours_saved_per_month, 0),
+      live_hours: pipeline.filter((p) => p.status === 'Live' || p.status === 'In delivery').reduce((a, p) => a + p.hours_saved_per_month, 0),
+      quick_wins: pipeline.filter((p) => p.quick_win),
+    };
+
+    return { dataDate, sections, byId, P, scurve, deliv, risks, changes, interfaces, milestones, dq, pipeline, pipeSummary };
+  }
+
+  // ---------- renderers
+  function kpi(label, value, sub, cls) {
+    return `<div class="kpi ${cls || ''}"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+  }
+  const ragOf = (v) => (v < 0.9 ? 'red' : v < 0.95 ? 'amber' : 'green');
+
+  function renderKPIs(M) {
+    const P = M.P;
+    document.getElementById('kpi-note').textContent = `(year to date, actuals to ${f.date(M.dataDate)}, £k)`;
+    document.getElementById('kpi-grid').innerHTML = [
+      kpi('Allowance (FY)', f.k(P.allowance), 'Regulated allowance, 6 sections'),
+      kpi('Actual cost (AC)', f.k(P.ac), 'Year to date'),
+      kpi('Earned value (EV)', f.k(P.ev), `Planned (PV) ${f.k(P.pv)}`),
+      kpi('CPI', f.r2(P.cpi), 'EV ÷ AC', ragOf(P.cpi)),
+      kpi('SPI', f.r2(P.spi), 'EV ÷ PV to date', ragOf(P.spi)),
+      kpi('EAC', f.k(P.eac), `VAC ${f.signedK(P.vac)}`, P.vac < 0 ? 'red' : 'green'),
+      kpi('Allowance spent', f.pct(P.spent_pct), `${f.k(P.allowance - P.ac)} remaining`),
+      kpi('Open risks', M.risks.open, `${M.risks.high} high (≥15) · exp. ${f.k(M.risks.expected_exposure)}`, M.risks.high ? 'amber' : ''),
+      kpi('Pending changes', M.changes.pending, `${f.k(M.changes.pending_cost)} cost impact`, M.changes.pending > 3 ? 'amber' : ''),
+    ].join('');
+  }
+
+  function renderSectionTable(M) {
+    const rows = M.sections.map((s) => `<tr class="clickable" data-sid="${s.id}">
+      <td>${esc(s.short)}</td><td>${esc(s.stage)}</td>
+      <td class="num">${f.k(s.allowance)}</td><td class="num">${f.k(s.ac)}</td>
+      <td class="num">${f.r2(s.cpi)}</td><td class="num">${f.r2(s.spi)}</td>
+      <td class="num">${f.k(s.eac)}</td><td class="num">${f.signedK(s.vac)}</td>
+      <td><span class="rag ${s.rag}">${s.rag}</span></td></tr>`).join('');
+    const P = M.P;
+    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th class="num">Allowance</th><th class="num">AC</th><th class="num">CPI</th><th class="num">SPI</th><th class="num">EAC</th><th class="num">VAC</th><th>RAG</th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:700"><td>Portfolio</td><td></td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
+    bindSectionClicks(document.getElementById('section-table'));
+  }
+
+  function bindSectionClicks(root) {
+    root.querySelectorAll('[data-sid]').forEach((el) =>
+      el.addEventListener('click', () => {
+        DCR.map && DCR.map.select(el.dataset.sid);
+        document.getElementById('map-section').scrollIntoView();
+      }));
+  }
+
+  function renderTimeline(M, d) {
+    const W = 1200, rowH = 46, left = 190, right = 20, top = 26;
+    const t0 = new Date('2026-04-01'), t1 = new Date('2028-03-31');
+    const x = (s) => left + ((new Date(s) - t0) / (t1 - t0)) * (W - left - right);
+    const H = top + rowH * M.sections.length + 10;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Milestone timeline">`;
+    // month gridlines
+    for (let dt = new Date(t0); dt <= t1; dt.setMonth(dt.getMonth() + 3)) {
+      const iso = dt.toISOString().slice(0, 10), xx = x(iso);
+      svg += `<line x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H}" stroke="#EEF0F2"/>`;
+      svg += `<text class="axis" x="${xx}" y="14" text-anchor="middle">${dt.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })}</text>`;
+    }
+    const xt = x(M.dataDate);
+    svg += `<line x1="${xt}" x2="${xt}" y1="${top - 8}" y2="${H}" stroke="#111827" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    M.sections.forEach((s, i) => {
+      const y = top + i * rowH + rowH / 2;
+      svg += `<rect x="0" y="${y - rowH / 2 + 2}" width="${W}" height="${rowH - 4}" fill="${i % 2 ? '#fff' : '#FAFBFB'}" opacity=".7"/>`;
+      svg += `<circle cx="10" cy="${y}" r="5" fill="${RAG_COL[s.rag]}"/>`;
+      svg += `<text class="row-label" data-sid="${s.id}" x="22" y="${y + 4}">${esc(s.short)} · ${esc(s.stage)}</text>`;
+      d.milestones.filter((m) => m.section_id === s.id).forEach((m, j) => {
+        const xb = x(m.baseline_date), xf = x(m.forecast_date);
+        const slipped = m.slip_days > 0 && !m.actual_date && m.slip_days >= 1;
+        const done = !!m.actual_date;
+        const col = slipped ? (m.slip_days >= 30 ? '#C00000' : '#E07A00') : '#0F766E';
+        const dy = (j % 2 ? 7 : -7);
+        svg += `<line x1="${xb}" x2="${xf}" y1="${y + dy}" y2="${y + dy}" stroke="${slipped ? col : '#9CA3AF'}" stroke-width="2"/>`;
+        svg += `<rect x="${xb - 4}" y="${y + dy - 4}" width="8" height="8" transform="rotate(45 ${xb} ${y + dy})" fill="#fff" stroke="#6B7280" stroke-width="1.5"><title>${esc(m.name)} – baseline ${f.date(m.baseline_date)}</title></rect>`;
+        svg += `<rect x="${xf - 5}" y="${y + dy - 5}" width="10" height="10" transform="rotate(45 ${xf} ${y + dy})" fill="${done ? (m.slip_days > 0 ? '#9CA3AF' : '#0F766E') : col}" opacity="${done ? 0.7 : 1}"><title>${esc(s.short)}: ${esc(m.name)}
+Baseline ${f.date(m.baseline_date)} · ${done ? 'Actual ' + f.date(m.actual_date) : 'Forecast ' + f.date(m.forecast_date)}
+Slip ${m.slip_days} days · ${m.status}</title></rect>`;
+      });
+    });
+    svg += '</svg>';
+    const el = document.getElementById('timeline');
+    el.innerHTML = svg + `<p class="note">Hover a diamond for detail. ${M.milestones.late.length} open milestones are 30+ days late; ${M.milestones.at_risk.length} more are slipping. Completed milestones are greyed.</p>`;
+    bindSectionClicks(el);
+  }
+
+  function renderPartners(M) {
+    document.getElementById('partner-kpis').innerHTML = M.deliv.partners.map((p) => `<div class="pk"><b>${p.label}</b>
+      <div><span>On time</span><span>${f.pct(p.on_time_pct)}</span></div>
+      <div><span>First-time acceptance</span><span>${f.pct(p.first_time_accept_pct)}</span></div>
+      <div><span>Resubmissions</span><span>${p.resubmissions}</span></div>
+      <div><span>Deliverables due</span><span>${p.due}</span></div></div>`).join('');
+    const rows = M.deliv.late.slice(0, 14).map((x) => {
+      const cls = x.review_status === 'Rejected' ? 'bad' : x.review_status === 'Comments' ? 'warn' : x.review_status === 'Accepted' ? 'good' : '';
+      return `<tr class="clickable" data-sid="${x.section_id}"><td>${x.id}</td><td>${M.byId[x.section_id].short}</td><td>${x.partner}</td><td class="wrap">${esc(x.deliverable)}</td><td>${f.date(x.due_date)}</td><td class="num">${x.days_late}</td><td><span class="pill ${cls}">${x.review_status}</span></td></tr>`;
+    }).join('');
+    const t = document.getElementById('deliv-table');
+    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Partner</th><th>Deliverable</th><th>Due</th><th class="num">Days late</th><th>Review</th></tr></thead><tbody>${rows}</tbody>`;
+    bindSectionClicks(t);
+  }
+
+  let heatSel = null;
+  function heatColour(score) {
+    if (score >= 15) return '#F4B6B6';
+    if (score >= 8) return '#FFE7A3';
+    return '#C9EED9';
+  }
+  function renderHeat(M) {
+    const cells = [];
+    for (let p = 5; p >= 1; p--) {
+      cells.push(`<div class="axis-lab">${p}</div>`);
+      for (let i = 1; i <= 5; i++) {
+        const n = M.risks.open_list.filter((r) => r.probability === p && r.impact === i).length;
+        const sel = heatSel && heatSel.p === p && heatSel.i === i ? ' sel' : '';
+        cells.push(`<div class="cell${n ? '' : ' empty'}${sel}" data-p="${p}" data-i="${i}" style="background:${heatColour(p * i)}" title="P${p} × I${i} = ${p * i}">${n || ''}</div>`);
+      }
+    }
+    cells.push('<div></div>');
+    for (let i = 1; i <= 5; i++) cells.push(`<div class="axis-lab">${i}</div>`);
+    const h = document.getElementById('heatmap');
+    h.innerHTML = cells.join('');
+    h.querySelectorAll('.cell:not(.empty)').forEach((c) => c.addEventListener('click', () => {
+      const p = +c.dataset.p, i = +c.dataset.i;
+      heatSel = heatSel && heatSel.p === p && heatSel.i === i ? null : { p, i };
+      renderHeat(M); renderRiskTable(M);
+    }));
+  }
+
+  function renderRiskTable(M) {
+    let list = M.risks.top10, title = 'Top 10 risks (by score)';
+    if (heatSel) {
+      list = M.risks.open_list.filter((r) => r.probability === heatSel.p && r.impact === heatSel.i);
+      title = `Risks at probability ${heatSel.p} × impact ${heatSel.i}`;
+    }
+    document.getElementById('risk-list-title').innerHTML = esc(title) + (heatSel ? ' <button class="link-btn" id="clear-heat">clear filter</button>' : '');
+    const rows = list.map((r) => `<tr class="clickable" data-sid="${r.section_id}"><td>${r.id}</td><td>${M.byId[r.section_id].short}</td><td class="wrap">${esc(r.title)}</td><td>${r.category}</td><td class="num"><b>${r.score}</b></td><td class="num">${f.k(r.cost_exposure_gbpk)}</td><td>${r.owner_role}</td><td>${r.status}</td></tr>`).join('');
+    const t = document.getElementById('risk-table');
+    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Risk</th><th>Category</th><th class="num">Score</th><th class="num">Exposure</th><th>Owner</th><th>Status</th></tr></thead><tbody>${rows}</tbody>`;
+    bindSectionClicks(t);
+    const c = document.getElementById('clear-heat');
+    if (c) c.addEventListener('click', () => { heatSel = null; renderHeat(M); renderRiskTable(M); });
+  }
+
+  function renderChanges(M) {
+    const C = M.changes;
+    document.getElementById('change-kpis').innerHTML = `<span>Pending <b>${C.pending}</b></span><span>Approved cost impact <b>${f.k(C.approved_cost)}</b></span><span>Avg days to decision <b>${C.avg_days_to_decision == null ? '–' : Math.round(C.avg_days_to_decision)}</b></span>`;
+    const cls = { Approved: 'good', Rejected: 'bad', 'Under assessment': 'warn', Submitted: 'warn' };
+    const t = document.getElementById('change-table');
+    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Change</th><th>Raised</th><th>Status</th><th class="num">Cost</th><th class="num">Days</th></tr></thead><tbody>${C.list.map((c) =>
+      `<tr class="clickable" data-sid="${c.section_id}"><td>${c.id}</td><td>${M.byId[c.section_id].short}</td><td class="wrap">${esc(c.title)}</td><td>${f.date(c.date_raised)}</td><td><span class="pill ${cls[c.status]}">${c.status}</span></td><td class="num">${f.k(c.cost_impact_gbpk)}</td><td class="num">${c.schedule_impact_days}</td></tr>`).join('')}</tbody>`;
+    bindSectionClicks(t);
+
+    const it = document.getElementById('interface-table');
+    const ifs = M.interfaces.at_risk.concat(M.interfaces.in_discussion);
+    it.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Counterparty</th><th>Description</th><th>Need date</th><th>Status</th></tr></thead><tbody>${ifs.map((i) =>
+      `<tr class="clickable" data-sid="${i.section_id}"><td>${i.id}</td><td>${M.byId[i.section_id].short}</td><td>${i.counterparty_type}</td><td class="wrap">${esc(i.description)}</td><td>${f.date(i.need_date)}</td><td><span class="pill ${i.status === 'At risk' ? 'bad' : 'warn'}">${i.status}</span></td></tr>`).join('')}</tbody>`;
+    bindSectionClicks(it);
+  }
+
+  function renderQuality(M) {
+    document.getElementById('dq-list').innerHTML = M.dq.slice(0, 3).map((q) => `<li><b>${q.fail_rate_pct}%</b> – ${esc(q.check)} <span class="muted">(${esc(q.source)})</span></li>`).join('');
+  }
+
+  function renderPipeline(M) {
+    const cls = { Live: 'good', 'In delivery': 'good', Backlog: 'warn', Discovery: 'warn', Idea: '' };
+    document.getElementById('pipeline-table').innerHTML = `<thead><tr><th>#</th><th>Improvement</th><th>Area</th><th class="num">Value</th><th class="num">Effort</th><th class="num">Priority</th><th class="num">Hrs/mo</th><th>Status</th></tr></thead><tbody>${M.pipeline.map((p, i) =>
+      `<tr><td>${i + 1}</td><td class="wrap">${esc(p.improvement)}${p.quick_win ? ' <span class="pill good">quick win</span>' : ''}</td><td>${p.area}</td><td class="num">${p.value}</td><td class="num">${p.effort}</td><td class="num"><b>${p.priority}</b></td><td class="num">${p.hours_saved_per_month}</td><td><span class="pill ${cls[p.status]}">${p.status}</span></td></tr>`).join('')}
+      <tr style="font-weight:700"><td></td><td>Total if all delivered</td><td></td><td></td><td></td><td></td><td class="num">${M.pipeSummary.total_hours}</td><td></td></tr></tbody>`;
+  }
+
+  // ---------- boot
+  async function boot() {
+    let data;
+    try {
+      const res = await fetch('data/data.json', { cache: 'no-cache' });
+      data = await res.json();
+    } catch (e) {
+      document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
+      throw e;
+    }
+    DCR.data = data;
+    const M = (DCR.M = computeMetrics(data));
+    document.getElementById('data-date').textContent = `Hydrogen & CO2 FEED portfolio (fictional) · data date ${f.date(M.dataDate)} · £k`;
+
+    renderKPIs(M);
+    renderSectionTable(M);
+    renderTimeline(M, data);
+    renderPartners(M);
+    renderHeat(M);
+    renderRiskTable(M);
+    renderChanges(M);
+    renderQuality(M);
+    renderPipeline(M);
+
+    // each module guarded so one failure (e.g. CDN offline) does not stop the rest
+    try { DCR.initMap && DCR.initMap(data, M); } catch (e) { console.error('map', e); }
+    try { DCR.initCharts && DCR.initCharts(M); } catch (e) { console.error('charts', e); }
+    try { DCR.initAssistant && DCR.initAssistant(M); } catch (e) { console.error('assistant', e); }
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();

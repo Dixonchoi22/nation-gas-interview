@@ -1,0 +1,184 @@
+/* assistant.js – AI assistant panel.
+ * Mode A (default): offline. Pre-written answers built at runtime from DCR.M, so numbers always match the dashboard.
+ * Mode B (optional): live call to the Claude Messages API with a key the user pastes at demo time.
+ *   The key lives in a JS variable only: never localStorage, never committed, gone on reload.
+ */
+(function () {
+  'use strict';
+  const DCR = (window.DCR = window.DCR || {});
+  const MODEL = 'claude-sonnet-5-5'; // change here if needed
+  const SYSTEM_PROMPT = 'You are a project controls assistant for a fictional demo portfolio. Answer only from the JSON provided. Never calculate new numbers; quote the metrics given. If the data does not answer the question, say so. Reply as JSON: {"answer": string, "section_ids": string[]}. Keep answers under 120 words.';
+
+  let apiKey = ''; // in-memory only
+
+  DCR.initAssistant = function (M) {
+    const f = DCR.fmt, esc = DCR.esc;
+    const name = (id) => M.byId[id].short;
+    const list = (arr) => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+
+    // ---------- offline answers (template strings over computed metrics)
+    const QUESTIONS = [
+      {
+        q: 'Which sections are over cost or behind schedule?',
+        a() {
+          const over = M.sections.filter((s) => s.cpi < 0.95);
+          const behind = M.sections.filter((s) => s.spi < 0.95);
+          const lines = [];
+          over.forEach((s) => lines.push(`• ${s.short} is over cost: CPI ${f.r2(s.cpi)}, EAC ${f.k(s.eac)} vs allowance ${f.k(s.allowance)} (VAC ${f.signedK(s.vac)}). RAG ${s.rag}.`));
+          behind.forEach((s) => lines.push(`• ${s.short} is behind schedule: SPI ${f.r2(s.spi)}${s.max_slip ? `, worst open milestone slip ${s.max_slip} days` : ''}. RAG ${s.rag}.`));
+          lines.push(`Portfolio: CPI ${f.r2(M.P.cpi)}, SPI ${f.r2(M.P.spi)}, EAC ${f.k(M.P.eac)} against ${f.k(M.P.allowance)} allowance.`);
+          return { answer: lines.join('\n'), ids: [...new Set(over.concat(behind).map((s) => s.id))] };
+        },
+      },
+      {
+        q: 'What are the top consent risks?',
+        a() {
+          const rs = M.risks.consent.slice(0, 4);
+          const ms = M.milestones.consent.slice(0, 2);
+          const lines = rs.map((r) => `• ${r.id} ${r.title} (${name(r.section_id)}, ${r.category}) – score ${r.score}, exposure ${f.k(r.cost_exposure_gbpk)}, owner ${r.owner_role}.`);
+          if (ms.length) lines.push(`Consent milestones most at risk: ${ms.map((m) => `${m.name} on ${name(m.section_id)} (+${m.slip_days} days)`).join('; ')}.`);
+          return { answer: lines.join('\n'), ids: [...new Set(rs.map((r) => r.section_id).concat(ms.map((m) => m.section_id)))] };
+        },
+      },
+      {
+        q: 'Which design partner deliverables are late?',
+        a() {
+          const late = M.deliv.late.filter((x) => x.days_late > 0);
+          const top = late.slice(0, 5);
+          const pa = M.deliv.partners;
+          const lines = [`${late.length} deliverables were late or are overdue. Partner A on time ${f.pct(pa[0].on_time_pct)}, first-time acceptance ${f.pct(pa[0].first_time_accept_pct)}; Partner B on time ${f.pct(pa[1].on_time_pct)}, first-time acceptance ${f.pct(pa[1].first_time_accept_pct)}.`];
+          top.forEach((x) => lines.push(`• ${x.id} ${x.deliverable} – ${name(x.section_id)}, Partner ${x.partner}, ${x.days_late} days late, ${x.review_status}.`));
+          return { answer: lines.join('\n'), ids: [...new Set(top.map((x) => x.section_id))] };
+        },
+      },
+      {
+        q: 'Which interfaces could delay the programme?',
+        a() {
+          const ifs = M.interfaces.at_risk;
+          const lines = [`${ifs.length} interfaces are At risk and ${M.interfaces.in_discussion.length} are still In discussion.`];
+          ifs.forEach((i) => lines.push(`• ${i.id} ${i.counterparty_type} on ${name(i.section_id)} – need date ${f.date(i.need_date)}: ${i.description}.`));
+          return { answer: lines.join('\n'), ids: [...new Set(ifs.map((i) => i.section_id))] };
+        },
+      },
+      {
+        q: 'Where is our data quality weakest?',
+        a() {
+          const top = M.dq.slice(0, 3);
+          const lines = top.map((q) => `• ${q.check} – ${q.fail_rate_pct}% fail (${q.source}).`);
+          lines.push(`${M.risks.stale} open risks have not been reviewed in 60 days. Fixing these at source is cheaper than fixing the report each month; P07 (data quality checks on cost codes and WBS) is a quick win in the improvement pipeline.`);
+          const landIds = M.sections.filter((s) => s.land_access === 'Refused' || s.land_access === 'Pending').map((s) => s.id);
+          return { answer: lines.join('\n'), ids: top.some((q) => q.area === 'Land') ? landIds : [] };
+        },
+      },
+      {
+        q: 'Write a 5-line summary for the monthly board report.',
+        a() {
+          const red = M.sections.filter((s) => s.rag === 'Red');
+          const pa = M.deliv.partners;
+          const worstP = pa[0].on_time_pct < pa[1].on_time_pct ? pa[0] : pa[1];
+          const lines = [
+            `1. Cost: ${f.k(M.P.ac)} spent of ${f.k(M.P.allowance)} allowance (${f.pct(M.P.spent_pct)}); CPI ${f.r2(M.P.cpi)}, forecast EAC ${f.k(M.P.eac)} (VAC ${f.signedK(M.P.vac)}).`,
+            `2. Schedule: SPI ${f.r2(M.P.spi)}; ${M.milestones.late.length} open milestones are 30+ days late, ${M.milestones.complete} of ${M.milestones.total} complete.`,
+            `3. Hotspots: ${list(red.map((s) => `${s.short} (CPI ${f.r2(s.cpi)}, SPI ${f.r2(s.spi)})`))} are Red.`,
+            `4. Risk & change: ${M.risks.open} open risks, ${M.risks.high} high, expected exposure ${f.k(M.risks.expected_exposure)}; ${M.changes.pending} changes pending (${f.k(M.changes.pending_cost)}).`,
+            `5. Supply chain & interfaces: ${worstP.label} on time ${f.pct(worstP.on_time_pct)}; ${M.interfaces.at_risk.length} interfaces At risk.`,
+          ];
+          return { answer: lines.join('\n'), ids: red.map((s) => s.id) };
+        },
+      },
+    ];
+
+    // ---------- compact metrics JSON for Mode B (no raw rows)
+    function compactMetrics() {
+      const r2 = (v) => Math.round(v * 100) / 100, k = (v) => Math.round(v);
+      return {
+        note: 'Fictional demo data. Money in GBP thousands.',
+        data_date: M.dataDate,
+        portfolio: { allowance: k(M.P.allowance), pv: k(M.P.pv), ev: k(M.P.ev), ac: k(M.P.ac), cpi: r2(M.P.cpi), spi: r2(M.P.spi), eac: k(M.P.eac), vac: k(M.P.vac), allowance_spent_pct: Math.round(M.P.spent_pct * 100), rag: M.P.rag },
+        sections: M.sections.map((s) => ({ id: s.id, name: s.name, type: s.type, region: s.region, stage: s.stage, design_partner: s.partner, land_access: s.land_access, allowance: k(s.allowance), ac: k(s.ac), ev: k(s.ev), cpi: r2(s.cpi), spi: r2(s.spi), eac: k(s.eac), vac: k(s.vac), allowance_spent_pct: Math.round(s.spent_pct * 100), rag: s.rag, next_milestone: s.next_milestone && { name: s.next_milestone.name, forecast: s.next_milestone.forecast_date, slip_days: s.next_milestone.slip_days }, top_risks: s.top_risks.map((r) => ({ id: r.id, title: r.title, score: r.score, category: r.category })), open_interfaces: s.open_interfaces.map((i) => ({ id: i.id, type: i.counterparty_type, need_date: i.need_date, status: i.status })) })),
+        late_milestones: M.milestones.late.map((m) => ({ section_id: m.section_id, name: m.name, slip_days: m.slip_days, forecast: m.forecast_date })),
+        design_partners: M.deliv.partners.map((p) => ({ partner: p.label, on_time_pct: Math.round(p.on_time_pct * 100), first_time_acceptance_pct: Math.round(p.first_time_accept_pct * 100), resubmissions: p.resubmissions })),
+        late_deliverables: M.deliv.late.slice(0, 10).map((x) => ({ id: x.id, section_id: x.section_id, partner: x.partner, deliverable: x.deliverable, days_late: x.days_late, review_status: x.review_status })),
+        risks: { open: M.risks.open, high: M.risks.high, expected_exposure: k(M.risks.expected_exposure), not_reviewed_60_days: M.risks.stale, top10: M.risks.top10.map((r) => ({ id: r.id, section_id: r.section_id, title: r.title, category: r.category, score: r.score, exposure: r.cost_exposure_gbpk, status: r.status })) },
+        changes: { pending: M.changes.pending, pending_cost: M.changes.pending_cost, approved_cost: M.changes.approved_cost, avg_days_to_decision: M.changes.avg_days_to_decision && Math.round(M.changes.avg_days_to_decision) },
+        interfaces_at_risk: M.interfaces.at_risk.map((i) => ({ id: i.id, section_id: i.section_id, type: i.counterparty_type, need_date: i.need_date, description: i.description })),
+        data_quality: M.dq,
+        improvement_pipeline: M.pipeline.map((p) => ({ id: p.id, improvement: p.improvement, value: p.value, effort: p.effort, priority: p.priority, hours_saved_per_month: p.hours_saved_per_month, status: p.status, quick_win: p.quick_win })),
+      };
+    }
+
+    // ---------- UI
+    const panel = document.getElementById('assistant-panel');
+    const out = document.getElementById('ap-answer');
+    const qBox = document.getElementById('ap-questions');
+    document.getElementById('assistant-fab').addEventListener('click', () => { panel.hidden = !panel.hidden; });
+    document.getElementById('assistant-close').addEventListener('click', () => { panel.hidden = true; });
+
+    qBox.innerHTML = QUESTIONS.map((x, i) => `<button data-i="${i}">${esc(x.q)}</button>`).join('');
+    qBox.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
+
+    const keyInput = document.getElementById('api-key');
+    keyInput.addEventListener('input', () => { apiKey = keyInput.value.trim(); });
+    document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
+      document.getElementById('ap-live').hidden = mode() !== 'live';
+    }));
+    const mode = () => document.querySelector('input[name=mode]:checked').value;
+
+    document.getElementById('ask-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('ask-input').value.trim();
+      if (q) ask(q);
+    });
+
+    function show(q, answer, ids, note) {
+      const idTxt = ids.length ? `Highlighted on map: ${ids.map((id) => M.byId[id] ? M.byId[id].short : id).join(', ')}` : 'No sections to highlight.';
+      out.innerHTML = `<div class="q">${esc(q)}</div><pre>${esc(answer)}</pre><div class="ids">${esc(idTxt)}</div>${note ? `<div class="warn">${esc(note)}</div>` : ''}`;
+      if (DCR.map) {
+        if (ids.length) { DCR.map.highlight(ids); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' }); }
+        else DCR.map.reset();
+      }
+    }
+
+    function offline(q, note) {
+      const hit = QUESTIONS.find((x) => x.q === q);
+      if (!hit) { show(q, 'Offline mode only answers the six example questions. Switch to Live mode for free-text questions.', [], note); return; }
+      const r = hit.a();
+      show(q, r.answer, r.ids, note);
+    }
+
+    async function ask(q) {
+      if (mode() !== 'live') return offline(q);
+      if (!apiKey) return offline(q, 'Live mode needs an API key – showing the offline answer.');
+      out.innerHTML = `<div class="q">${esc(q)}</div><p class="muted">Asking Claude…</p>`;
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            max_tokens: 800,
+            system: SYSTEM_PROMPT,
+            messages: [{ role: 'user', content: `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}` }],
+          }),
+        });
+        if (!res.ok) throw new Error('API error ' + res.status);
+        const body = await res.json();
+        const text = (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+        const m = text.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error('Reply was not JSON');
+        const parsed = JSON.parse(m[0]);
+        if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
+        const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
+        show(q, parsed.answer, ids, 'Live answer from Claude, grounded in the computed metrics JSON.');
+      } catch (err) {
+        console.warn(err);
+        offline(q, `Live mode failed (${err.message}). Showing offline answer.`);
+      }
+    }
+  };
+})();

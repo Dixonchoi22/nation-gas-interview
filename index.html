@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Molecules Digital Control Room – DEMO</title>
+<meta name="description" content="Interview demo dashboard. Fictional projects and data.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
+
+<header class="topbar">
+  <div class="title-wrap">
+    <h1>New Molecules Digital Control Room – DEMO</h1>
+    <span class="subtitle" id="data-date">Hydrogen &amp; CO2 FEED portfolio (fictional)</span>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#map-section">Map</a>
+    <a href="#kpis">KPIs</a>
+    <a href="#cost">Cost &amp; schedule</a>
+    <a href="#milestones">Consents</a>
+    <a href="#partners">Design partners</a>
+    <a href="#risk">Risk &amp; change</a>
+    <a href="#quality">Info quality</a>
+    <a href="#pipeline">Improvements</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 2. Map -->
+  <section id="map-section" class="panel map-panel">
+    <div class="map-wrap">
+      <div id="map" aria-label="Illustrative map of fictional sections"></div>
+      <div class="layer-toggles" id="layer-toggles">
+        <strong>Layers</strong>
+        <label><input type="checkbox" data-layer="sections" checked> Sections (RAG)</label>
+        <label><input type="checkbox" data-layer="land"> Land access status</label>
+        <label><input type="checkbox" data-layer="interfaces" checked> Interfaces</label>
+        <label><input type="checkbox" data-layer="risks"> Risks (sized by score)</label>
+        <div class="legend" id="map-legend"></div>
+      </div>
+      <aside class="side-card" id="side-card" hidden>
+        <button class="close" id="side-close" aria-label="Close">×</button>
+        <div id="side-content"></div>
+      </aside>
+    </div>
+    <p class="caption">Illustrative routes, not real alignments. Basemap © OpenStreetMap contributors © CARTO.</p>
+  </section>
+
+  <!-- 3. KPIs -->
+  <section id="kpis" class="panel">
+    <h2>Portfolio KPIs <span class="muted" id="kpi-note"></span></h2>
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </section>
+
+  <!-- 4. Cost & schedule -->
+  <section id="cost" class="panel">
+    <h2>Cost &amp; schedule</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>S-curve – cumulative PV, EV, AC (£k)</h3>
+        <div class="chart-box"><canvas id="scurve"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Sections – earned value</h3>
+        <div class="table-wrap"><table id="section-table" class="data"></table></div>
+        <p class="note">RAG: Red if CPI or SPI &lt; 0.90; Amber if &lt; 0.95; else Green. EAC = AC + (Allowance − EV) / CPI.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Milestones -->
+  <section id="milestones" class="panel">
+    <h2>Consents &amp; milestones</h2>
+    <div class="card">
+      <div class="timeline-legend">
+        <span><i class="tl-base"></i> Baseline</span>
+        <span><i class="tl-fc"></i> Forecast / actual (on time)</span>
+        <span><i class="tl-fc slip"></i> Forecast slipped</span>
+        <span><i class="tl-today"></i> Data date</span>
+      </div>
+      <div id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- 6. Partners -->
+  <section id="partners" class="panel">
+    <h2>Design partner performance</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>On-time and first-time acceptance</h3>
+        <div class="partner-kpis" id="partner-kpis"></div>
+        <div class="chart-box short"><canvas id="partner-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Late or rejected deliverables</h3>
+        <div class="table-wrap"><table id="deliv-table" class="data"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Risk & change -->
+  <section id="risk" class="panel">
+    <h2>Risk &amp; change</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Risk heat map <span class="muted">(open &amp; mitigating – click a cell to filter)</span></h3>
+        <div class="heat-wrap">
+          <div class="heat-ylabel">Probability →</div>
+          <div class="heat" id="heatmap"></div>
+        </div>
+        <div class="heat-xlabel">Impact →</div>
+      </div>
+      <div class="card">
+        <h3 id="risk-list-title">Top 10 risks</h3>
+        <div class="table-wrap tall"><table id="risk-table" class="data"></table></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Change log</h3>
+        <div class="mini-kpis" id="change-kpis"></div>
+        <div class="table-wrap"><table id="change-table" class="data"></table></div>
+      </div>
+      <div class="card">
+        <h3>Interfaces at risk</h3>
+        <div class="table-wrap"><table id="interface-table" class="data"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Info quality -->
+  <section id="quality" class="panel">
+    <h2>Information quality</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Automated data quality checks – fail rate %</h3>
+        <div class="chart-box"><canvas id="dq-chart"></canvas></div>
+      </div>
+      <div class="card callout">
+        <p class="big-quote">The dashboard is only as good as the data behind it.</p>
+        <p>Each check runs on every refresh. Failures go back to the data owner as a task, not a spreadsheet comment. Fail rates are trended so that information quality is managed like any other KPI.</p>
+        <ul id="dq-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Pipeline -->
+  <section id="pipeline" class="panel">
+    <h2>Digital improvement pipeline</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Value vs effort <span class="muted">(bubble = hours saved / month)</span></h3>
+        <div class="chart-box tall"><canvas id="pipeline-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Prioritised backlog <span class="muted">(priority = value × 2 − effort)</span></h3>
+        <div class="table-wrap tall"><table id="pipeline-table" class="data"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p><strong>DEMO only.</strong> All projects, partners, routes and numbers are fictional and generated by a seeded script. Not National Gas data. Built with plain HTML/CSS/JS, Leaflet and Chart.js.</p>
+  </footer>
+</main>
+
+<!-- 10. AI assistant -->
+<button class="assistant-fab" id="assistant-fab" aria-controls="assistant-panel">Ask the assistant</button>
+<aside class="assistant-panel" id="assistant-panel" hidden aria-label="AI assistant">
+  <div class="ap-head">
+    <strong>Project controls assistant</strong>
+    <button class="close" id="assistant-close" aria-label="Close">×</button>
+  </div>
+  <div class="ap-mode">
+    <label><input type="radio" name="mode" value="offline" checked> Offline demo</label>
+    <label><input type="radio" name="mode" value="live"> Live (Claude API)</label>
+  </div>
+  <div class="ap-live" id="ap-live" hidden>
+    <input type="password" id="api-key" placeholder="Paste your Anthropic API key" autocomplete="off" spellcheck="false">
+    <p class="note">Kept in memory only. Never stored. Cleared on reload. Only computed metrics are sent, not raw rows.</p>
+    <form id="ask-form" class="ask-form">
+      <input type="text" id="ask-input" placeholder="Ask about the portfolio…">
+      <button type="submit">Ask</button>
+    </form>
+  </div>
+  <div class="ap-questions" id="ap-questions"></div>
+  <div class="ap-answer" id="ap-answer" aria-live="polite">
+    <p class="muted">Pick a question. Numbers come from the same metrics as the dashboard; the assistant never calculates its own.</p>
+  </div>
+</aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
+<script src="js/map.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/assistant.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
