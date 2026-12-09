@@ -214,24 +214,25 @@
   }
 
   // ---------- renderers
-  function kpi(label, value, sub, cls) {
-    return `<div class="kpi ${cls || ''}"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+  function kpi(label, value, meaning, cls, formula) {
+    return `<div class="kpi ${cls || ''}"><div class="label">${label}</div><div class="value">${value}</div><div class="meaning">${meaning || ''}</div>${formula ? `<div class="formula">${formula}</div>` : ''}</div>`;
   }
   const ragOf = (v) => (v < 0.9 ? 'red' : v < 0.95 ? 'amber' : 'green');
 
   function renderKPIs(M) {
     const P = M.P;
     document.getElementById('kpi-note').textContent = `(year to date, actuals to ${f.date(M.dataDate)}, £k)`;
+    const pence = Math.round(P.cpi * 100), donePct = Math.round(P.spi * 100);
     document.getElementById('kpi-grid').innerHTML = [
-      kpi('Allowance (FY)', f.k(P.allowance), 'Regulated allowance, 6 sections'),
-      kpi('Actual cost (AC)', f.k(P.ac), 'Year to date'),
-      kpi('Earned value (EV)', f.k(P.ev), `Planned (PV) ${f.k(P.pv)}`),
-      kpi('CPI', f.r2(P.cpi), 'EV ÷ AC', ragOf(P.cpi)),
-      kpi('SPI', f.r2(P.spi), 'EV ÷ PV to date', ragOf(P.spi)),
-      kpi('EAC', f.k(P.eac), `VAC ${f.signedK(P.vac)}`, P.vac < 0 ? 'red' : 'green'),
-      kpi('Allowance spent', f.pct(P.spent_pct), `${f.k(P.allowance - P.ac)} remaining`),
-      kpi('Open risks', M.risks.open, `${M.risks.high} high (≥15) · exp. ${f.k(M.risks.expected_exposure)}`, M.risks.high ? 'amber' : ''),
-      kpi('Pending changes', M.changes.pending, `${f.k(M.changes.pending_cost)} cost impact`, M.changes.pending > 3 ? 'amber' : ''),
+      kpi('Budget for the year<br><small>(allowance)</small>', f.k(P.allowance), 'Money approved by the regulator for this year’s work on 6 sections.'),
+      kpi('Spent so far<br><small>(actual cost, AC)</small>', f.k(P.ac), 'What we have actually paid out to date.'),
+      kpi('Value of work done<br><small>(earned value, EV)</small>', f.k(P.ev), `Budget value of the work actually finished. Plan by now was ${f.k(P.pv)} (planned value, PV).`),
+      kpi('Cost efficiency<br><small>(CPI)</small>', f.r2(P.cpi), `We get ${pence}p of work for every £1 spent. ${P.cpi < 1 ? 'Below 1 = over cost.' : '1 or more = on or under cost.'}`, ragOf(P.cpi), '= value of work done ÷ spent so far'),
+      kpi('Schedule efficiency<br><small>(SPI)</small>', f.r2(P.spi), `We have done ${donePct}% of the work planned by now. ${P.spi < 1 ? 'Below 1 = behind.' : '1 or more = on time.'}`, ragOf(P.spi), '= value of work done ÷ planned by now'),
+      kpi('Forecast final cost<br><small>(estimate at completion, EAC)</small>', f.k(P.eac), `If today’s efficiency continues. ${P.vac < 0 ? 'Over' : 'Under'} budget by ${f.k(Math.abs(P.vac))} (variance at completion, VAC).`, P.vac < 0 ? 'red' : 'green', '= spent + remaining work ÷ cost efficiency'),
+      kpi('Budget used', f.pct(P.spent_pct), `${f.k(P.allowance - P.ac)} of the year’s budget is left.`, '', '= spent so far ÷ budget'),
+      kpi('Open risks', M.risks.open, `${M.risks.high} are high (score 15+). Likely cost if they happen, weighted by chance: ${f.k(M.risks.expected_exposure)}.`, M.risks.high ? 'amber' : ''),
+      kpi('Changes awaiting decision', M.changes.pending, `Requests to change scope, cost or dates. Possible extra cost: ${f.k(M.changes.pending_cost)}.`, M.changes.pending > 3 ? 'amber' : ''),
     ].join('');
   }
 
@@ -243,8 +244,8 @@
       <td class="num">${f.k(s.eac)}</td><td class="num">${f.signedK(s.vac)}</td>
       <td><span class="rag ${s.rag}">${s.rag}</span></td></tr>`).join('');
     const P = M.P;
-    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th class="num">Allowance</th><th class="num">AC</th><th class="num">CPI</th><th class="num">SPI</th><th class="num">EAC</th><th class="num">VAC</th><th>RAG</th></tr></thead>
-      <tbody>${rows}<tr style="font-weight:700"><td>Portfolio</td><td></td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
+    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th class="num" title="Money approved for this section this year">Budget</th><th class="num" title="Actual cost: money paid out so far">Spent<br><small>(AC)</small></th><th class="num" title="Cost performance index: value of work done ÷ spent. Below 1 = over cost">Cost efficiency<br><small>(CPI)</small></th><th class="num" title="Schedule performance index: value of work done ÷ planned by now. Below 1 = behind">Schedule efficiency<br><small>(SPI)</small></th><th class="num" title="Estimate at completion: forecast final cost if today's efficiency continues">Forecast final cost<br><small>(EAC)</small></th><th class="num" title="Variance at completion: budget − forecast final cost. Negative = over budget">Forecast over / under<br><small>(VAC)</small></th><th title="Red / Amber / Green status">Status<br><small>(RAG)</small></th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:700"><td>All sections</td><td></td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
     bindSectionClicks(document.getElementById('section-table'));
   }
 
@@ -394,6 +395,40 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
     document.getElementById('ext-insights').innerHTML = ins.map((x) => `<li>${x}</li>`).join('');
   }
 
+  // ---------- key messages: one sentence per panel, read out when presenting
+  function keyMessages(M) {
+    const P = M.P, red = M.sections.filter((s) => s.rag === 'Red');
+    const overCost = M.sections.filter((s) => s.cpi < 0.9), behind = M.sections.filter((s) => s.spi < 0.9);
+    const pb = M.deliv.partners.slice().sort((a, b) => a.on_time_pct - b.on_time_pct);
+    const worstD = M.sections.slice().sort((a, b) => a.spi - b.spi)[0];
+    const gD = M.gis && M.gis[worstD.id];
+    const bestG = M.gis && Object.entries(M.gis).sort((a, b) => b[1].avg_survey - a[1].avg_survey)[0];
+    const msgs = {
+      'map-section': `${red.length} of ${M.sections.length} sections are Red: ${red.map((s) => s.short).join(', ')}. ` + (gD ? `The map shows why ${worstD.short} is behind: only ${gD.avg_survey}% of surveys are complete there (vs ${bestG[1].avg_survey}% in ${M.byId[bestG[0]].short}), and land access has been refused in ${gD.refused} zones.` : ''),
+      kpis: `We get ${Math.round(P.cpi * 100)}p of work for every £1 spent and have done ${Math.round(P.spi * 100)}% of the planned work. If that continues we will spend ${f.m(P.eac)} against a ${f.m(P.allowance)} budget: ${f.m(Math.abs(P.vac))} ${P.vac < 0 ? 'over' : 'under'}.`,
+      cost: `${overCost.map((s) => s.short).join(' and ')} ${overCost.length === 1 ? 'is' : 'are'} the cost problem; ${behind.map((s) => s.short).join(' and ')} ${behind.length === 1 ? 'is' : 'are'} the schedule problem. The red line (spent) sits above the green line (value of work done), which means over cost.`,
+      milestones: `${M.milestones.late.length} open milestones are more than 30 days late, mostly consultation and consent dates – the critical path in this design stage.`,
+      partners: `${pb[0].label} delivers ${f.pct(pb[0].on_time_pct)} on time with ${f.pct(pb[0].first_time_accept_pct)} accepted first time, against ${f.pct(pb[1].on_time_pct)} / ${f.pct(pb[1].first_time_accept_pct)} for ${pb[1].label}. That is the evidence for a performance conversation.`,
+      risk: `${M.risks.open} open risks, ${M.risks.high} of them high. Likely cost weighted by chance: ${f.k(M.risks.expected_exposure)}. ${M.changes.pending} change requests are waiting for a decision (${f.k(M.changes.pending_cost)}); ${M.interfaces.at_risk.length} interfaces with other parties are at risk.`,
+      quality: `The dashboard is only as good as the data behind it. Weakest check: “${M.dq[0].check}” fails ${M.dq[0].fail_rate_pct}% of the time. Fixing data at source is cheaper than fixing the report every month.`,
+      pipeline: `Ten improvement ideas, ranked by value against effort. Together they save about ${M.pipeSummary.total_hours} staff hours a month. Quick wins to start with: ${M.pipeSummary.quick_wins.map((q) => q.improvement.toLowerCase()).join('; ')}.`,
+      external: M.ext ? `Real public data: national gas demand in the last 7 days was ${M.ext.ratio.toFixed(1)}× the lowest week (${f.date(M.ext.low_window.start)} – ${f.date(M.ext.low_window.end)}). So pipeline tie-in shutdowns should be booked for summer, and early.` : '',
+    };
+    return msgs;
+  }
+  function renderKeyMessages(M) {
+    const msgs = (DCR.keyMessages = keyMessages(M));
+    Object.entries(msgs).forEach(([id, txt]) => {
+      const sec = document.getElementById(id);
+      if (!sec || !txt) return;
+      const el = document.createElement('div');
+      el.className = 'key-msg';
+      el.innerHTML = `<span class="km-tag">Key message</span> ${esc(txt)}`;
+      const h = sec.querySelector('h2');
+      h ? h.insertAdjacentElement('afterend', el) : sec.prepend(el);
+    });
+  }
+
   // ---------- boot
   async function boot() {
     let data, gis = null, ext = null;
@@ -423,6 +458,7 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
     renderQuality(M);
     renderPipeline(M);
     renderExternal(M, ext);
+    renderKeyMessages(M);
 
     // each module guarded so one failure (e.g. CDN offline) does not stop the rest
     try { DCR.initMap && DCR.initMap(data, M, gis, ext); } catch (e) { console.error('map', e); }

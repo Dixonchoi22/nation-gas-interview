@@ -127,7 +127,7 @@
       } else {
         layer = L.circleMarker(ll[0], { radius: 11, color: '#fff', weight: 3, fillColor: col, fillOpacity: 1 });
       }
-      layer.bindTooltip(`<b>${esc(m.short)}</b> · ${m.rag}<br>CPI ${f.r2(m.cpi)} · SPI ${f.r2(m.spi)}`, { sticky: true });
+      layer.bindTooltip(`<b>${esc(m.short)}</b> · ${m.rag}<br>Cost efficiency ${f.r2(m.cpi)} · Schedule efficiency ${f.r2(m.spi)}`, { sticky: true });
       layer.on('click', () => select(s.id));
       layer.addTo(groups.sections);
       shapes[s.id] = layer;
@@ -219,12 +219,12 @@
       const html = `<h3>${esc(m.name)}</h3>
         <div><span class="rag ${m.rag}">${m.rag}</span> <span class="muted">${esc(m.type)} · ${esc(m.region)} · ${esc(m.stage)} · Design Partner ${m.partner}</span></div>
         <div class="metrics">
-          <div><b>${f.r2(m.cpi)}</b><span>CPI</span></div>
-          <div><b>${f.r2(m.spi)}</b><span>SPI</span></div>
-          <div><b>${f.pct(m.spent_pct)}</b><span>Allowance spent</span></div>
-          <div><b>${f.k(m.allowance)}</b><span>Allowance</span></div>
-          <div><b>${f.k(m.eac)}</b><span>EAC</span></div>
-          <div><b>${f.signedK(m.vac)}</b><span>VAC</span></div>
+          <div><b>${f.r2(m.cpi)}</b><span>Cost efficiency (CPI)</span></div>
+          <div><b>${f.r2(m.spi)}</b><span>Schedule efficiency (SPI)</span></div>
+          <div><b>${f.pct(m.spent_pct)}</b><span>Budget used</span></div>
+          <div><b>${f.k(m.allowance)}</b><span>Budget</span></div>
+          <div><b>${f.k(m.eac)}</b><span>Forecast final cost (EAC)</span></div>
+          <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
         <div class="muted">Land access: <b>${m.land_access}</b></div>
         ${M.gis && M.gis[id] ? `<h4>GIS – corridor zones (fictional)</h4><div>${M.gis[id].zones} zones · survey complete ${M.gis[id].avg_survey}% · ${M.gis[id].high_env} high env. sensitivity · ${M.gis[id].unknown} without access status · ${M.gis[id].refused} refused</div>` : ''}

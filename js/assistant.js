@@ -24,9 +24,9 @@
           const over = M.sections.filter((s) => s.cpi < 0.95);
           const behind = M.sections.filter((s) => s.spi < 0.95);
           const lines = [];
-          over.forEach((s) => lines.push(`• ${s.short} is over cost: CPI ${f.r2(s.cpi)}, EAC ${f.k(s.eac)} vs allowance ${f.k(s.allowance)} (VAC ${f.signedK(s.vac)}). RAG ${s.rag}.`));
-          behind.forEach((s) => lines.push(`• ${s.short} is behind schedule: SPI ${f.r2(s.spi)}${s.max_slip ? `, worst open milestone slip ${s.max_slip} days` : ''}. RAG ${s.rag}.`));
-          lines.push(`Portfolio: CPI ${f.r2(M.P.cpi)}, SPI ${f.r2(M.P.spi)}, EAC ${f.k(M.P.eac)} against ${f.k(M.P.allowance)} allowance.`);
+          over.forEach((s) => lines.push(`• ${s.short} is over cost: cost efficiency (CPI) ${f.r2(s.cpi)} – ${Math.round(s.cpi * 100)}p of work per £1. Forecast final cost (EAC) ${f.k(s.eac)} vs budget ${f.k(s.allowance)} (${f.signedK(s.vac)}). RAG ${s.rag}.`));
+          behind.forEach((s) => lines.push(`• ${s.short} is behind schedule: schedule efficiency (SPI) ${f.r2(s.spi)} – ${Math.round(s.spi * 100)}% of planned work done${s.max_slip ? `, worst open milestone slip ${s.max_slip} days` : ''}. RAG ${s.rag}.`));
+          lines.push(`All sections: cost efficiency ${f.r2(M.P.cpi)}, schedule efficiency ${f.r2(M.P.spi)}, forecast final cost ${f.k(M.P.eac)} against ${f.k(M.P.allowance)} budget.`);
           return { answer: lines.join('\n'), ids: [...new Set(over.concat(behind).map((s) => s.id))] };
         },
       },
@@ -77,9 +77,9 @@
           const pa = M.deliv.partners;
           const worstP = pa[0].on_time_pct < pa[1].on_time_pct ? pa[0] : pa[1];
           const lines = [
-            `1. Cost: ${f.k(M.P.ac)} spent of ${f.k(M.P.allowance)} allowance (${f.pct(M.P.spent_pct)}); CPI ${f.r2(M.P.cpi)}, forecast EAC ${f.k(M.P.eac)} (VAC ${f.signedK(M.P.vac)}).`,
-            `2. Schedule: SPI ${f.r2(M.P.spi)}; ${M.milestones.late.length} open milestones are 30+ days late, ${M.milestones.complete} of ${M.milestones.total} complete.`,
-            `3. Hotspots: ${list(red.map((s) => `${s.short} (CPI ${f.r2(s.cpi)}, SPI ${f.r2(s.spi)})`))} are Red.`,
+            `1. Cost: ${f.k(M.P.ac)} spent of ${f.k(M.P.allowance)} budget (${f.pct(M.P.spent_pct)}); cost efficiency (CPI) ${f.r2(M.P.cpi)}; forecast final cost ${f.k(M.P.eac)} (${f.signedK(M.P.vac)} vs budget).`,
+            `2. Schedule: schedule efficiency (SPI) ${f.r2(M.P.spi)}; ${M.milestones.late.length} open milestones are 30+ days late, ${M.milestones.complete} of ${M.milestones.total} complete.`,
+            `3. Hotspots: ${list(red.map((s) => `${s.short} (cost ${f.r2(s.cpi)}, schedule ${f.r2(s.spi)})`))} are Red.`,
             `4. Risk & change: ${M.risks.open} open risks, ${M.risks.high} high, expected exposure ${f.k(M.risks.expected_exposure)}; ${M.changes.pending} changes pending (${f.k(M.changes.pending_cost)}).`,
             `5. Supply chain & interfaces: ${worstP.label} on time ${f.pct(worstP.on_time_pct)}; ${M.interfaces.at_risk.length} interfaces At risk.`,
           ];

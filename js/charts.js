@@ -18,10 +18,10 @@
       data: {
         labels: M.scurve.map((r) => monthLabel(r.month)),
         datasets: [
-          { label: 'Planned (PV)', data: M.scurve.map((r) => r.pv), borderColor: GREY, borderDash: [6, 4], pointRadius: 0, tension: 0.3 },
-          { label: 'Earned (EV)', data: M.scurve.map((r) => r.ev), borderColor: ACCENT, backgroundColor: ACCENT, pointRadius: 3, tension: 0.3 },
-          { label: 'Actual (AC)', data: M.scurve.map((r) => r.ac), borderColor: RED, backgroundColor: RED, pointRadius: 3, tension: 0.3 },
-          { label: 'Allowance', data: M.scurve.map(() => M.P.allowance), borderColor: '#D1D5DB', borderWidth: 1, pointRadius: 0 },
+          { label: 'Planned work (PV)', data: M.scurve.map((r) => r.pv), borderColor: GREY, borderDash: [6, 4], pointRadius: 0, tension: 0.3 },
+          { label: 'Value of work done (EV)', data: M.scurve.map((r) => r.ev), borderColor: ACCENT, backgroundColor: ACCENT, pointRadius: 3, tension: 0.3 },
+          { label: 'Spent (AC)', data: M.scurve.map((r) => r.ac), borderColor: RED, backgroundColor: RED, pointRadius: 3, tension: 0.3 },
+          { label: 'Year budget', data: M.scurve.map(() => M.P.allowance), borderColor: '#D1D5DB', borderWidth: 1, pointRadius: 0 },
         ],
       },
       options: {
@@ -39,8 +39,8 @@
         labels: P.map((p) => p.label),
         datasets: [
           { label: 'On time %', data: P.map((p) => Math.round(p.on_time_pct * 100)), backgroundColor: ACCENT, yAxisID: 'y' },
-          { label: 'First-time acceptance %', data: P.map((p) => Math.round(p.first_time_accept_pct * 100)), backgroundColor: '#5EADA5', yAxisID: 'y' },
-          { label: 'Resubmissions (count)', data: P.map((p) => p.resubmissions), backgroundColor: '#9CA3AF', yAxisID: 'y2' },
+          { label: 'Accepted first time %', data: P.map((p) => Math.round(p.first_time_accept_pct * 100)), backgroundColor: '#5EADA5', yAxisID: 'y' },
+          { label: 'Sent back for rework (count)', data: P.map((p) => p.resubmissions), backgroundColor: '#9CA3AF', yAxisID: 'y2' },
         ],
       },
       options: {

@@ -19,6 +19,7 @@
   <nav class="nav" aria-label="Sections">
     <a href="#map-section">Map</a>
     <a href="#kpis">KPIs</a>
+    <a href="#glossary">Glossary</a>
     <a href="#cost">Cost &amp; schedule</a>
     <a href="#milestones">Consents</a>
     <a href="#partners">Design partners</a>
@@ -56,8 +57,44 @@
 
   <!-- 3. KPIs -->
   <section id="kpis" class="panel">
-    <h2>Portfolio KPIs <span class="muted" id="kpi-note"></span></h2>
+    <h2>Headline numbers (all sections) <span class="muted" id="kpi-note"></span></h2>
     <div class="kpi-grid" id="kpi-grid"></div>
+  </section>
+
+  <!-- Glossary -->
+  <section id="glossary" class="panel">
+    <h2>What each measure means</h2>
+    <div class="table-wrap" style="max-height:none">
+    <table class="data glossary">
+      <thead><tr><th>Short form</th><th>Full name</th><th>What it means in plain English</th><th>How it is worked out</th><th>How to read it</th></tr></thead>
+      <tbody>
+        <tr><td><b>Allowance</b></td><td>Regulated allowance (budget)</td><td>The money the regulator has approved for this year’s work.</td><td>Set at the start of the year.</td><td>The yardstick everything else is compared to.</td></tr>
+        <tr><td><b>PV</b></td><td>Planned value</td><td>How much work we <i>should</i> have done by now, valued at budget prices.</td><td>Sum of the monthly plan to date.</td><td>The plan line on the S-curve.</td></tr>
+        <tr><td><b>EV</b></td><td>Earned value</td><td>How much work we have <i>actually</i> done, valued at budget prices.</td><td>Budget value of the work completed.</td><td>Compare with PV (time) and AC (money).</td></tr>
+        <tr><td><b>AC</b></td><td>Actual cost</td><td>How much money we have actually spent.</td><td>From the finance system.</td><td>Spending, not progress.</td></tr>
+        <tr><td><b>CPI</b></td><td>Cost performance index (cost efficiency)</td><td>How much work we get for every £1 we spend.</td><td>EV ÷ AC</td><td>1.00 = on budget. 0.92 = 92p of work per £1, so over cost. Above 1 = under cost.</td></tr>
+        <tr><td><b>SPI</b></td><td>Schedule performance index (schedule efficiency)</td><td>How much of the planned work is done.</td><td>EV ÷ PV</td><td>1.00 = on time. 0.80 = only 80% of planned work done, so behind. Above 1 = ahead.</td></tr>
+        <tr><td><b>EAC</b></td><td>Estimate at completion (forecast final cost)</td><td>What the year will cost in total if we keep working at today’s cost efficiency.</td><td>AC + (Allowance − EV) ÷ CPI</td><td>Higher than the allowance = heading over budget.</td></tr>
+        <tr><td><b>VAC</b></td><td>Variance at completion (forecast over / under)</td><td>How far over or under budget we expect to finish.</td><td>Allowance − EAC</td><td>Negative = over budget. Positive = money left.</td></tr>
+        <tr><td><b>RAG</b></td><td>Red / Amber / Green status</td><td>A traffic-light summary.</td><td>Red if CPI or SPI is below 0.90; Amber if below 0.95; otherwise Green.</td><td>Red needs action now; Amber needs watching.</td></tr>
+        <tr><td><b>Budget used %</b></td><td>Allowance spent</td><td>Share of the year’s budget already spent.</td><td>AC ÷ Allowance</td><td>Compare with how far through the year we are.</td></tr>
+        <tr><td><b>Risk score</b></td><td>Probability × impact</td><td>How serious a risk is.</td><td>Chance (1–5) × impact (1–5), giving 1 to 25.</td><td>15 or more = high risk.</td></tr>
+        <tr><td><b>Expected exposure</b></td><td>Probability-weighted cost exposure</td><td>The likely cost of risks, allowing for how likely each one is.</td><td>Sum of cost if it happens × probability ÷ 5</td><td>A guide for contingency, not a forecast.</td></tr>
+        <tr><td><b>Pending changes</b></td><td>Change requests awaiting a decision</td><td>Requests to change scope, cost or dates that nobody has approved or rejected yet.</td><td>Count of “Submitted” + “Under assessment”.</td><td>Many pending = slow decisions.</td></tr>
+        <tr><td><b>Baseline / forecast / slip</b></td><td>Milestone dates</td><td>Baseline = the originally agreed date. Forecast = today’s expected date. Slip = days late.</td><td>Forecast − baseline</td><td>30+ days of slip = late.</td></tr>
+        <tr><td><b>On time %</b></td><td>Deliverables submitted on time</td><td>Share of design documents the design partner sent by the due date.</td><td>Submitted by due date ÷ due</td><td>Higher is better.</td></tr>
+        <tr><td><b>First-time acceptance %</b></td><td>Accepted with no rework</td><td>Share of submitted documents accepted without being sent back.</td><td>Accepted, 0 resubmissions ÷ submitted</td><td>Low = poor quality, more rework.</td></tr>
+        <tr><td><b>Fail rate %</b></td><td>Data quality check failure rate</td><td>Share of records that fail an automatic check, e.g. a cost line with no WBS code.</td><td>Failing records ÷ records checked</td><td>Lower is better. 0% is the target.</td></tr>
+        <tr><td><b>WBS</b></td><td>Work breakdown structure</td><td>The project’s list of work packages; every cost should be coded to one.</td><td>—</td><td>Missing codes = cost cannot be reported correctly.</td></tr>
+        <tr><td><b>Priority score</b></td><td>Improvement priority</td><td>Which digital improvement to do first.</td><td>Value (1–5) × 2 − effort (1–5)</td><td>Higher = do sooner. High value, low effort = quick win.</td></tr>
+        <tr><td><b>FEED</b></td><td>Front-end engineering design</td><td>The design stage before final investment: route, environment, consents, consultation.</td><td>—</td><td>Main risks are land, environment and consent.</td></tr>
+        <tr><td><b>mcm/d</b></td><td>Million cubic metres per day</td><td>Volume of gas flowing in a day (external data panel).</td><td>—</td><td>Higher demand = harder to take pipes out of service.</td></tr>
+        <tr><td><b>NTS</b></td><td>National Transmission System</td><td>Great Britain’s high-pressure gas network.</td><td>—</td><td>Used in the external data panel.</td></tr>
+        <tr><td><b>CDE</b></td><td>Common data environment</td><td>The shared system where project documents are stored and controlled.</td><td>—</td><td>Source for document status.</td></tr>
+        <tr><td><b>£k / £m</b></td><td>Thousands / millions of pounds</td><td>£19,200k = £19.2 million.</td><td>—</td><td>All money on this page is in £ thousands.</td></tr>
+      </tbody>
+    </table>
+    </div>
   </section>
 
   <!-- 4. Cost & schedule -->
@@ -65,13 +102,14 @@
     <h2>Cost &amp; schedule</h2>
     <div class="two-col">
       <div class="card">
-        <h3>S-curve – cumulative PV, EV, AC (£k)</h3>
+        <h3>Planned work vs work done vs money spent, added up month by month (“S-curve”, £k)</h3>
         <div class="chart-box"><canvas id="scurve"></canvas></div>
+        <p class="explain"><b>How to read it:</b> each line adds up month by month. Grey dashed = work we planned. Green = value of work actually done. Red = money spent. <b>Red above green = over cost. Green below grey = behind schedule.</b></p>
       </div>
       <div class="card">
-        <h3>Sections – earned value</h3>
+        <h3>Each section: is it over cost or behind schedule?</h3>
         <div class="table-wrap"><table id="section-table" class="data"></table></div>
-        <p class="note">RAG: Red if CPI or SPI &lt; 0.90; Amber if &lt; 0.95; else Green. EAC = AC + (Allowance − EV) / CPI.</p>
+        <p class="explain"><b>How to read it:</b> cost efficiency below 1 = over cost; schedule efficiency below 1 = behind. Forecast final cost assumes today’s efficiency continues. Negative forecast over / under = over budget. Status is Red if either efficiency is below 0.90, Amber below 0.95. Click a row to see it on the map.</p>
       </div>
     </div>
   </section>
@@ -87,6 +125,7 @@
         <span><i class="tl-today"></i> Data date</span>
       </div>
       <div id="timeline"></div>
+      <p class="explain"><b>How to read it:</b> hollow diamond = the originally agreed date (baseline). Filled diamond = today’s expected date (forecast). The line between them is the slip. Red = 30+ days late, orange = slipping, teal = on time, grey = already done.</p>
     </div>
   </section>
 
@@ -98,6 +137,7 @@
         <h3>On-time and first-time acceptance</h3>
         <div class="partner-kpis" id="partner-kpis"></div>
         <div class="chart-box short"><canvas id="partner-chart"></canvas></div>
+        <p class="explain"><b>On time</b> = design documents sent by the due date. <b>Accepted first time</b> = approved without being sent back. <b>Sent back for rework</b> = number of resubmissions. Higher on-time and acceptance, and fewer resubmissions, are better.</p>
       </div>
       <div class="card">
         <h3>Late or rejected deliverables</h3>
@@ -117,6 +157,7 @@
           <div class="heat" id="heatmap"></div>
         </div>
         <div class="heat-xlabel">Impact →</div>
+        <p class="explain"><b>How to read it:</b> each number is how many open risks sit in that box. Up = more likely, right = bigger impact. Risk score = likelihood × impact (1–25); red boxes (15+) are high risks. Exposure = cost if the risk happens.</p>
       </div>
       <div class="card">
         <h3 id="risk-list-title">Top 10 risks</h3>
@@ -128,10 +169,12 @@
         <h3>Change log</h3>
         <div class="mini-kpis" id="change-kpis"></div>
         <div class="table-wrap"><table id="change-table" class="data"></table></div>
+        <p class="explain"><b>Change log</b> = requests to change scope, cost or dates. Cost = extra cost if approved (£k). Days = delay if approved.</p>
       </div>
       <div class="card">
         <h3>Interfaces at risk</h3>
         <div class="table-wrap"><table id="interface-table" class="data"></table></div>
+        <p class="explain"><b>Interfaces</b> = points where we depend on another organisation (hydrogen producer, storage site, another gas network). Need date = when we need agreement. At risk = may delay us.</p>
       </div>
     </div>
   </section>
@@ -143,6 +186,7 @@
       <div class="card">
         <h3>Automated data quality checks – fail rate %</h3>
         <div class="chart-box"><canvas id="dq-chart"></canvas></div>
+        <p class="explain"><b>Fail rate</b> = % of records that fail an automatic check. Red bars (10%+) need fixing first. Lower is better.</p>
       </div>
       <div class="card callout">
         <p class="big-quote">The dashboard is only as good as the data behind it.</p>
@@ -159,9 +203,10 @@
       <div class="card">
         <h3>Value vs effort <span class="muted">(bubble = hours saved / month)</span></h3>
         <div class="chart-box tall"><canvas id="pipeline-chart"></canvas></div>
+        <p class="explain"><b>How to read it:</b> each bubble is an improvement idea. Up = more value (1–5). Right = more effort (1–5). Bigger bubble = more staff hours saved per month. <b>Top-left box = quick wins</b>: high value, low effort.</p>
       </div>
       <div class="card">
-        <h3>Prioritised backlog <span class="muted">(priority = value × 2 − effort)</span></h3>
+        <h3>Prioritised backlog <span class="muted">(priority score = value × 2 − effort; higher = do sooner; Hrs/mo = staff hours saved per month)</span></h3>
         <div class="table-wrap tall"><table id="pipeline-table" class="data"></table></div>
       </div>
     </div>
@@ -173,8 +218,9 @@
     <div class="ext-banner">Real public operational data, unlike the rest of this page. Used here only to illustrate <b>outage-window risk for tie-ins</b> (see risk “Outage window for tie-in not available”).</div>
     <div class="two-col">
       <div class="card">
-        <h3>Daily physical entry volumes near the corridor vs NTS demand (mcm/d)</h3>
+        <h3>Daily gas flowing in at nearby terminals vs national demand (million cubic metres per day)</h3>
         <div class="chart-box"><canvas id="ext-chart"></canvas></div>
+        <p class="explain"><b>How to read it:</b> dark line = gas entering the network at Easington; teal = Teesside; grey dashed = total demand on the National Transmission System (NTS), right axis. The shaded week is when demand was lowest – the easiest time to take a pipe out of service to connect a new one (a “tie-in”).</p>
         <p class="note" id="ext-source"></p>
       </div>
       <div class="card">
