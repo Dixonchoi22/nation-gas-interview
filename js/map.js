@@ -213,6 +213,34 @@
       openCard(id);
     }
 
+    // Step-by-step working for one section, using its own numbers (same values as the cards and table)
+    function working(m) {
+      const k = f.k, r2 = f.r2, g = M.gis && M.gis[m.id], nm = m.next_milestone;
+      const meta = DCR.data.meta, d0 = meta.months[0], d1 = meta.actuals_to;
+      const mon = (x) => new Date(x + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+      const step = (n, title, calc, meaning) => `<li><b>${title}</b><div class="calc">${calc}</div><div class="mean">${meaning}</div></li>`;
+      const ragWhy = m.rag === 'Red' ? `Red because ${m.cpi < 0.9 ? `cost efficiency ${r2(m.cpi)} is below 0.90` : `schedule efficiency ${r2(m.spi)} is below 0.90`}.`
+        : m.rag === 'Amber' ? `Amber because ${m.cpi < 0.95 ? `cost efficiency ${r2(m.cpi)}` : `schedule efficiency ${r2(m.spi)}`} is below 0.95 (but not below 0.90).`
+        : 'Green because both efficiencies are 0.95 or above.';
+      return `<details class="working"><summary>Show how we worked this out</summary><ol>
+        ${step(1, 'Budget', k(m.allowance), 'Money approved for this section this year.')}
+        ${step(2, 'Planned work by now (PV)', `Monthly plan added up, ${mon(d0)} – ${mon(d1)} = ${k(m.pv)}`, 'Value of the work we should have finished by now.')}
+        ${step(3, 'Value of work done (EV)', k(m.ev), 'Budget value of the work actually finished.')}
+        ${step(4, 'Spent so far (AC)', k(m.ac), 'Money actually paid out.')}
+        ${step(5, 'Cost efficiency (CPI)', `${k(m.ev)} ÷ ${k(m.ac)} = <b>${r2(m.cpi)}</b>`, `Work done ÷ money spent. We get ${Math.round(m.cpi * 100)}p of work for every £1. Below 1 = over cost.`)}
+        ${step(6, 'Schedule efficiency (SPI)', `${k(m.ev)} ÷ ${k(m.pv)} = <b>${r2(m.spi)}</b>`, `Work done ÷ work planned. ${Math.round(m.spi * 100)}% of the planned work is done. Below 1 = behind.`)}
+        ${step(7, 'Budget used', `${k(m.ac)} ÷ ${k(m.allowance)} = <b>${f.pct(m.spent_pct)}</b>`, 'Share of the year’s budget already spent.')}
+        ${step(8, 'Forecast final cost (EAC)', `${k(m.ac)} + (${k(m.allowance)} − ${k(m.ev)}) ÷ ${r2(m.cpi)} = <b>${k(m.eac)}</b>`, 'Spent so far, plus the work still to do at today’s cost efficiency.')}
+        ${step(9, 'Forecast over / under (VAC)', `${k(m.allowance)} − ${k(m.eac)} = <b>${f.signedK(m.vac)}</b>`, m.vac < 0 ? 'Negative = expected to finish over budget.' : 'Positive = expected to finish under budget.')}
+        ${step(10, 'Status (RAG)', `<b>${m.rag}</b>`, `${ragWhy} Rule: Red if either efficiency is below 0.90, Amber if below 0.95.`)}
+        ${step(11, 'Land access', `<b>${m.land_access}</b>`, 'Worst status along the route: if any stretch is Refused the section shows Refused; if any is Pending it shows Pending.')}
+        ${g ? step(12, 'GIS corridor zones', `${g.zones} zones · survey complete ${g.avg_survey}% (average) · ${g.high_env} with environmental sensitivity 4–5 · ${g.unknown} with no access status · ${g.refused} refused`, 'Counts and averages of the fictional map zones nearest this section.') : ''}
+        ${nm ? step(13, 'Next milestone', `${esc(nm.name)}: forecast ${f.date(nm.forecast_date)} − baseline ${f.date(nm.baseline_date)} = <b>${nm.slip_days} days late</b>`, 'The next milestone not yet done. Baseline = originally agreed date; forecast = today’s expected date.') : ''}
+        ${m.top_risks.length ? step(14, 'Top risks', m.top_risks.map((r) => `${esc(r.title)}: likelihood ${r.probability} × impact ${r.impact} = <b>${r.score}</b>`).join('<br>'), 'Open risks with the highest score (1–25). 15 or more = high.') : ''}
+        ${step(15, 'Open interfaces', `${m.open_interfaces.length} not yet agreed`, 'Other organisations we depend on, where the agreement is still at risk or in discussion.')}
+      </ol></details>`;
+    }
+
     function openCard(id) {
       const m = M.byId[id];
       const nm = m.next_milestone;
@@ -226,12 +254,13 @@
           <div><b>${f.k(m.eac)}</b><span>Forecast final cost (EAC)</span></div>
           <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
+        ${working(m)}
         <div class="muted">Land access: <b>${m.land_access}</b></div>
-        ${M.gis && M.gis[id] ? `<h4>GIS – corridor zones (fictional)</h4><div>${M.gis[id].zones} zones · survey complete ${M.gis[id].avg_survey}% · ${M.gis[id].high_env} high env. sensitivity · ${M.gis[id].unknown} without access status · ${M.gis[id].refused} refused</div>` : ''}
+        ${M.gis && M.gis[id] ? `<h4>GIS – corridor zones (fictional)</h4><div>${M.gis[id].zones} zones · survey complete ${M.gis[id].avg_survey}% · ${M.gis[id].high_env} high environmental sensitivity · ${M.gis[id].unknown} without access status · ${M.gis[id].refused} refused</div>` : ''}
         <h4>Next milestone</h4>
         ${nm ? `<div>${esc(nm.name)} – ${f.date(nm.forecast_date)} <span class="pill ${nm.status === 'Late' ? 'bad' : nm.status === 'At risk' ? 'warn' : 'good'}">${nm.slip_days ? '+' + nm.slip_days + 'd' : 'on baseline'}</span></div>` : '<div class="muted">None open</div>'}
         <h4>Top risks</h4>
-        ${m.top_risks.length ? '<ul>' + m.top_risks.map((r) => `<li>${esc(r.title)} <b>(${r.score})</b></li>`).join('') + '</ul>' : '<div class="muted">No open risks</div>'}
+        ${m.top_risks.length ? '<ul>' + m.top_risks.map((r) => `<li>${esc(r.title)} <b>(score ${r.score})</b></li>`).join('') + '</ul>' : '<div class="muted">No open risks</div>'}
         <h4>Open interfaces</h4>
         ${m.open_interfaces.length ? '<ul>' + m.open_interfaces.map((i) => `<li>${esc(i.counterparty_type)} – need ${f.date(i.need_date)} <span class="pill ${i.status === 'At risk' ? 'bad' : 'warn'}">${i.status}</span></li>`).join('') + '</ul>' : '<div class="muted">None</div>'}`;
       document.getElementById('side-content').innerHTML = html;

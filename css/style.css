@@ -207,3 +207,11 @@ table.data th { white-space: normal; vertical-align: bottom; }
 table.glossary td { white-space: normal; vertical-align: top; }
 table.glossary td:first-child { white-space: nowrap; color: var(--accent); }
 #section-table th, #section-table td { padding: 6px 5px; font-size: 12px; }
+
+/* show the working */
+.working { margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 8px; background: #FAFBFB; }
+.working summary { cursor: pointer; padding: 8px 10px; font-weight: 600; color: var(--accent); }
+.working ol { margin: 0; padding: 0 12px 10px 30px; }
+.working li { margin: 6px 0; font-size: 12.5px; }
+.working .calc { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; margin: 2px 0; }
+.working .mean { color: var(--muted); font-size: 12px; }
