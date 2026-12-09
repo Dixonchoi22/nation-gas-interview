@@ -4,7 +4,7 @@
   const DCR = (window.DCR = window.DCR || {});
   const ACCENT = '#0F766E', GREY = '#6B7280', DARK = '#1F2937', RED = '#C00000';
 
-  DCR.initCharts = function (M) {
+  DCR.initCharts = function (M, ext) {
     if (typeof Chart === 'undefined') return;
     const f = DCR.fmt;
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
@@ -111,5 +111,42 @@
       },
       plugins: [quadrant, labelPlugin],
     });
+
+    // external public data
+    if (ext && M.ext) {
+      const lw = M.ext.low_window;
+      const band = {
+        id: 'lowband',
+        beforeDraw(chart) {
+          const { ctx, chartArea: a, scales: { x } } = chart;
+          const i0 = ext.days.findIndex((d) => d.gas_day === lw.start), i1 = ext.days.findIndex((d) => d.gas_day === lw.end);
+          if (i0 < 0 || i1 < 0) return;
+          const x0 = x.getPixelForValue(i0), x1 = x.getPixelForValue(i1);
+          ctx.save(); ctx.fillStyle = 'rgba(15,118,110,.12)'; ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
+          ctx.fillStyle = ACCENT; ctx.font = '600 11px sans-serif'; ctx.fillText('Lowest-demand week', x0 + 4, a.top + 12); ctx.restore();
+        },
+      };
+      new Chart(document.getElementById('ext-chart'), {
+        type: 'line',
+        data: {
+          labels: ext.days.map((d) => new Date(d.gas_day).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })),
+          datasets: [
+            { label: 'Easington entry', data: ext.days.map((d) => d.Easington), borderColor: '#1F2937', pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+            { label: 'Teesside entry', data: ext.days.map((d) => d.Teesside), borderColor: ACCENT, pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+            { label: 'NTS demand (right axis)', data: ext.days.map((d) => d['NTS demand']), borderColor: '#9CA3AF', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, yAxisID: 'y2' },
+          ],
+        },
+        options: {
+          maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Entry mcm/d' } },
+            y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'NTS demand mcm/d' } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+          },
+          plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.raw == null ? '–' : c.raw.toFixed(1)} mcm/d` } } },
+        },
+        plugins: [band],
+      });
+    }
   };
 })();

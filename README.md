@@ -15,7 +15,7 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 
 | # | Panel | What it shows |
 |---|-------|---------------|
-| 1 | Map | Fictional sections coloured by RAG, with layers for land access, interfaces and risks. Click a section for its card. |
+| 1 | Map | GIS choropleth of fictional corridor study zones. Colour them by environmental sensitivity, survey completion, objection rate, landowners, consultation responses, social value or land access, and hover a zone for its attributes. Sections are coloured by RAG, with layers for land access, interfaces, risks and real entry terminals. Click a section or zone for its card. |
 | 2 | Portfolio KPIs | Allowance, AC, EV, CPI, SPI, EAC, allowance spent, open risks, pending changes |
 | 3 | Cost & schedule | S-curve (cumulative PV / EV / AC) and section earned value table |
 | 4 | Consents & milestones | Baseline vs forecast for each FEED milestone. Slipped milestones are shown in red. |
@@ -23,7 +23,8 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 | 6 | Risk & change | Clickable 5×5 heat map, top 10 risks, change log, interfaces at risk |
 | 7 | Information quality | Automated data quality checks with fail rates |
 | 8 | Improvement pipeline | Value vs effort bubble chart and a backlog sorted by priority (value × 2 − effort) |
-| 9 | AI assistant | Offline mode with six example questions, plus an optional live Claude API mode |
+| 9 | External data | **Real public data** snapshot from the National Gas Data Portal: entry volumes at Easington and Teesside, plus NTS demand. Used to show outage-window risk for tie-ins. |
+| 10 | AI assistant | Offline mode with six example questions, plus an optional live Claude API mode |
 
 ## How numbers are produced
 
@@ -31,6 +32,20 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 - `js/app.js` computes **every metric once**: PV, EV, AC, CPI = EV/AC, SPI = EV/PV, EAC = AC + (Allowance − EV)/CPI, VAC, RAG, deliverable and risk statistics. Cards, tables, charts and assistant answers all read from that single object (`DCR.M`), so the numbers always match.
 - RAG: Red if CPI or SPI is below 0.90, Amber if either is below 0.95, otherwise Green.
 - Portfolio EAC is the sum of the section EACs.
+
+## GIS layer (fictional)
+
+`data/generate_gis.py` builds about 650 Voronoi "corridor study zones" inside a buffer around the illustrative routes. They are **not** real parcels, census areas or alignments. Their attributes are fictional but spatially smoothed, and they are tied to the section story: for example, Section D has low survey completion and high objection rates. The script also sets the "Parcels without access status" data quality check, so the data quality panel matches the map.
+
+In a real project this layer would come from the land referencing / GIS system. Public equivalents include ONS Open Geography boundaries (Output Areas, LSOAs), English Indices of Deprivation, EPC open data, and Natural England designated sites.
+
+Basemaps need no API key: Esri World Light Gray (place-name labels are drawn above the zones) or OpenStreetMap. Both need attribution, which is shown on the map.
+
+## External public data
+
+`data/fetch_external.py` calls the National Gas Data Portal *Find Gas Data* REST endpoint at **build time** and commits a snapshot (`data/external_nationalgas.json`), because browser calls may be blocked by CORS. It fetches D+1 physical entry volumes for Easington (Langeled, Dimlington, York, Amethyst) and Teesside (CATS, PX), plus NTS demand actual.
+
+The panel and the terminal markers are labelled as real public data and cite the source with the snapshot date. I could not find an explicit open licence on the portal. The page links to the portal's data disclaimer and to the National Gas terms, and uses the data for illustration only.
 
 ## AI assistant
 
@@ -41,7 +56,7 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 
 ## Tech
 
-Plain HTML, CSS and vanilla JavaScript, with no build step. Libraries load from a CDN: [Leaflet](https://leafletjs.com/) for the map and [Chart.js](https://www.chartjs.org/) for the charts. Basemap tiles © OpenStreetMap contributors © CARTO.
+Plain HTML, CSS and vanilla JavaScript, with no build step. Libraries load from a CDN: [Leaflet](https://leafletjs.com/) for the map and [Chart.js](https://www.chartjs.org/) for the charts. Basemap tiles © Esri / © OpenStreetMap contributors.
 
 ## Run locally
 
@@ -51,10 +66,18 @@ python -m http.server 8000
 
 Then open http://localhost:8000. The page fetches `data/data.json`, so it has to be served over HTTP. Opening it with `file://` will not work.
 
-To regenerate the data:
+To regenerate the data (the GIS step needs `pip install shapely numpy`):
 
 ```bash
 python data/generate_data.py
+```
+
+```bash
+python data/generate_gis.py
+```
+
+```bash
+python data/fetch_external.py
 ```
 
 ## Deploy
@@ -72,4 +95,9 @@ js/charts.js        Chart.js charts
 js/assistant.js     AI assistant panel
 data/data.json      fictional data (generated)
 data/generate_data.py
+data/gis_zones.geojson      fictional corridor zones (generated)
+data/generate_gis.py
+data/external_nationalgas.json  public data snapshot
+data/fetch_external.py
+vendor/             local fallback copies of Leaflet and Chart.js
 ```

@@ -86,6 +86,21 @@
           return { answer: lines.join('\n'), ids: red.map((s) => s.id) };
         },
       },
+      {
+        q: 'When is the best window for a tie-in outage?',
+        a() {
+          const E = M.ext;
+          if (!E) return { answer: 'The external data snapshot is not loaded, so I cannot answer this.', ids: [] };
+          const rs = E.outage_risks;
+          const lines = [
+            `From the public National Gas Data Portal snapshot (${f.date(E.from)} – ${f.date(E.to)}), the lowest-demand week was ${f.date(E.low_window.start)} – ${f.date(E.low_window.end)}, averaging ${E.low_window.avg.toFixed(0)} mcm/d NTS demand.`,
+            `The last 7 days averaged ${E.latest7.toFixed(0)} mcm/d, ${E.ratio.toFixed(1)}× higher, so winter outages are the hardest to secure.`,
+          ];
+          rs.forEach((r) => lines.push(`• ${r.id} ${r.title} on ${name(r.section_id)} – score ${r.score}, exposure ${f.k(r.cost_exposure_gbpk)}.`));
+          lines.push('Recommendation: request summer outage windows early. Illustration only; real outages follow the NTS outage planning process.');
+          return { answer: lines.join('\n'), ids: [...new Set(rs.map((r) => r.section_id))] };
+        },
+      },
     ];
 
     // ---------- compact metrics JSON for Mode B (no raw rows)
@@ -103,6 +118,8 @@
         changes: { pending: M.changes.pending, pending_cost: M.changes.pending_cost, approved_cost: M.changes.approved_cost, avg_days_to_decision: M.changes.avg_days_to_decision && Math.round(M.changes.avg_days_to_decision) },
         interfaces_at_risk: M.interfaces.at_risk.map((i) => ({ id: i.id, section_id: i.section_id, type: i.counterparty_type, need_date: i.need_date, description: i.description })),
         data_quality: M.dq,
+        gis_zones_fictional: M.gis,
+        external_public_data: M.ext && { source: 'National Gas Data Portal (public)', from: M.ext.from, to: M.ext.to, unit: 'mcm/d', lowest_demand_week: { start: M.ext.low_window.start, end: M.ext.low_window.end, avg_demand: Math.round(M.ext.low_window.avg) }, last7_avg_demand: Math.round(M.ext.latest7), ratio: Math.round(M.ext.ratio * 10) / 10, outage_risks: M.ext.outage_risks.map((r) => ({ id: r.id, section_id: r.section_id, score: r.score })) },
         improvement_pipeline: M.pipeline.map((p) => ({ id: p.id, improvement: p.improvement, value: p.value, effort: p.effort, priority: p.priority, hours_saved_per_month: p.hours_saved_per_month, status: p.status, quick_win: p.quick_win })),
       };
     }

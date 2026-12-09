@@ -1,0 +1,652 @@
+{
+ "source": "National Gas Transmission Data Portal (public data)",
+ "source_url": "https://data.nationalgas.com/",
+ "disclaimer_url": "https://data.nationalgas.com/data-disclaimer",
+ "terms_url": "https://www.nationalgas.com/our-policies/terms-and-conditions",
+ "snapshot_date": "2026-12-09",
+ "date_from": "2026-08-30",
+ "date_to": "2026-12-07",
+ "unit": "mcm/d",
+ "items": {
+  "PUBOBJ570": {
+   "group": "Easington",
+   "name": "Easington-Langeled"
+  },
+  "PUBOBJ568": {
+   "group": "Easington",
+   "name": "Easington-Dimlington"
+  },
+  "PUBOBJ36": {
+   "group": "Easington",
+   "name": "Easington-York"
+  },
+  "PUBOBJ567": {
+   "group": "Easington",
+   "name": "Easington-Amethyst"
+  },
+  "PUBOBJ577": {
+   "group": "Teesside",
+   "name": "Teesside-CATS"
+  },
+  "PUBOBJ578": {
+   "group": "Teesside",
+   "name": "Teesside-PX"
+  },
+  "PUBOB637": {
+   "group": "NTS demand",
+   "name": "Demand Actual, NTS, D+1"
+  }
+ },
+ "terminals": {
+  "Easington": {
+   "lat": 53.655,
+   "lng": 0.115
+  },
+  "Teesside": {
+   "lat": 54.615,
+   "lng": -1.165
+  }
+ },
+ "days": [
+  {
+   "gas_day": "2026-08-30",
+   "Easington": 17.54,
+   "Teesside": 19.17,
+   "NTS demand": 110.59
+  },
+  {
+   "gas_day": "2026-08-31",
+   "Easington": 21.15,
+   "Teesside": 20.11,
+   "NTS demand": 118.78
+  },
+  {
+   "gas_day": "2026-09-01",
+   "Easington": 25.27,
+   "Teesside": 20.64,
+   "NTS demand": 108.98
+  },
+  {
+   "gas_day": "2026-09-02",
+   "Easington": 16.14,
+   "Teesside": 21.36,
+   "NTS demand": 113.82
+  },
+  {
+   "gas_day": "2026-09-03",
+   "Easington": 19.65,
+   "Teesside": 21.24,
+   "NTS demand": 96.55
+  },
+  {
+   "gas_day": "2026-09-04",
+   "Easington": 11.42,
+   "Teesside": 17.78,
+   "NTS demand": 92.51
+  },
+  {
+   "gas_day": "2026-09-05",
+   "Easington": 9.48,
+   "Teesside": 17.37,
+   "NTS demand": 93.76
+  },
+  {
+   "gas_day": "2026-09-06",
+   "Easington": 13.59,
+   "Teesside": 19.08,
+   "NTS demand": 92.41
+  },
+  {
+   "gas_day": "2026-09-07",
+   "Easington": 20.72,
+   "Teesside": 20.97,
+   "NTS demand": 104.53
+  },
+  {
+   "gas_day": "2026-09-08",
+   "Easington": 25.76,
+   "Teesside": 20.66,
+   "NTS demand": 108.78
+  },
+  {
+   "gas_day": "2026-09-09",
+   "Easington": 28.6,
+   "Teesside": 20.6,
+   "NTS demand": 112.72
+  },
+  {
+   "gas_day": "2026-09-10",
+   "Easington": 22.94,
+   "Teesside": 19.51,
+   "NTS demand": 109.46
+  },
+  {
+   "gas_day": "2026-09-11",
+   "Easington": 22.36,
+   "Teesside": 20.7,
+   "NTS demand": 115.06
+  },
+  {
+   "gas_day": "2026-09-12",
+   "Easington": 32.7,
+   "Teesside": 19.04,
+   "NTS demand": 113.19
+  },
+  {
+   "gas_day": "2026-09-13",
+   "Easington": 29.95,
+   "Teesside": 22.29,
+   "NTS demand": 118.54
+  },
+  {
+   "gas_day": "2026-09-14",
+   "Easington": 27.3,
+   "Teesside": 21.29,
+   "NTS demand": 114.57
+  },
+  {
+   "gas_day": "2026-09-15",
+   "Easington": 36.48,
+   "Teesside": 20.83,
+   "NTS demand": 122.86
+  },
+  {
+   "gas_day": "2026-09-16",
+   "Easington": 16.38,
+   "Teesside": 21.68,
+   "NTS demand": 115.02
+  },
+  {
+   "gas_day": "2026-09-17",
+   "Easington": 10.45,
+   "Teesside": 22.42,
+   "NTS demand": 105.16
+  },
+  {
+   "gas_day": "2026-09-18",
+   "Easington": 10.54,
+   "Teesside": 22.97,
+   "NTS demand": 105.08
+  },
+  {
+   "gas_day": "2026-09-19",
+   "Easington": 11.29,
+   "Teesside": 22.22,
+   "NTS demand": 110.91
+  },
+  {
+   "gas_day": "2026-09-20",
+   "Easington": 10.55,
+   "Teesside": 21.6,
+   "NTS demand": 106.21
+  },
+  {
+   "gas_day": "2026-09-21",
+   "Easington": 11.38,
+   "Teesside": 21.49,
+   "NTS demand": 136.78
+  },
+  {
+   "gas_day": "2026-09-22",
+   "Easington": 18.72,
+   "Teesside": 19.32,
+   "NTS demand": 145.61
+  },
+  {
+   "gas_day": "2026-09-23",
+   "Easington": 17.48,
+   "Teesside": 19.52,
+   "NTS demand": 134.46
+  },
+  {
+   "gas_day": "2026-09-24",
+   "Easington": 16.27,
+   "Teesside": 19.09,
+   "NTS demand": 142.38
+  },
+  {
+   "gas_day": "2026-09-25",
+   "Easington": 5.69,
+   "Teesside": 19.15,
+   "NTS demand": 136.28
+  },
+  {
+   "gas_day": "2026-09-26",
+   "Easington": 4.64,
+   "Teesside": 19.7,
+   "NTS demand": 114.14
+  },
+  {
+   "gas_day": "2026-09-27",
+   "Easington": 8.11,
+   "Teesside": 19.01,
+   "NTS demand": 111.17
+  },
+  {
+   "gas_day": "2026-09-28",
+   "Easington": 22.72,
+   "Teesside": 18.07,
+   "NTS demand": 145.52
+  },
+  {
+   "gas_day": "2026-09-29",
+   "Easington": 27.68,
+   "Teesside": 18.97,
+   "NTS demand": 118.13
+  },
+  {
+   "gas_day": "2026-09-30",
+   "Easington": 53.87,
+   "Teesside": 20.08,
+   "NTS demand": 141.2
+  },
+  {
+   "gas_day": "2026-10-01",
+   "Easington": 70.59,
+   "Teesside": 21.82,
+   "NTS demand": 160.68
+  },
+  {
+   "gas_day": "2026-10-02",
+   "Easington": 69.93,
+   "Teesside": 22.48,
+   "NTS demand": 160.99
+  },
+  {
+   "gas_day": "2026-10-03",
+   "Easington": 69.08,
+   "Teesside": 21.86,
+   "NTS demand": 162.14
+  },
+  {
+   "gas_day": "2026-10-04",
+   "Easington": 71.54,
+   "Teesside": 21.57,
+   "NTS demand": 163.65
+  },
+  {
+   "gas_day": "2026-10-05",
+   "Easington": 69.13,
+   "Teesside": 22.73,
+   "NTS demand": 159.5
+  },
+  {
+   "gas_day": "2026-10-06",
+   "Easington": 71.24,
+   "Teesside": 22.38,
+   "NTS demand": 165.3
+  },
+  {
+   "gas_day": "2026-10-07",
+   "Easington": 72.39,
+   "Teesside": 21.62,
+   "NTS demand": 162.19
+  },
+  {
+   "gas_day": "2026-10-08",
+   "Easington": 66.02,
+   "Teesside": 20.86,
+   "NTS demand": 146.39
+  },
+  {
+   "gas_day": "2026-10-09",
+   "Easington": 71.06,
+   "Teesside": 20.93,
+   "NTS demand": 145.42
+  },
+  {
+   "gas_day": "2026-10-10",
+   "Easington": 73.12,
+   "Teesside": 21.88,
+   "NTS demand": 161.85
+  },
+  {
+   "gas_day": "2026-10-11",
+   "Easington": 72.79,
+   "Teesside": 22.68,
+   "NTS demand": 159.1
+  },
+  {
+   "gas_day": "2026-10-12",
+   "Easington": 77.62,
+   "Teesside": 23.24,
+   "NTS demand": 170.75
+  },
+  {
+   "gas_day": "2026-10-13",
+   "Easington": 72.31,
+   "Teesside": 22.14,
+   "NTS demand": 165.3
+  },
+  {
+   "gas_day": "2026-10-14",
+   "Easington": 64.77,
+   "Teesside": 22.22,
+   "NTS demand": 158.5
+  },
+  {
+   "gas_day": "2026-10-15",
+   "Easington": 69.94,
+   "Teesside": 22.95,
+   "NTS demand": 161.12
+  },
+  {
+   "gas_day": "2026-10-16",
+   "Easington": 72.88,
+   "Teesside": 22.66,
+   "NTS demand": 161.65
+  },
+  {
+   "gas_day": "2026-10-17",
+   "Easington": 71.49,
+   "Teesside": 21.08,
+   "NTS demand": 159.49
+  },
+  {
+   "gas_day": "2026-10-18",
+   "Easington": 75.89,
+   "Teesside": 17.62,
+   "NTS demand": 163.92
+  },
+  {
+   "gas_day": "2026-10-19",
+   "Easington": 72.41,
+   "Teesside": 20.1,
+   "NTS demand": 181.24
+  },
+  {
+   "gas_day": "2026-10-20",
+   "Easington": 72.92,
+   "Teesside": 20.52,
+   "NTS demand": 173.54
+  },
+  {
+   "gas_day": "2026-10-21",
+   "Easington": 66.28,
+   "Teesside": 20.28,
+   "NTS demand": 176.6
+  },
+  {
+   "gas_day": "2026-10-22",
+   "Easington": 48.09,
+   "Teesside": 20.56,
+   "NTS demand": 169.13
+  },
+  {
+   "gas_day": "2026-10-23",
+   "Easington": 59.78,
+   "Teesside": 21.83,
+   "NTS demand": 168.91
+  },
+  {
+   "gas_day": "2026-10-24",
+   "Easington": 61.54,
+   "Teesside": 23.33,
+   "NTS demand": 183.75
+  },
+  {
+   "gas_day": "2026-10-25",
+   "Easington": 67.81,
+   "Teesside": 20.9,
+   "NTS demand": 162.98
+  },
+  {
+   "gas_day": "2026-10-26",
+   "Easington": 69.62,
+   "Teesside": 23.14,
+   "NTS demand": 168.81
+  },
+  {
+   "gas_day": "2026-10-27",
+   "Easington": 62.43,
+   "Teesside": 22.93,
+   "NTS demand": 161.04
+  },
+  {
+   "gas_day": "2026-10-28",
+   "Easington": 74.17,
+   "Teesside": 21.83,
+   "NTS demand": 188.75
+  },
+  {
+   "gas_day": "2026-10-29",
+   "Easington": 75.86,
+   "Teesside": 21.32,
+   "NTS demand": 199.05
+  },
+  {
+   "gas_day": "2026-10-30",
+   "Easington": 76.91,
+   "Teesside": 21.62,
+   "NTS demand": 191.44
+  },
+  {
+   "gas_day": "2026-10-31",
+   "Easington": 77.45,
+   "Teesside": 21.74,
+   "NTS demand": 189.9
+  },
+  {
+   "gas_day": "2026-11-01",
+   "Easington": 77.32,
+   "Teesside": 22.96,
+   "NTS demand": 199.2
+  },
+  {
+   "gas_day": "2026-11-02",
+   "Easington": 77.82,
+   "Teesside": 20.2,
+   "NTS demand": 216.37
+  },
+  {
+   "gas_day": "2026-11-03",
+   "Easington": 78.04,
+   "Teesside": 19.42,
+   "NTS demand": 227.61
+  },
+  {
+   "gas_day": "2026-11-04",
+   "Easington": 75.8,
+   "Teesside": 19.55,
+   "NTS demand": 229.12
+  },
+  {
+   "gas_day": "2026-11-05",
+   "Easington": 77.9,
+   "Teesside": 20.67,
+   "NTS demand": 249.8
+  },
+  {
+   "gas_day": "2026-11-06",
+   "Easington": 77.73,
+   "Teesside": 19.71,
+   "NTS demand": 257.08
+  },
+  {
+   "gas_day": "2026-11-07",
+   "Easington": 77.08,
+   "Teesside": 19.1,
+   "NTS demand": 252.06
+  },
+  {
+   "gas_day": "2026-11-08",
+   "Easington": 77.79,
+   "Teesside": 19.17,
+   "NTS demand": 256.0
+  },
+  {
+   "gas_day": "2026-11-09",
+   "Easington": 77.77,
+   "Teesside": 19.6,
+   "NTS demand": 289.96
+  },
+  {
+   "gas_day": "2026-11-10",
+   "Easington": 76.97,
+   "Teesside": 21.19,
+   "NTS demand": 284.15
+  },
+  {
+   "gas_day": "2026-11-11",
+   "Easington": 77.91,
+   "Teesside": 21.11,
+   "NTS demand": 261.51
+  },
+  {
+   "gas_day": "2026-11-12",
+   "Easington": 77.89,
+   "Teesside": 20.79,
+   "NTS demand": 239.66
+  },
+  {
+   "gas_day": "2026-11-13",
+   "Easington": 77.78,
+   "Teesside": 21.37,
+   "NTS demand": 269.63
+  },
+  {
+   "gas_day": "2026-11-14",
+   "Easington": 77.14,
+   "Teesside": 19.96,
+   "NTS demand": 244.58
+  },
+  {
+   "gas_day": "2026-11-15",
+   "Easington": 77.71,
+   "Teesside": 20.84,
+   "NTS demand": 241.61
+  },
+  {
+   "gas_day": "2026-11-16",
+   "Easington": 77.77,
+   "Teesside": 21.27,
+   "NTS demand": 273.36
+  },
+  {
+   "gas_day": "2026-11-17",
+   "Easington": 73.24,
+   "Teesside": 21.86,
+   "NTS demand": 255.65
+  },
+  {
+   "gas_day": "2026-11-18",
+   "Easington": 77.33,
+   "Teesside": 21.7,
+   "NTS demand": 265.46
+  },
+  {
+   "gas_day": "2026-11-19",
+   "Easington": 75.92,
+   "Teesside": 21.68,
+   "NTS demand": 252.19
+  },
+  {
+   "gas_day": "2026-11-20",
+   "Easington": 71.27,
+   "Teesside": 20.08,
+   "NTS demand": 270.24
+  },
+  {
+   "gas_day": "2026-11-21",
+   "Easington": 75.71,
+   "Teesside": 20.14,
+   "NTS demand": 256.52
+  },
+  {
+   "gas_day": "2026-11-22",
+   "Easington": 75.29,
+   "Teesside": 19.84,
+   "NTS demand": 261.99
+  },
+  {
+   "gas_day": "2026-11-23",
+   "Easington": 77.78,
+   "Teesside": 20.23,
+   "NTS demand": 305.58
+  },
+  {
+   "gas_day": "2026-11-24",
+   "Easington": 77.49,
+   "Teesside": 20.56,
+   "NTS demand": 296.14
+  },
+  {
+   "gas_day": "2026-11-25",
+   "Easington": 77.66,
+   "Teesside": 20.09,
+   "NTS demand": 299.5
+  },
+  {
+   "gas_day": "2026-11-26",
+   "Easington": 69.76,
+   "Teesside": 19.88,
+   "NTS demand": 314.94
+  },
+  {
+   "gas_day": "2026-11-27",
+   "Easington": 77.31,
+   "Teesside": 19.06,
+   "NTS demand": 309.44
+  },
+  {
+   "gas_day": "2026-11-28",
+   "Easington": 77.47,
+   "Teesside": 16.93,
+   "NTS demand": 248.31
+  },
+  {
+   "gas_day": "2026-11-29",
+   "Easington": 77.34,
+   "Teesside": 16.32,
+   "NTS demand": 253.38
+  },
+  {
+   "gas_day": "2026-11-30",
+   "Easington": 77.25,
+   "Teesside": 15.55,
+   "NTS demand": 257.38
+  },
+  {
+   "gas_day": "2026-12-01",
+   "Easington": 77.06,
+   "Teesside": 17.74,
+   "NTS demand": 262.08
+  },
+  {
+   "gas_day": "2026-12-02",
+   "Easington": 77.29,
+   "Teesside": 18.91,
+   "NTS demand": 277.84
+  },
+  {
+   "gas_day": "2026-12-03",
+   "Easington": 76.49,
+   "Teesside": 19.2,
+   "NTS demand": 311.44
+  },
+  {
+   "gas_day": "2026-12-04",
+   "Easington": 74.0,
+   "Teesside": 20.56,
+   "NTS demand": 289.05
+  },
+  {
+   "gas_day": "2026-12-05",
+   "Easington": 74.93,
+   "Teesside": 21.53,
+   "NTS demand": 288.02
+  },
+  {
+   "gas_day": "2026-12-06",
+   "Easington": 76.11,
+   "Teesside": 18.19,
+   "NTS demand": 292.18
+  },
+  {
+   "gas_day": "2026-12-07",
+   "Easington": 75.14,
+   "Teesside": 20.36,
+   "NTS demand": 304.25
+  }
+ ]
+}

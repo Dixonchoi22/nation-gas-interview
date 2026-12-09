@@ -19,6 +19,16 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   DCR.esc = esc;
 
+  DCR.ZONE_METRICS = {
+    env_sensitivity: { label: 'Environmental sensitivity (1–5)', unit: '' },
+    survey_complete_pct: { label: 'Survey completion %', unit: '%' },
+    objection_rate_pct: { label: 'Consultation objection rate %', unit: '%' },
+    landowners: { label: 'Landowners per zone', unit: '' },
+    consultation_responses: { label: 'Consultation responses', unit: '' },
+    social_value_index: { label: 'Social value index', unit: '' },
+    land_access: { label: 'Land access status', unit: '' },
+  };
+
   const RAG_COL = { Red: '#C00000', Amber: '#FFC000', Green: '#00B050' };
   DCR.RAG_COL = RAG_COL;
   function rag(cpi, spi) {
@@ -29,7 +39,7 @@
   const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 
   // ---------- metrics
-  function computeMetrics(d) {
+  function computeMetrics(d, gis, ext) {
     const dataDate = d.meta.data_date;
     const actualMonths = d.meta.months.slice(0, d.meta.months.indexOf(d.meta.actuals_to) + 1);
     const isActual = (m) => actualMonths.includes(m);
@@ -157,7 +167,50 @@
       quick_wins: pipeline.filter((p) => p.quick_win),
     };
 
-    return { dataDate, sections, byId, P, scurve, deliv, risks, changes, interfaces, milestones, dq, pipeline, pipeSummary };
+    // GIS zones (fictional) per section
+    let gisM = null;
+    if (gis) {
+      gisM = {};
+      sections.forEach((s) => {
+        const z = gis.features.map((x) => x.properties).filter((p) => p.section_id === s.id);
+        if (!z.length) return;
+        gisM[s.id] = {
+          zones: z.length,
+          avg_survey: Math.round(z.reduce((a, p) => a + p.survey_complete_pct, 0) / z.length),
+          high_env: z.filter((p) => p.env_sensitivity >= 4).length,
+          unknown: z.filter((p) => p.land_access === 'Unknown').length,
+          refused: z.filter((p) => p.land_access === 'Refused').length,
+          avg_objection: z.reduce((a, p) => a + p.objection_rate_pct, 0) / z.length,
+        };
+      });
+    }
+
+    // External public data (National Gas Data Portal snapshot)
+    let extM = null;
+    if (ext && ext.days && ext.days.length) {
+      const days = ext.days;
+      const stat = (key) => {
+        const v = days.filter((x) => x[key] != null);
+        const vals = v.map((x) => x[key]);
+        return { latest: vals[vals.length - 1], latest_day: v[v.length - 1].gas_day, avg: vals.reduce((a, b) => a + b, 0) / vals.length, min: Math.min(...vals), max: Math.max(...vals) };
+      };
+      const groups = { Easington: stat('Easington'), Teesside: stat('Teesside') };
+      const demand = stat('NTS demand');
+      const dem = days.filter((x) => x['NTS demand'] != null);
+      const windows = [];
+      for (let i = 0; i + 7 <= dem.length; i++) {
+        const w = dem.slice(i, i + 7);
+        windows.push({ start: w[0].gas_day, end: w[6].gas_day, avg: w.reduce((a, x) => a + x['NTS demand'], 0) / 7,
+          entry: w.reduce((a, x) => a + (x.Easington || 0) + (x.Teesside || 0), 0) / 7 });
+      }
+      windows.sort((a, b) => a.avg - b.avg);
+      const low = windows[0], high = windows[windows.length - 1];
+      const latest7 = dem.slice(-7).reduce((a, x) => a + x['NTS demand'], 0) / Math.min(7, dem.length);
+      extM = { days: days.length, from: ext.date_from, to: ext.date_to, snapshot: ext.snapshot_date, groups, demand, low_window: low, high_window: high, latest7, ratio: latest7 / low.avg,
+        outage_risks: d.risks.filter((r) => /Outage window/i.test(r.title) && r.status !== 'Closed') };
+    }
+
+    return { dataDate, gis: gisM, ext: extM, sections, byId, P, scurve, deliv, risks, changes, interfaces, milestones, dq, pipeline, pipeSummary };
   }
 
   // ---------- renderers
@@ -325,18 +378,39 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
       <tr style="font-weight:700"><td></td><td>Total if all delivered</td><td></td><td></td><td></td><td></td><td class="num">${M.pipeSummary.total_hours}</td><td></td></tr></tbody>`;
   }
 
+  function renderExternal(M, ext) {
+    const sec = document.getElementById('external');
+    if (!M.ext) { sec.querySelector('.two-col').innerHTML = '<p class="muted">External snapshot not available.</p>'; return; }
+    const E = M.ext;
+    document.getElementById('ext-snapshot').textContent = `(snapshot date ${f.date(E.snapshot)})`;
+    document.getElementById('ext-source').innerHTML = `Source: <a href="${ext.source_url}" target="_blank" rel="noopener">National Gas Transmission Data Portal</a> – Find Gas Data API, D+1 physical entry volumes (Easington: Langeled, Dimlington, York, Amethyst; Teesside: CATS, PX) and NTS demand actual. Gas days ${f.date(E.from)} – ${f.date(E.to)}. <a href="${ext.disclaimer_url}" target="_blank" rel="noopener">Data disclaimer</a> · <a href="${ext.terms_url}" target="_blank" rel="noopener">Terms</a>.`;
+    document.getElementById('ext-kpis').innerHTML = `<span>NTS demand, last 7 days <b>${E.latest7.toFixed(0)}</b> mcm/d</span><span>Lowest 7-day window <b>${E.low_window.avg.toFixed(0)}</b> mcm/d</span><span>Ratio <b>${E.ratio.toFixed(1)}×</b></span>`;
+    const ins = [
+      `Lowest-demand week in the snapshot: <b>${f.date(E.low_window.start)} – ${f.date(E.low_window.end)}</b> (NTS demand avg ${E.low_window.avg.toFixed(0)} mcm/d; Easington + Teesside entry avg ${E.low_window.entry.toFixed(0)} mcm/d).`,
+      `Demand in the last 7 days is ${E.ratio.toFixed(1)}× that low point. A winter tie-in outage would remove capacity when the system needs it most.`,
+      `Easington entry ranged ${E.groups.Easington.min.toFixed(0)}–${E.groups.Easington.max.toFixed(0)} mcm/d; Teesside ${E.groups.Teesside.min.toFixed(0)}–${E.groups.Teesside.max.toFixed(0)} mcm/d.`,
+      `Action for the (fictional) programme: lock tie-in outage requests into the summer window early. Linked risk${E.outage_risks.length === 1 ? '' : 's'}: ${E.outage_risks.map((r) => `${r.id} (${M.byId[r.section_id].short}, score ${r.score})`).join(', ') || 'none open'}.`,
+    ];
+    document.getElementById('ext-insights').innerHTML = ins.map((x) => `<li>${x}</li>`).join('');
+  }
+
   // ---------- boot
   async function boot() {
-    let data;
+    let data, gis = null, ext = null;
+    const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
     try {
-      const res = await fetch('data/data.json', { cache: 'no-cache' });
-      data = await res.json();
+      [data, gis, ext] = await Promise.all([
+        getJSON('data/data.json'),
+        getJSON('data/gis_zones.geojson').catch(() => null),
+        getJSON('data/external_nationalgas.json').catch(() => null),
+      ]);
     } catch (e) {
       document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
       throw e;
     }
     DCR.data = data;
-    const M = (DCR.M = computeMetrics(data));
+    DCR.gis = gis; DCR.ext = ext;
+    const M = (DCR.M = computeMetrics(data, gis, ext));
     document.getElementById('data-date').textContent = `Hydrogen & CO2 FEED portfolio (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
     renderKPIs(M);
@@ -348,10 +422,11 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
     renderChanges(M);
     renderQuality(M);
     renderPipeline(M);
+    renderExternal(M, ext);
 
     // each module guarded so one failure (e.g. CDN offline) does not stop the rest
-    try { DCR.initMap && DCR.initMap(data, M); } catch (e) { console.error('map', e); }
-    try { DCR.initCharts && DCR.initCharts(M); } catch (e) { console.error('charts', e); }
+    try { DCR.initMap && DCR.initMap(data, M, gis, ext); } catch (e) { console.error('map', e); }
+    try { DCR.initCharts && DCR.initCharts(M, ext); } catch (e) { console.error('charts', e); }
     try { DCR.initAssistant && DCR.initAssistant(M); } catch (e) { console.error('assistant', e); }
   }
   document.addEventListener('DOMContentLoaded', boot);

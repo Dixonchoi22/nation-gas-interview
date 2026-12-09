@@ -5,21 +5,106 @@
   const LAND_COL = { Granted: '#00B050', Pending: '#FFC000', Refused: '#C00000' };
   const IF_COL = { 'At risk': '#C00000', 'In discussion': '#FFC000', Agreed: '#00B050' };
 
-  DCR.initMap = function (data, M) {
+  DCR.initMap = function (data, M, gis, ext) {
     if (typeof L === 'undefined') {
       document.getElementById('map').innerHTML = '<p style="padding:20px">Map library could not load (offline?). The rest of the dashboard still works.</p>';
       return;
     }
     const f = DCR.fmt, esc = DCR.esc;
     const map = L.map('map', { zoomSnap: 0.25, scrollWheelZoom: false });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 12, subdomains: 'abcd',
-      attribution: '© OpenStreetMap contributors © CARTO · Illustrative routes, not real alignments',
-    }).addTo(map);
+    // Basemaps (no API key needed). Place-name labels sit ABOVE the GIS zones so you can see where you are.
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 390; map.getPane('labels').style.pointerEvents = 'none';
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 16, attribution: '© OpenStreetMap contributors · Illustrative routes, not real alignments' });
+    const grey = L.layerGroup([
+      L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors · Illustrative routes, not real alignments' }),
+      L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'labels' }),
+    ]);
+    grey.addTo(map);
+    L.control.layers({ 'Light grey + labels (Esri)': grey, 'Streets (OpenStreetMap)': osm }, null, { position: 'bottomright', collapsed: false }).addTo(map);
+    DCR.basemaps = { osm, grey };
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
 
-    const groups = { sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup() };
+    const groups = { zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup(), external: L.layerGroup() };
+    map.createPane('zones'); map.getPane('zones').style.zIndex = 350;
+
+    // ---------- GIS choropleth: fictional corridor study zones
+    const ZM = DCR.ZONE_METRICS;
+    let zoneMetric = 'env_sensitivity', zoneLayer = null, breaks = [];
+    const SEQ = ['#E3F1EF', '#B5DAD5', '#7DBDBA', '#4A97A0', '#256E80', '#123F55'];
+    const ACCESS_COL = { Granted: '#00B050', Pending: '#FFC000', Refused: '#C00000', Unknown: '#9CA3AF', 'Not required': '#F3F4F6' };
+    function computeBreaks(key) {
+      if (key === 'env_sensitivity') return [1, 2, 3, 4];
+      const v = gis.features.map((z) => z.properties[key]).sort((a, b) => a - b);
+      const q = [1, 2, 3, 4, 5].map((i) => v[Math.floor((i / 6) * (v.length - 1))]);
+      return [...new Set(q)];
+    }
+    function zoneFill(p) {
+      if (zoneMetric === 'land_access') return ACCESS_COL[p.land_access];
+      const val = p[zoneMetric];
+      let i = 0; while (i < breaks.length && val > breaks[i]) i++;
+      return SEQ[Math.min(i, SEQ.length - 1)];
+    }
+    const zoneStyle = (feat) => ({ pane: 'zones', fillColor: zoneFill(feat.properties), fillOpacity: 0.62, color: '#ffffff', weight: 0.5, opacity: 0.8 });
+    function zoneTip(p) {
+      const row = (k, v) => `<tr><td>${k}:</td><td><b>${v}</b></td></tr>`;
+      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5)', p.env_sensitivity)}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Social value index', p.social_value_index)}</table>`;
+    }
+    if (gis) {
+      zoneLayer = L.geoJSON(gis, {
+        style: zoneStyle,
+        onEachFeature: (feat, layer) => {
+          layer.bindTooltip(() => zoneTip(feat.properties), { sticky: true, className: 'zone-tooltip', direction: 'right', offset: [14, 0] });
+          layer.on('mouseover', () => { layer.setStyle({ color: '#111827', weight: 2.2 }); layer.bringToFront(); });
+          layer.on('mouseout', () => zoneLayer.resetStyle(layer));
+          layer.on('click', () => select(feat.properties.section_id));
+        },
+      }).addTo(groups.zones);
+    }
+    function setZoneMetric(key) {
+      zoneMetric = key;
+      if (!zoneLayer) return;
+      if (key !== 'land_access') breaks = computeBreaks(key);
+      zoneLayer.setStyle(zoneStyle);
+      renderZoneLegend();
+    }
+    function renderZoneLegend() {
+      const el = document.getElementById('zone-legend');
+      if (!el) return;
+      const on = document.querySelector('#layer-toggles input[data-layer="zones"]').checked;
+      el.hidden = !on || !gis;
+      if (el.hidden) return;
+      let items;
+      if (zoneMetric === 'land_access') items = Object.entries(ACCESS_COL).map(([k, c]) => `<div><i style="background:${c}"></i>${k}</div>`);
+      else {
+        const lo = [Math.min(...gis.features.map((z) => z.properties[zoneMetric]))].concat(breaks);
+        items = zoneMetric === 'env_sensitivity'
+          ? [1, 2, 3, 4, 5].map((v, i) => `<div><i style="background:${SEQ[i]}"></i>${v}${v === 1 ? ' – low' : v === 5 ? ' – high' : ''}</div>`)
+          : lo.map((b, i) => `<div><i style="background:${SEQ[i]}"></i>${i < breaks.length ? (i ? '> ' + lo[i] + ' – ' : '≤ ') + breaks[i] : '> ' + breaks[breaks.length - 1]}${ZM[zoneMetric].unit}</div>`);
+      }
+      el.innerHTML = `<b>${ZM[zoneMetric].label}</b><span class="muted">Fictional corridor zones</span>${items.join('')}`;
+    }
+    const sel = document.getElementById('zone-metric');
+    if (sel) {
+      sel.innerHTML = Object.entries(ZM).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+      sel.value = zoneMetric;
+      sel.addEventListener('change', () => setZoneMetric(sel.value));
+    }
+
+    // ---------- External public data: entry terminals
+    if (ext && M.ext) {
+      Object.entries(ext.terminals).forEach(([name, t]) => {
+        const e = M.ext.groups[name];
+        const icon = L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11],
+          html: `<div style="width:20px;height:20px;border-radius:50%;background:#1F2937;color:#fff;font:700 10px sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1px #1F2937">${name[0]}</div>` });
+        L.marker([t.lat, t.lng], { icon, zIndexOffset: 1000 })
+          .bindTooltip(`<b>${esc(name)} entry terminal</b> <span style="color:#6B7280">(real, public data)</span><br>Latest ${f.date(e.latest_day)}: <b>${e.latest.toFixed(1)} mcm/d</b><br>${M.ext.days} day avg ${e.avg.toFixed(1)} · min ${e.min.toFixed(1)} · max ${e.max.toFixed(1)}<br><span style="color:#6B7280">Source: National Gas Data Portal, snapshot ${f.date(ext.snapshot_date)}</span>`)
+          .on('click', () => document.getElementById('external').scrollIntoView())
+          .addTo(groups.external);
+      });
+    }
     const shapes = {}; // section id -> leaflet layer
     const latlngsOf = (s) => s.geometry.type === 'LineString' ? s.geometry.coordinates.map(([x, y]) => [y, x]) : [[s.geometry.coordinates[1], s.geometry.coordinates[0]]];
 
@@ -91,12 +176,17 @@
       if (on('land')) h += Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 7px)"></i>Land ${k}</div>`).join('');
       if (on('interfaces')) h += `<div><i class="dot" style="background:#C00000;border-radius:0;transform:rotate(45deg)"></i>Interface (colour = status)</div>`;
       if (on('risks')) h += `<div><i class="dot" style="background:#6B728066;border:1px solid #374151"></i>Risk (size = score)</div>`;
+      if (on('external')) h += `<div><i class="dot" style="background:#1F2937"></i>Entry terminal (public data)</div>`;
+      renderZoneLegend();
       document.getElementById('map-legend').innerHTML = h;
     }
+    setZoneMetric(zoneMetric);
     renderLegend();
 
     const allBounds = L.latLngBounds(data.sections.flatMap(latlngsOf)).pad(0.08);
-    const mainBounds = L.latLngBounds(data.sections.filter((s) => s.geometry.type === 'LineString').flatMap(latlngsOf)).pad(0.15);
+    const mainPts = data.sections.filter((s) => s.geometry.type === 'LineString').flatMap(latlngsOf);
+    if (ext) Object.values(ext.terminals).forEach((t) => mainPts.push([t.lat, t.lng]));
+    const mainBounds = L.latLngBounds(mainPts).pad(0.12);
     map.fitBounds(mainBounds);
 
     function resetStyles() {
@@ -137,6 +227,7 @@
           <div><b>${f.signedK(m.vac)}</b><span>VAC</span></div>
         </div>
         <div class="muted">Land access: <b>${m.land_access}</b></div>
+        ${M.gis && M.gis[id] ? `<h4>GIS – corridor zones (fictional)</h4><div>${M.gis[id].zones} zones · survey complete ${M.gis[id].avg_survey}% · ${M.gis[id].high_env} high env. sensitivity · ${M.gis[id].unknown} without access status · ${M.gis[id].refused} refused</div>` : ''}
         <h4>Next milestone</h4>
         ${nm ? `<div>${esc(nm.name)} – ${f.date(nm.forecast_date)} <span class="pill ${nm.status === 'Late' ? 'bad' : nm.status === 'At risk' ? 'warn' : 'good'}">${nm.slip_days ? '+' + nm.slip_days + 'd' : 'on baseline'}</span></div>` : '<div class="muted">None open</div>'}
         <h4>Top risks</h4>
