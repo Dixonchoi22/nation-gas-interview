@@ -25,7 +25,7 @@
     objection_rate_pct: { label: 'Consultation objection rate %', unit: '%' },
     landowners: { label: 'Landowners per zone', unit: '' },
     consultation_responses: { label: 'Consultation responses', unit: '' },
-    social_value_index: { label: 'Social value index', unit: '' },
+    homes_within_1km: { label: 'Homes within 1 km', unit: '' },
     land_access: { label: 'Land access status', unit: '' },
   };
 

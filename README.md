@@ -17,7 +17,7 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 
 | # | Panel | What it shows |
 |---|-------|---------------|
-| 1 | Map | GIS choropleth of fictional corridor study zones. Colour them by environmental sensitivity, survey completion, objection rate, landowners, consultation responses, social value or land access, and hover a zone for its attributes. Sections are coloured by RAG, with layers for land access, interfaces, risks and real entry terminals. Click a section or zone for its card. |
+| 1 | Map | GIS choropleth of fictional corridor study zones. Colour them by environmental sensitivity, survey completion, objection rate, landowners, consultation responses, homes within 1 km or land access, and hover a zone for its attributes. Sections are coloured by RAG, with layers for land access, interfaces, risks and real entry terminals. Click a section or zone for its card. |
 | 2 | Portfolio KPIs | Allowance, AC, EV, CPI, SPI, EAC, allowance spent, open risks, pending changes |
 | 3 | Cost & schedule | S-curve (cumulative PV / EV / AC) and section earned value table |
 | 4 | Consents & milestones | Baseline vs forecast for each FEED milestone. Slipped milestones are shown in red. |

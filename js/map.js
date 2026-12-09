@@ -50,7 +50,7 @@
     const zoneStyle = (feat) => ({ pane: 'zones', fillColor: zoneFill(feat.properties), fillOpacity: 0.62, color: '#ffffff', weight: 0.5, opacity: 0.8 });
     function zoneTip(p) {
       const row = (k, v) => `<tr><td>${k}:</td><td><b>${v}</b></td></tr>`;
-      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5)', p.env_sensitivity)}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Social value index', p.social_value_index)}</table>`;
+      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5)', p.env_sensitivity)}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Homes within 1 km', p.homes_within_1km.toLocaleString('en-GB'))}</table>`;
     }
     if (gis) {
       zoneLayer = L.geoJSON(gis, {

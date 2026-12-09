@@ -79,7 +79,7 @@ def field(n_blobs, scale=0.18, base=0.0):
 
 
 env_f = field(14, 0.16)
-social_f = field(12, 0.14)
+homes_f = field(12, 0.14)  # fictional settlements
 obj_f = field(10, 0.2)
 survey_f = field(12, 0.16)
 
@@ -116,7 +116,8 @@ for cell in cells.geoms:
     objection = float(np.clip(6 + 14 * obj_f(c.x, c.y) + bias["obj"] - 0.25 * d_km + rng.normal(0, 3), 0, 60))
     landowners = int(max(1, round(rng.gamma(2.0, 3.0) * (1.6 if d_km < 3 else 1.0))))
     responses = int(max(0, round(rng.gamma(2.0, 8.0) * (1.8 if d_km < 4 else 0.7))))
-    social = float(np.clip(1 + 9 * social_f(c.x, c.y) + rng.normal(0, 0.8), 1, 10))
+    # fictional count of homes within 1 km of the zone: high near (fictional) settlements, low in open country
+    homes = int(max(0, round((20 + 1400 * homes_f(c.x, c.y) ** 0.9) * (1 + rng.normal(0, 0.25)), -1)))
 
     if d_km <= 5 and sid in seg_status:
         seg = min(seg_status[sid], key=lambda t: t[0].distance(c))
@@ -135,7 +136,7 @@ for cell in cells.geoms:
             "zone_id": f"Z{zid:04d}", "section_id": sid, "distance_to_route_km": round(d_km, 1),
             "land_access": access, "landowners": landowners, "survey_complete_pct": round(survey),
             "env_sensitivity": env, "consultation_responses": responses,
-            "objection_rate_pct": round(objection, 1), "social_value_index": round(social, 1),
+            "objection_rate_pct": round(objection, 1), "homes_within_1km": homes,
         },
         "geometry": geom,
     })
