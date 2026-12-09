@@ -20,10 +20,10 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 | 1 | Map | GIS choropleth of fictional corridor study zones. Colour them by environmental sensitivity, survey completion, objection rate, landowners, consultation responses, homes within 1 km or land access, and hover a zone for its attributes. Sections are coloured by RAG, with layers for land access, interfaces, risks and real entry terminals. Click a section or zone for its card. |
 | 2 | Portfolio KPIs | Allowance, AC, EV, CPI, SPI, EAC, allowance spent, open risks, pending changes |
 | 3 | Cost & schedule | S-curve (cumulative PV / EV / AC) and section earned value table |
-| 4 | Consents & milestones | Baseline vs forecast for each FEED milestone. Slipped milestones are shown in red. |
-| 5 | Design partners | On-time %, first-time acceptance %, resubmissions, late deliverables |
-| 6 | Risk & change | Clickable 5×5 heat map, top 10 risks, change log, interfaces at risk |
-| 8 | Improvement pipeline | Value vs effort bubble chart and a backlog sorted by priority (value × 2 − effort) |
+| 4 | Key dates | Table of upcoming milestones: originally due vs now expected, days late, status |
+| 5 | Design companies | On-time %, accepted-first-time %, documents sent back, and the late documents |
+| 6 | Risks | Top 10 risks with score, level and cost if it happens; change requests; other organisations we depend on |
+| 8 | Digital improvements | Ranked list (benefit × 2 − effort), quick wins and hours saved per month |
 | 9 | External data | **Real public data** snapshot from the National Gas Data Portal: entry volumes at Easington and Teesside, plus NTS demand. Used to show outage-window risk for tie-ins. |
 | 10 | AI assistant | Offline mode with six example questions, plus an optional live Claude API mode |
 
@@ -41,6 +41,27 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 In a real project this layer would come from the land referencing / GIS system. Public equivalents include ONS Open Geography boundaries (Output Areas, LSOAs), English Indices of Deprivation, EPC open data, and Natural England designated sites.
 
 Basemaps need no API key: Esri World Light Gray (place-name labels are drawn above the zones) or OpenStreetMap. Both need attribution, which is shown on the map.
+
+## Real environmental data (Natural England)
+
+`data/fetch_environment.py` downloads **real** protected-site boundaries near the corridor from the Natural England Open Data Geoportal (Open Government Licence v3.0; © Natural England copyright; contains Ordnance Survey data © Crown copyright and database right). It covers SAC, SPA, Ramsar, SSSI, National Nature Reserves, ancient woodland, National Parks and National Landscapes, in England only.
+
+`generate_gis.py` then scores each zone's environmental sensitivity from these real sites:
+
+| Score | Rule |
+|---|---|
+| 5 | Zone touches a SAC, SPA or Ramsar site (international) |
+| 4 | Touches a SSSI or National Nature Reserve |
+| 3 | Touches ancient woodland, a National Park or a National Landscape |
+| 2 | One of the above within 2 km |
+| 1 | None within 2 km |
+| none | Zone in Scotland (not covered by the data) |
+
+The zones themselves are still fictional. Hovering a zone lists the real sites it touches. The optional *Protected sites* map layer draws them (`protected_sites_map.geojson`, a simplified extract without ancient woodland).
+
+```bash
+python data/fetch_environment.py
+```
 
 ## External public data
 

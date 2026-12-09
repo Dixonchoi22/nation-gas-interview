@@ -27,7 +27,7 @@
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
 
-    const groups = { zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup(), external: L.layerGroup() };
+    const groups = { sites: L.layerGroup(), zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup(), external: L.layerGroup() };
     map.createPane('zones'); map.getPane('zones').style.zIndex = 350;
 
     // ---------- GIS choropleth: fictional corridor study zones
@@ -37,20 +37,21 @@
     const ACCESS_COL = { Granted: '#00B050', Pending: '#FFC000', Refused: '#C00000', Unknown: '#9CA3AF', 'Not required': '#F3F4F6' };
     function computeBreaks(key) {
       if (key === 'env_sensitivity') return [1, 2, 3, 4];
-      const v = gis.features.map((z) => z.properties[key]).sort((a, b) => a - b);
+      const v = gis.features.map((z) => z.properties[key]).filter((x) => x != null).sort((a, b) => a - b);
       const q = [1, 2, 3, 4, 5].map((i) => v[Math.floor((i / 6) * (v.length - 1))]);
       return [...new Set(q)];
     }
     function zoneFill(p) {
       if (zoneMetric === 'land_access') return ACCESS_COL[p.land_access];
       const val = p[zoneMetric];
+      if (val == null) return '#D1D5DB';
       let i = 0; while (i < breaks.length && val > breaks[i]) i++;
       return SEQ[Math.min(i, SEQ.length - 1)];
     }
     const zoneStyle = (feat) => ({ pane: 'zones', fillColor: zoneFill(feat.properties), fillOpacity: 0.62, color: '#ffffff', weight: 0.5, opacity: 0.8 });
     function zoneTip(p) {
       const row = (k, v) => `<tr><td>${k}:</td><td><b>${v}</b></td></tr>`;
-      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5)', p.env_sensitivity)}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Homes within 1 km', p.homes_within_1km.toLocaleString('en-GB'))}</table>`;
+      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5, real)', p.env_sensitivity == null ? 'No data (Scotland)' : p.env_sensitivity)}${p.env_sites && p.env_sites.length ? `<tr><td colspan="2" class="zt-sites">${p.env_sites.map(esc).join('<br>')}</td></tr>` : ''}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Homes within 1 km', p.homes_within_1km.toLocaleString('en-GB'))}</table>`;
     }
     if (gis) {
       zoneLayer = L.geoJSON(gis, {
@@ -79,18 +80,29 @@
       let items;
       if (zoneMetric === 'land_access') items = Object.entries(ACCESS_COL).map(([k, c]) => `<div><i style="background:${c}"></i>${k}</div>`);
       else {
-        const lo = [Math.min(...gis.features.map((z) => z.properties[zoneMetric]))].concat(breaks);
+        const lo = [Math.min(...gis.features.map((z) => z.properties[zoneMetric]).filter((v) => v != null))].concat(breaks);
         items = zoneMetric === 'env_sensitivity'
-          ? [1, 2, 3, 4, 5].map((v, i) => `<div><i style="background:${SEQ[i]}"></i>${v}${v === 1 ? ' – low' : v === 5 ? ' – high' : ''}</div>`)
+          ? ['1 – no protected site within 2 km', '2 – protected site within 2 km', '3 – ancient woodland / National Park / National Landscape', '4 – SSSI or National Nature Reserve', '5 – SAC, SPA or Ramsar (international)'].map((v, i) => `<div><i style="background:${SEQ[i]}"></i>${v}</div>`).concat('<div><i style="background:#D1D5DB"></i>No data (Scotland)</div>')
           : lo.map((b, i) => `<div><i style="background:${SEQ[i]}"></i>${i < breaks.length ? (i ? '> ' + lo[i] + ' – ' : '≤ ') + breaks[i] : '> ' + breaks[breaks.length - 1]}${ZM[zoneMetric].unit}</div>`);
       }
-      el.innerHTML = `<b>${ZM[zoneMetric].label}</b><span class="muted">Fictional corridor zones</span>${items.join('')}`;
+      const sub = zoneMetric === 'env_sensitivity' ? 'REAL data: Natural England protected sites, scored on fictional zones' : 'Fictional corridor zones';
+      el.innerHTML = `<b>${ZM[zoneMetric].label}</b><span class="muted">${sub}</span>${items.join('')}`;
     }
     const sel = document.getElementById('zone-metric');
     if (sel) {
       sel.innerHTML = Object.entries(ZM).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
       sel.value = zoneMetric;
       sel.addEventListener('change', () => setZoneMetric(sel.value));
+    }
+
+    // ---------- REAL protected sites (Natural England open data)
+    if (DCR.sites) {
+      const SITE_COL = { SAC: '#7C3AED', SPA: '#7C3AED', Ramsar: '#7C3AED', SSSI: '#16A34A', NNR: '#16A34A', 'National Park': '#A16207', 'National Landscape': '#A16207' };
+      const short = (t) => (t.match(/\((SAC|SPA|SSSI|NNR|AONB)\)/) || [])[1] || (t.startsWith('Ramsar') ? 'Ramsar' : t.startsWith('National Park') ? 'National Park' : 'National Landscape');
+      L.geoJSON(DCR.sites, {
+        style: (ft) => { const c = SITE_COL[short(ft.properties.type)] || '#16A34A'; return { color: c, weight: 1.2, fillColor: c, fillOpacity: 0.18, dashArray: short(ft.properties.type).startsWith('National') ? '4 4' : null }; },
+        onEachFeature: (ft, layer) => layer.bindTooltip(`<b>${esc(ft.properties.name)}</b><br>${esc(ft.properties.type)}<br><span style="color:#6B7280">Real data · © Natural England</span>`, { sticky: true }),
+      }).addTo(groups.sites);
     }
 
     // ---------- External public data: entry terminals
@@ -176,6 +188,7 @@
       if (on('land')) h += Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 7px)"></i>Land ${k}</div>`).join('');
       if (on('interfaces')) h += `<div><i class="dot" style="background:#C00000;border-radius:0;transform:rotate(45deg)"></i>Interface (colour = status)</div>`;
       if (on('risks')) h += `<div><i class="dot" style="background:#6B728066;border:1px solid #374151"></i>Risk (size = score)</div>`;
+      if (on('sites')) h += `<div><i style="background:#16A34A"></i>SSSI / NNR (real)</div><div><i style="background:#7C3AED"></i>SAC / SPA / Ramsar (real)</div><div><i style="background:repeating-linear-gradient(90deg,#A16207 0 3px,transparent 3px 6px)"></i>National Park / Landscape (real)</div>`;
       if (on('external')) h += `<div><i class="dot" style="background:#1F2937"></i>Entry terminal (public data)</div>`;
       renderZoneLegend();
       document.getElementById('map-legend').innerHTML = h;

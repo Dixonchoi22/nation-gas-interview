@@ -215,3 +215,14 @@ table.glossary td:first-child { white-space: nowrap; color: var(--accent); }
 .working li { margin: 6px 0; font-size: 12.5px; }
 .working .calc { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; margin: 2px 0; }
 .working .mean { color: var(--muted); font-size: 12px; }
+.zone-tip td.zt-sites { font-size: 11px; color: #065F46 !important; padding: 2px 0 4px !important; white-space: normal; max-width: 280px; }
+
+.lead { font-size: 14px; margin: 0 0 10px; }
+.lead.small { font-size: 13px; color: #374151; }
+.partner-big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.partner-big .explain { grid-column: 1 / -1; }
+.pb { background: var(--bg-soft); border-radius: 10px; padding: 14px; }
+.pb-name { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.pb-row { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; font-size: 13px; }
+.pb-num { font-size: 24px; font-weight: 700; min-width: 62px; color: var(--accent); }
+.pb-num.bad { color: var(--red); }

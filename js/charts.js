@@ -33,7 +33,7 @@
 
     // partner performance
     const P = M.deliv.partners;
-    new Chart(document.getElementById('partner-chart'), {
+    if (document.getElementById('partner-chart')) new Chart(document.getElementById('partner-chart'), {
       type: 'bar',
       data: {
         labels: P.map((p) => p.label),
@@ -98,7 +98,7 @@
       const k = p.effort + ':' + p.value; const n = (seen[k] = (seen[k] || 0) + 1) - 1;
       return { x: p.effort + n * 0.22, y: p.value - n * 0.12, r: 6 + Math.sqrt(p.hours_saved_per_month) * 2.4 };
     });
-    new Chart(document.getElementById('pipeline-chart'), {
+    if (document.getElementById('pipeline-chart')) new Chart(document.getElementById('pipeline-chart'), {
       type: 'bubble',
       data: { datasets: [{ label: 'Improvements', data: pts, backgroundColor: M.pipeline.map((p) => (p.quick_win ? 'rgba(15,118,110,.55)' : 'rgba(107,114,128,.35)')), borderColor: M.pipeline.map((p) => (p.quick_win ? ACCENT : GREY)) }] },
       options: {

@@ -2,7 +2,11 @@
 
 Zones are Voronoi cells inside a buffer around the illustrative routes. They are
 NOT real land parcels, census areas or alignments. Attributes are fictional and
-spatially smoothed so the map reads like a real GIS layer.
+spatially smoothed, EXCEPT environmental sensitivity: when data/protected_sites.geojson
+exists (python data/fetch_environment.py) it is scored from REAL Natural England
+designations: 5 = touches SAC/SPA/Ramsar, 4 = SSSI/NNR, 3 = ancient woodland,
+National Park or National Landscape, 2 = one of these within 2 km, 1 = none.
+Zones outside England (Scotland) get no score.
 
 Requires: shapely>=2, numpy     (pip install shapely numpy)
 Run AFTER generate_data.py:     python data/generate_gis.py
@@ -96,6 +100,54 @@ for s in data["sections"]:
         coords = [to_xy(*c) for c in s["geometry"]["coordinates"]]
         seg_status[s["id"]] = [(LineString([coords[i], coords[i + 1]]), st) for i, st in enumerate(s["land_access_segments"])]
 
+# ---------------------------------------------------------------- REAL protected sites (optional)
+# If data/protected_sites.geojson exists (python data/fetch_environment.py), environmental
+# sensitivity is scored from REAL Natural England designations instead of the fictional field.
+from shapely.geometry import shape
+from shapely.strtree import STRtree
+
+SITES = []
+sites_path = HERE / "protected_sites.geojson"
+if sites_path.exists():
+    raw = json.loads(sites_path.read_text())
+    for f in raw["features"]:
+        try:
+            g = shapely.transform(shape(f["geometry"]).buffer(0), lambda c: c * np.array([KX, 1.0]))
+        except Exception:
+            continue
+        if not g.is_empty:
+            SITES.append((g, f["properties"]))
+    site_tree = STRtree([g for g, _ in SITES])
+    site_bbox = raw["bbox"]
+NEAR = 0.018  # ~2 km
+SHORT = {"Special Area of Conservation (SAC)": "SAC", "Special Protection Area (SPA)": "SPA", "Ramsar wetland": "Ramsar",
+         "Site of Special Scientific Interest (SSSI)": "SSSI", "National Nature Reserve (NNR)": "NNR",
+         "National Landscape (AONB)": "National Landscape"}
+
+
+def real_env(poly, centroid_ll):
+    """Score 1-5 from real designations; None where the data does not cover the zone (Scotland)."""
+    lng, lat = centroid_ll
+    if not SITES or not (site_bbox[0] <= lng <= site_bbox[2] and site_bbox[1] <= lat <= site_bbox[3]):
+        return None, []
+    hits = [SITES[i] for i in site_tree.query(poly, predicate="intersects")]
+    if hits:
+        hits.sort(key=lambda t: -t[1]["score"])
+        names, seen = [], set()
+        for _, p in hits:
+            if not str(p["name"]).strip():
+                continue
+            label = f"{p['name']} ({SHORT.get(p['type'], p['type'])})"
+            if label not in seen:
+                seen.add(label); names.append(label)
+        return hits[0][1]["score"], names[:3]
+    near = [SITES[i] for i in site_tree.query(poly.buffer(NEAR), predicate="intersects")]
+    if near:
+        near.sort(key=lambda t: -t[1]["score"])
+        return 2, [f"Within 2 km: {near[0][1]['name']} ({SHORT.get(near[0][1]['type'], near[0][1]['type'])})"]
+    return 1, []
+
+
 features = []
 zid = 1
 for cell in cells.geoms:
@@ -112,6 +164,9 @@ for cell in cells.geoms:
     bias = SECTION_BIAS[sid]
 
     env = min(5, max(1, round(1 + 3.0 * env_f(c.x, c.y) + bias["env"] + rng.normal(0, 0.3))))
+    env_sites = []
+    if SITES:
+        env, env_sites = real_env(poly, (c.x / KX, c.y))
     survey = float(np.clip(58 + 35 * survey_f(c.x, c.y) + bias["survey"] - 0.5 * d_km + rng.normal(0, 4), 5, 100))
     objection = float(np.clip(6 + 14 * obj_f(c.x, c.y) + bias["obj"] - 0.25 * d_km + rng.normal(0, 3), 0, 60))
     landowners = int(max(1, round(rng.gamma(2.0, 3.0) * (1.6 if d_km < 3 else 1.0))))
@@ -135,7 +190,7 @@ for cell in cells.geoms:
         "properties": {
             "zone_id": f"Z{zid:04d}", "section_id": sid, "distance_to_route_km": round(d_km, 1),
             "land_access": access, "landowners": landowners, "survey_complete_pct": round(survey),
-            "env_sensitivity": env, "consultation_responses": responses,
+            "env_sensitivity": env, "env_sites": env_sites, "consultation_responses": responses,
             "objection_rate_pct": round(objection, 1), "homes_within_1km": homes,
         },
         "geometry": geom,
@@ -146,6 +201,25 @@ fc = {"type": "FeatureCollection",
       "name": "Corridor study zones (FICTIONAL – not real parcels, areas or alignments)",
       "features": features}
 (HERE / "gis_zones.geojson").write_text(json.dumps(fc, separators=(",", ":")))
+
+# slim web layer of the real protected sites that touch the corridor (ancient woodland left out: too many polygons)
+if SITES:
+    keep = []
+    for g, p in SITES:
+        if p["type"] == "Ancient woodland" or not g.intersects(corridor):
+            continue
+        gl = shapely.transform(g.intersection(corridor.buffer(0.02)).simplify(0.002), lambda c: c / np.array([KX, 1.0]))
+        if gl.is_empty:
+            continue
+        gj = mapping(gl)
+        def rnd(o):
+            return [rnd(x) for x in o] if isinstance(o[0], (list, tuple)) else [round(o[0], 4), round(o[1], 4)]
+        gj = {"type": gj["type"], "coordinates": rnd(gj["coordinates"])}
+        keep.append({"type": "Feature", "properties": {"name": p["name"], "type": p["type"]}, "geometry": gj})
+    (HERE / "protected_sites_map.geojson").write_text(json.dumps({
+        "type": "FeatureCollection", "source": raw["source"], "licence": raw["licence"],
+        "snapshot_date": raw["snapshot_date"], "features": keep}, separators=(",", ":")))
+    print(f"wrote protected_sites_map.geojson: {len(keep)} sites")
 
 # keep the data quality panel consistent with the GIS layer
 in_scope = [f for f in features if f["properties"]["land_access"] != "Not required"]

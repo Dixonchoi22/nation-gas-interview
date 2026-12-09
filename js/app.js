@@ -20,7 +20,7 @@
   DCR.esc = esc;
 
   DCR.ZONE_METRICS = {
-    env_sensitivity: { label: 'Environmental sensitivity (1–5)', unit: '' },
+    env_sensitivity: { label: 'Environmental sensitivity (1–5, real data)', unit: '' },
     survey_complete_pct: { label: 'Survey completion %', unit: '%' },
     objection_rate_pct: { label: 'Consultation objection rate %', unit: '%' },
     landowners: { label: 'Landowners per zone', unit: '' },
@@ -257,114 +257,61 @@
       }));
   }
 
-  function renderTimeline(M, d) {
-    const W = 1200, rowH = 46, left = 190, right = 20, top = 26;
-    const t0 = new Date('2026-04-01'), t1 = new Date('2028-03-31');
-    const x = (s) => left + ((new Date(s) - t0) / (t1 - t0)) * (W - left - right);
-    const H = top + rowH * M.sections.length + 10;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Milestone timeline">`;
-    // month gridlines
-    for (let dt = new Date(t0); dt <= t1; dt.setMonth(dt.getMonth() + 3)) {
-      const iso = dt.toISOString().slice(0, 10), xx = x(iso);
-      svg += `<line x1="${xx}" x2="${xx}" y1="${top - 6}" y2="${H}" stroke="#EEF0F2"/>`;
-      svg += `<text class="axis" x="${xx}" y="14" text-anchor="middle">${dt.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })}</text>`;
-    }
-    const xt = x(M.dataDate);
-    svg += `<line x1="${xt}" x2="${xt}" y1="${top - 8}" y2="${H}" stroke="#111827" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    M.sections.forEach((s, i) => {
-      const y = top + i * rowH + rowH / 2;
-      svg += `<rect x="0" y="${y - rowH / 2 + 2}" width="${W}" height="${rowH - 4}" fill="${i % 2 ? '#fff' : '#FAFBFB'}" opacity=".7"/>`;
-      svg += `<circle cx="10" cy="${y}" r="5" fill="${RAG_COL[s.rag]}"/>`;
-      svg += `<text class="row-label" data-sid="${s.id}" x="22" y="${y + 4}">${esc(s.short)} · ${esc(s.stage)}</text>`;
-      d.milestones.filter((m) => m.section_id === s.id).forEach((m, j) => {
-        const xb = x(m.baseline_date), xf = x(m.forecast_date);
-        const slipped = m.slip_days > 0 && !m.actual_date && m.slip_days >= 1;
-        const done = !!m.actual_date;
-        const col = slipped ? (m.slip_days >= 30 ? '#C00000' : '#E07A00') : '#0F766E';
-        const dy = (j % 2 ? 7 : -7);
-        svg += `<line x1="${xb}" x2="${xf}" y1="${y + dy}" y2="${y + dy}" stroke="${slipped ? col : '#9CA3AF'}" stroke-width="2"/>`;
-        svg += `<rect x="${xb - 4}" y="${y + dy - 4}" width="8" height="8" transform="rotate(45 ${xb} ${y + dy})" fill="#fff" stroke="#6B7280" stroke-width="1.5"><title>${esc(m.name)} – baseline ${f.date(m.baseline_date)}</title></rect>`;
-        svg += `<rect x="${xf - 5}" y="${y + dy - 5}" width="10" height="10" transform="rotate(45 ${xf} ${y + dy})" fill="${done ? (m.slip_days > 0 ? '#9CA3AF' : '#0F766E') : col}" opacity="${done ? 0.7 : 1}"><title>${esc(s.short)}: ${esc(m.name)}
-Baseline ${f.date(m.baseline_date)} · ${done ? 'Actual ' + f.date(m.actual_date) : 'Forecast ' + f.date(m.forecast_date)}
-Slip ${m.slip_days} days · ${m.status}</title></rect>`;
-      });
-    });
-    svg += '</svg>';
-    const el = document.getElementById('timeline');
-    el.innerHTML = svg + `<p class="note">Hover a diamond for detail. ${M.milestones.late.length} open milestones are 30+ days late; ${M.milestones.at_risk.length} more are slipping. Completed milestones are greyed.</p>`;
-    bindSectionClicks(el);
+  function renderMilestones(M, d) {
+    const open = d.milestones.filter((m) => !m.actual_date).sort((a, b) => b.slip_days - a.slip_days || a.forecast_date.localeCompare(b.forecast_date));
+    const done = d.milestones.length - open.length;
+    const late = open.filter((m) => m.slip_days > 30).length, slipping = open.filter((m) => m.slip_days > 0 && m.slip_days <= 30).length;
+    document.getElementById('ms-summary').innerHTML = `<b>${done} of ${d.milestones.length}</b> key dates are done. Of the ${open.length} still to come, <b>${late} are late</b> (more than 30 days), ${slipping} are slipping, and ${open.length - late - slipping} are on time.`;
+    const st = (m) => (m.slip_days > 30 ? ['Late', 'bad'] : m.slip_days > 0 ? ['Slipping', 'warn'] : ['On time', 'good']);
+    const t = document.getElementById('ms-table');
+    t.innerHTML = `<thead><tr><th>Section</th><th>What</th><th>Originally due</th><th>Now expected</th><th class="num">Days late</th><th>Status</th></tr></thead><tbody>${open.map((m) => {
+      const [lab, cls] = st(m);
+      return `<tr class="clickable" data-sid="${m.section_id}"><td>${M.byId[m.section_id].short}</td><td class="wrap">${esc(m.name)}</td><td>${f.date(m.baseline_date)}</td><td>${f.date(m.forecast_date)}</td><td class="num"><b>${m.slip_days}</b></td><td><span class="pill ${cls}">${lab}</span></td></tr>`;
+    }).join('')}</tbody>`;
+    bindSectionClicks(t);
   }
 
   function renderPartners(M) {
-    document.getElementById('partner-kpis').innerHTML = M.deliv.partners.map((p) => `<div class="pk"><b>${p.label}</b>
-      <div><span>On time</span><span>${f.pct(p.on_time_pct)}</span></div>
-      <div><span>First-time acceptance</span><span>${f.pct(p.first_time_accept_pct)}</span></div>
-      <div><span>Resubmissions</span><span>${p.resubmissions}</span></div>
-      <div><span>Deliverables due</span><span>${p.due}</span></div></div>`).join('');
-    const rows = M.deliv.late.slice(0, 14).map((x) => {
-      const cls = x.review_status === 'Rejected' ? 'bad' : x.review_status === 'Comments' ? 'warn' : x.review_status === 'Accepted' ? 'good' : '';
-      return `<tr class="clickable" data-sid="${x.section_id}"><td>${x.id}</td><td>${M.byId[x.section_id].short}</td><td>${x.partner}</td><td class="wrap">${esc(x.deliverable)}</td><td>${f.date(x.due_date)}</td><td class="num">${x.days_late}</td><td><span class="pill ${cls}">${x.review_status}</span></td></tr>`;
+    document.getElementById('partner-big').innerHTML = M.deliv.partners.map((p) => `<div class="pb">
+      <div class="pb-name">${p.label}</div>
+      <div class="pb-row"><span class="pb-num ${p.on_time_pct < 0.7 ? 'bad' : ''}">${f.pct(p.on_time_pct)}</span><span>of documents sent <b>on time</b></span></div>
+      <div class="pb-row"><span class="pb-num ${p.first_time_accept_pct < 0.5 ? 'bad' : ''}">${f.pct(p.first_time_accept_pct)}</span><span>accepted <b>first time</b> (no rework needed)</span></div>
+      <div class="pb-row"><span class="pb-num">${p.resubmissions}</span><span>times we <b>sent a document back</b> to be fixed</span></div>
+    </div>`).join('') + `<p class="explain">Design Partner B is later and needs more rework than A. That is the evidence to raise with them.</p>`;
+    const res = { Accepted: ['Accepted', 'good'], Comments: ['Needs changes', 'warn'], Rejected: ['Rejected', 'bad'], 'Not submitted': ['Not sent yet', 'bad'] };
+    const rows = M.deliv.late.filter((x) => x.days_late > 0).map((x) => {
+      const [lab, cls] = res[x.review_status] || [x.review_status, ''];
+      return `<tr class="clickable" data-sid="${x.section_id}"><td>${x.partner}</td><td class="wrap">${esc(x.deliverable)}</td><td>${M.byId[x.section_id].short}</td><td>${f.date(x.due_date)}</td><td class="num"><b>${x.days_late}</b></td><td><span class="pill ${cls}">${lab}</span></td></tr>`;
     }).join('');
     const t = document.getElementById('deliv-table');
-    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Partner</th><th>Deliverable</th><th>Due</th><th class="num">Days late</th><th>Review</th></tr></thead><tbody>${rows}</tbody>`;
+    t.innerHTML = `<thead><tr><th>Partner</th><th>Document</th><th>Section</th><th>Due</th><th class="num">Days late</th><th>Result</th></tr></thead><tbody>${rows}</tbody>`;
     bindSectionClicks(t);
-  }
-
-  let heatSel = null;
-  function heatColour(score) {
-    if (score >= 15) return '#F4B6B6';
-    if (score >= 8) return '#FFE7A3';
-    return '#C9EED9';
-  }
-  function renderHeat(M) {
-    const cells = [];
-    for (let p = 5; p >= 1; p--) {
-      cells.push(`<div class="axis-lab">${p}</div>`);
-      for (let i = 1; i <= 5; i++) {
-        const n = M.risks.open_list.filter((r) => r.probability === p && r.impact === i).length;
-        const sel = heatSel && heatSel.p === p && heatSel.i === i ? ' sel' : '';
-        cells.push(`<div class="cell${n ? '' : ' empty'}${sel}" data-p="${p}" data-i="${i}" style="background:${heatColour(p * i)}" title="P${p} × I${i} = ${p * i}">${n || ''}</div>`);
-      }
-    }
-    cells.push('<div></div>');
-    for (let i = 1; i <= 5; i++) cells.push(`<div class="axis-lab">${i}</div>`);
-    const h = document.getElementById('heatmap');
-    h.innerHTML = cells.join('');
-    h.querySelectorAll('.cell:not(.empty)').forEach((c) => c.addEventListener('click', () => {
-      const p = +c.dataset.p, i = +c.dataset.i;
-      heatSel = heatSel && heatSel.p === p && heatSel.i === i ? null : { p, i };
-      renderHeat(M); renderRiskTable(M);
-    }));
   }
 
   function renderRiskTable(M) {
-    let list = M.risks.top10, title = 'Top 10 risks (by score)';
-    if (heatSel) {
-      list = M.risks.open_list.filter((r) => r.probability === heatSel.p && r.impact === heatSel.i);
-      title = `Risks at probability ${heatSel.p} × impact ${heatSel.i}`;
-    }
-    document.getElementById('risk-list-title').innerHTML = esc(title) + (heatSel ? ' <button class="link-btn" id="clear-heat">clear filter</button>' : '');
-    const rows = list.map((r) => `<tr class="clickable" data-sid="${r.section_id}"><td>${r.id}</td><td>${M.byId[r.section_id].short}</td><td class="wrap">${esc(r.title)}</td><td>${r.category}</td><td class="num"><b>${r.score}</b></td><td class="num">${f.k(r.cost_exposure_gbpk)}</td><td>${r.owner_role}</td><td>${r.status}</td></tr>`).join('');
+    const lvl = (s) => (s >= 15 ? ['High', 'bad'] : s >= 8 ? ['Medium', 'warn'] : ['Low', 'good']);
+    document.getElementById('risk-summary').innerHTML = `There are <b>${M.risks.open} open risks</b>; <b>${M.risks.high} are high</b>. These are the 10 most serious.`;
     const t = document.getElementById('risk-table');
-    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Risk</th><th>Category</th><th class="num">Score</th><th class="num">Exposure</th><th>Owner</th><th>Status</th></tr></thead><tbody>${rows}</tbody>`;
+    t.innerHTML = `<thead><tr><th>Risk</th><th>Section</th><th>Type</th><th class="num">Score (out of 25)</th><th>Level</th><th class="num">Cost if it happens</th><th>Owner</th></tr></thead><tbody>${M.risks.top10.map((r) => {
+      const [lab, cls] = lvl(r.score);
+      return `<tr class="clickable" data-sid="${r.section_id}"><td class="wrap">${esc(r.title)}</td><td>${M.byId[r.section_id].short}</td><td>${r.category}</td><td class="num"><b>${r.score}</b> <span class="muted">(${r.probability}×${r.impact})</span></td><td><span class="pill ${cls}">${lab}</span></td><td class="num">${f.k(r.cost_exposure_gbpk)}</td><td>${r.owner_role}</td></tr>`;
+    }).join('')}</tbody>`;
     bindSectionClicks(t);
-    const c = document.getElementById('clear-heat');
-    if (c) c.addEventListener('click', () => { heatSel = null; renderHeat(M); renderRiskTable(M); });
   }
 
   function renderChanges(M) {
     const C = M.changes;
-    document.getElementById('change-kpis').innerHTML = `<span>Pending <b>${C.pending}</b></span><span>Approved cost impact <b>${f.k(C.approved_cost)}</b></span><span>Avg days to decision <b>${C.avg_days_to_decision == null ? '–' : Math.round(C.avg_days_to_decision)}</b></span>`;
-    const cls = { Approved: 'good', Rejected: 'bad', 'Under assessment': 'warn', Submitted: 'warn' };
+    document.getElementById('change-summary').innerHTML = `<b>${C.pending}</b> are waiting for a decision (possible extra cost ${f.k(C.pending_cost)}). Approved so far: ${f.k(C.approved_cost)}.`;
+    const lab = { Approved: ['Approved', 'good'], Rejected: ['Rejected', ''], 'Under assessment': ['Waiting', 'warn'], Submitted: ['Waiting', 'warn'] };
     const t = document.getElementById('change-table');
-    t.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Change</th><th>Raised</th><th>Status</th><th class="num">Cost</th><th class="num">Days</th></tr></thead><tbody>${C.list.map((c) =>
-      `<tr class="clickable" data-sid="${c.section_id}"><td>${c.id}</td><td>${M.byId[c.section_id].short}</td><td class="wrap">${esc(c.title)}</td><td>${f.date(c.date_raised)}</td><td><span class="pill ${cls[c.status]}">${c.status}</span></td><td class="num">${f.k(c.cost_impact_gbpk)}</td><td class="num">${c.schedule_impact_days}</td></tr>`).join('')}</tbody>`;
+    t.innerHTML = `<thead><tr><th>Change</th><th>Section</th><th>Decision</th><th class="num">Extra cost</th><th class="num">Delay (days)</th></tr></thead><tbody>${C.list.map((c) =>
+      `<tr class="clickable" data-sid="${c.section_id}"><td class="wrap">${esc(c.title)}</td><td>${M.byId[c.section_id].short}</td><td><span class="pill ${lab[c.status][1]}">${lab[c.status][0]}</span></td><td class="num">${f.k(c.cost_impact_gbpk)}</td><td class="num">${c.schedule_impact_days}</td></tr>`).join('')}</tbody>`;
     bindSectionClicks(t);
 
     const it = document.getElementById('interface-table');
     const ifs = M.interfaces.at_risk.concat(M.interfaces.in_discussion);
-    it.innerHTML = `<thead><tr><th>ID</th><th>Section</th><th>Counterparty</th><th>Description</th><th>Need date</th><th>Status</th></tr></thead><tbody>${ifs.map((i) =>
-      `<tr class="clickable" data-sid="${i.section_id}"><td>${i.id}</td><td>${M.byId[i.section_id].short}</td><td>${i.counterparty_type}</td><td class="wrap">${esc(i.description)}</td><td>${f.date(i.need_date)}</td><td><span class="pill ${i.status === 'At risk' ? 'bad' : 'warn'}">${i.status}</span></td></tr>`).join('')}</tbody>`;
+    it.innerHTML = `<thead><tr><th>Who</th><th>What</th><th>Section</th><th>We need it by</th><th>Status</th></tr></thead><tbody>${ifs.map((i) =>
+      `<tr class="clickable" data-sid="${i.section_id}"><td>${i.counterparty_type}</td><td class="wrap">${esc(i.description)}</td><td>${M.byId[i.section_id].short}</td><td>${f.date(i.need_date)}</td><td><span class="pill ${i.status === 'At risk' ? 'bad' : 'warn'}">${i.status === 'At risk' ? 'At risk' : 'Still talking'}</span></td></tr>`).join('')}</tbody>`;
     bindSectionClicks(it);
   }
 
@@ -375,9 +322,11 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
 
   function renderPipeline(M) {
     const cls = { Live: 'good', 'In delivery': 'good', Backlog: 'warn', Discovery: 'warn', Idea: '' };
-    document.getElementById('pipeline-table').innerHTML = `<thead><tr><th>#</th><th>Improvement</th><th>Area</th><th class="num">Value</th><th class="num">Effort</th><th class="num">Priority</th><th class="num">Hrs/mo</th><th>Status</th></tr></thead><tbody>${M.pipeline.map((p, i) =>
-      `<tr><td>${i + 1}</td><td class="wrap">${esc(p.improvement)}${p.quick_win ? ' <span class="pill good">quick win</span>' : ''}</td><td>${p.area}</td><td class="num">${p.value}</td><td class="num">${p.effort}</td><td class="num"><b>${p.priority}</b></td><td class="num">${p.hours_saved_per_month}</td><td><span class="pill ${cls[p.status]}">${p.status}</span></td></tr>`).join('')}
-      <tr style="font-weight:700"><td></td><td>Total if all delivered</td><td></td><td></td><td></td><td></td><td class="num">${M.pipeSummary.total_hours}</td><td></td></tr></tbody>`;
+    const statusTxt = { Live: 'Live', 'In delivery': 'Being built', Backlog: 'Agreed, not started', Discovery: 'Exploring', Idea: 'Idea' };
+    document.getElementById('pipe-summary').innerHTML = `Ten ideas to cut manual work and improve reporting. Together they would save about <b>${M.pipeSummary.total_hours} staff hours a month</b>. Start with the <b>${M.pipeSummary.quick_wins.length} quick wins</b>.`;
+    document.getElementById('pipeline-table').innerHTML = `<thead><tr><th>Rank</th><th>Improvement</th><th class="num">Benefit (1–5)</th><th class="num">Effort (1–5)</th><th class="num">Hours saved / month</th><th>Status</th></tr></thead><tbody>${M.pipeline.map((p, i) =>
+      `<tr><td><b>${i + 1}</b></td><td class="wrap">${esc(p.improvement)}${p.quick_win ? ' <span class="pill good">quick win</span>' : ''}</td><td class="num">${p.value}</td><td class="num">${p.effort}</td><td class="num"><b>${p.hours_saved_per_month}</b></td><td><span class="pill ${cls[p.status]}">${statusTxt[p.status]}</span></td></tr>`).join('')}
+      <tr style="font-weight:700"><td></td><td>Total</td><td></td><td></td><td class="num">${M.pipeSummary.total_hours}</td><td></td></tr></tbody>`;
   }
 
   function renderExternal(M, ext) {
@@ -396,69 +345,35 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
     document.getElementById('ext-insights').innerHTML = ins.map((x) => `<li>${x}</li>`).join('');
   }
 
-  // ---------- key messages: one sentence per panel, read out when presenting
-  function keyMessages(M) {
-    const P = M.P, red = M.sections.filter((s) => s.rag === 'Red');
-    const overCost = M.sections.filter((s) => s.cpi < 0.9), behind = M.sections.filter((s) => s.spi < 0.9);
-    const pb = M.deliv.partners.slice().sort((a, b) => a.on_time_pct - b.on_time_pct);
-    const worstD = M.sections.slice().sort((a, b) => a.spi - b.spi)[0];
-    const gD = M.gis && M.gis[worstD.id];
-    const bestG = M.gis && Object.entries(M.gis).sort((a, b) => b[1].avg_survey - a[1].avg_survey)[0];
-    const msgs = {
-      'map-section': `${red.length} of ${M.sections.length} sections are Red: ${red.map((s) => s.short).join(', ')}. ` + (gD ? `The map shows why ${worstD.short} is behind: only ${gD.avg_survey}% of surveys are complete there (vs ${bestG[1].avg_survey}% in ${M.byId[bestG[0]].short}), and land access has been refused in ${gD.refused} zones.` : ''),
-      kpis: `We get ${Math.round(P.cpi * 100)}p of work for every £1 spent and have done ${Math.round(P.spi * 100)}% of the planned work. If that continues we will spend ${f.m(P.eac)} against a ${f.m(P.allowance)} budget: ${f.m(Math.abs(P.vac))} ${P.vac < 0 ? 'over' : 'under'}.`,
-      cost: `${overCost.map((s) => s.short).join(' and ')} ${overCost.length === 1 ? 'is' : 'are'} the cost problem; ${behind.map((s) => s.short).join(' and ')} ${behind.length === 1 ? 'is' : 'are'} the schedule problem. The red line (spent) sits above the green line (value of work done), which means over cost.`,
-      milestones: `${M.milestones.late.length} open milestones are more than 30 days late, mostly consultation and consent dates – the critical path in this design stage.`,
-      partners: `${pb[0].label} delivers ${f.pct(pb[0].on_time_pct)} on time with ${f.pct(pb[0].first_time_accept_pct)} accepted first time, against ${f.pct(pb[1].on_time_pct)} / ${f.pct(pb[1].first_time_accept_pct)} for ${pb[1].label}. That is the evidence for a performance conversation.`,
-      risk: `${M.risks.open} open risks, ${M.risks.high} of them high. Likely cost weighted by chance: ${f.k(M.risks.expected_exposure)}. ${M.changes.pending} change requests are waiting for a decision (${f.k(M.changes.pending_cost)}); ${M.interfaces.at_risk.length} interfaces with other parties are at risk.`,
-      pipeline: `Ten improvement ideas, ranked by value against effort. Together they save about ${M.pipeSummary.total_hours} staff hours a month. Quick wins to start with: ${M.pipeSummary.quick_wins.map((q) => q.improvement.toLowerCase()).join('; ')}.`,
-      external: M.ext ? `Real public data: national gas demand in the last 7 days was ${M.ext.ratio.toFixed(1)}× the lowest week (${f.date(M.ext.low_window.start)} – ${f.date(M.ext.low_window.end)}). So pipeline tie-in shutdowns should be booked for summer, and early.` : '',
-    };
-    return msgs;
-  }
-  function renderKeyMessages(M) {
-    const msgs = (DCR.keyMessages = keyMessages(M));
-    Object.entries(msgs).forEach(([id, txt]) => {
-      const sec = document.getElementById(id);
-      if (!sec || !txt) return;
-      const el = document.createElement('div');
-      el.className = 'key-msg';
-      el.innerHTML = `<span class="km-tag">Key message</span> ${esc(txt)}`;
-      const h = sec.querySelector('h2');
-      h ? h.insertAdjacentElement('afterend', el) : sec.prepend(el);
-    });
-  }
-
   // ---------- boot
   async function boot() {
-    let data, gis = null, ext = null;
+    let data, gis = null, ext = null, sites = null;
     const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
     try {
-      [data, gis, ext] = await Promise.all([
+      [data, gis, ext, sites] = await Promise.all([
         getJSON('data/data.json'),
         getJSON('data/gis_zones.geojson').catch(() => null),
         getJSON('data/external_nationalgas.json').catch(() => null),
+        getJSON('data/protected_sites_map.geojson').catch(() => null),
       ]);
     } catch (e) {
       document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
       throw e;
     }
     DCR.data = data;
-    DCR.gis = gis; DCR.ext = ext;
+    DCR.gis = gis; DCR.ext = ext; DCR.sites = sites;
     const M = (DCR.M = computeMetrics(data, gis, ext));
     document.getElementById('data-date').textContent = `Hydrogen & CO2 FEED portfolio (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
     renderKPIs(M);
     renderSectionTable(M);
-    renderTimeline(M, data);
+    renderMilestones(M, data);
     renderPartners(M);
-    renderHeat(M);
     renderRiskTable(M);
     renderChanges(M);
     renderQuality(M);
     renderPipeline(M);
     renderExternal(M, ext);
-    renderKeyMessages(M);
 
     // each module guarded so one failure (e.g. CDN offline) does not stop the rest
     try { DCR.initMap && DCR.initMap(data, M, gis, ext); } catch (e) { console.error('map', e); }
