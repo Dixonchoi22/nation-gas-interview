@@ -178,6 +178,7 @@
     // layer toggles
     document.querySelectorAll('#layer-toggles input[data-layer]').forEach((cb) => {
       const g = groups[cb.dataset.layer];
+      if (!g) return;
       if (cb.checked) g.addTo(map);
       cb.addEventListener('change', () => { cb.checked ? g.addTo(map) : map.removeLayer(g); renderLegend(); });
     });
