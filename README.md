@@ -23,7 +23,6 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 | 4 | Consents & milestones | Baseline vs forecast for each FEED milestone. Slipped milestones are shown in red. |
 | 5 | Design partners | On-time %, first-time acceptance %, resubmissions, late deliverables |
 | 6 | Risk & change | Clickable 5×5 heat map, top 10 risks, change log, interfaces at risk |
-| 7 | Information quality | Automated data quality checks with fail rates |
 | 8 | Improvement pipeline | Value vs effort bubble chart and a backlog sorted by priority (value × 2 − effort) |
 | 9 | External data | **Real public data** snapshot from the National Gas Data Portal: entry volumes at Easington and Teesside, plus NTS demand. Used to show outage-window risk for tie-ins. |
 | 10 | AI assistant | Offline mode with six example questions, plus an optional live Claude API mode |

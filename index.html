@@ -24,7 +24,6 @@
     <a href="#milestones">Consents</a>
     <a href="#partners">Design partners</a>
     <a href="#risk">Risk &amp; change</a>
-    <a href="#quality">Info quality</a>
     <a href="#pipeline">Improvements</a>
     <a href="#external">External data</a>
   </nav>
@@ -84,7 +83,6 @@
         <tr><td><b>Baseline / forecast / slip</b></td><td>Milestone dates</td><td>Baseline = the originally agreed date. Forecast = today’s expected date. Slip = days late.</td><td>Forecast − baseline</td><td>30+ days of slip = late.</td></tr>
         <tr><td><b>On time %</b></td><td>Deliverables submitted on time</td><td>Share of design documents the design partner sent by the due date.</td><td>Submitted by due date ÷ due</td><td>Higher is better.</td></tr>
         <tr><td><b>First-time acceptance %</b></td><td>Accepted with no rework</td><td>Share of submitted documents accepted without being sent back.</td><td>Accepted, 0 resubmissions ÷ submitted</td><td>Low = poor quality, more rework.</td></tr>
-        <tr><td><b>Fail rate %</b></td><td>Data quality check failure rate</td><td>Share of records that fail an automatic check, e.g. a cost line with no WBS code.</td><td>Failing records ÷ records checked</td><td>Lower is better. 0% is the target.</td></tr>
         <tr><td><b>WBS</b></td><td>Work breakdown structure</td><td>The project’s list of work packages; every cost should be coded to one.</td><td>—</td><td>Missing codes = cost cannot be reported correctly.</td></tr>
         <tr><td><b>Priority score</b></td><td>Improvement priority</td><td>Which digital improvement to do first.</td><td>Value (1–5) × 2 − effort (1–5)</td><td>Higher = do sooner. High value, low effort = quick win.</td></tr>
         <tr><td><b>FEED</b></td><td>Front-end engineering design</td><td>The design stage before final investment: route, environment, consents, consultation.</td><td>—</td><td>Main risks are land, environment and consent.</td></tr>
@@ -176,23 +174,6 @@
         <h3>Interfaces at risk</h3>
         <div class="table-wrap"><table id="interface-table" class="data"></table></div>
         <p class="explain"><b>Interfaces</b> = points where we depend on another organisation (hydrogen producer, storage site, another gas network). Need date = when we need agreement. At risk = may delay us.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Info quality -->
-  <section id="quality" class="panel">
-    <h2>Information quality</h2>
-    <div class="two-col">
-      <div class="card">
-        <h3>Automated data quality checks – fail rate %</h3>
-        <div class="chart-box"><canvas id="dq-chart"></canvas></div>
-        <p class="explain"><b>Fail rate</b> = % of records that fail an automatic check. Red bars (10%+) need fixing first. Lower is better.</p>
-      </div>
-      <div class="card callout">
-        <p class="big-quote">The dashboard is only as good as the data behind it.</p>
-        <p>Each check runs on every refresh. Failures go back to the data owner as a task, not a spreadsheet comment. Fail rates are trended so that information quality is managed like any other KPI.</p>
-        <ul id="dq-list"></ul>
       </div>
     </div>
   </section>

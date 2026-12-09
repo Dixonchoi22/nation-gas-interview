@@ -369,6 +369,7 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
   }
 
   function renderQuality(M) {
+    if (!document.getElementById('dq-list')) return;
     document.getElementById('dq-list').innerHTML = M.dq.slice(0, 3).map((q) => `<li><b>${q.fail_rate_pct}%</b> – ${esc(q.check)} <span class="muted">(${esc(q.source)})</span></li>`).join('');
   }
 
@@ -410,7 +411,6 @@ Slip ${m.slip_days} days · ${m.status}</title></rect>`;
       milestones: `${M.milestones.late.length} open milestones are more than 30 days late, mostly consultation and consent dates – the critical path in this design stage.`,
       partners: `${pb[0].label} delivers ${f.pct(pb[0].on_time_pct)} on time with ${f.pct(pb[0].first_time_accept_pct)} accepted first time, against ${f.pct(pb[1].on_time_pct)} / ${f.pct(pb[1].first_time_accept_pct)} for ${pb[1].label}. That is the evidence for a performance conversation.`,
       risk: `${M.risks.open} open risks, ${M.risks.high} of them high. Likely cost weighted by chance: ${f.k(M.risks.expected_exposure)}. ${M.changes.pending} change requests are waiting for a decision (${f.k(M.changes.pending_cost)}); ${M.interfaces.at_risk.length} interfaces with other parties are at risk.`,
-      quality: `The dashboard is only as good as the data behind it. Weakest check: “${M.dq[0].check}” fails ${M.dq[0].fail_rate_pct}% of the time. Fixing data at source is cheaper than fixing the report every month.`,
       pipeline: `Ten improvement ideas, ranked by value against effort. Together they save about ${M.pipeSummary.total_hours} staff hours a month. Quick wins to start with: ${M.pipeSummary.quick_wins.map((q) => q.improvement.toLowerCase()).join('; ')}.`,
       external: M.ext ? `Real public data: national gas demand in the last 7 days was ${M.ext.ratio.toFixed(1)}× the lowest week (${f.date(M.ext.low_window.start)} – ${f.date(M.ext.low_window.end)}). So pipeline tie-in shutdowns should be booked for summer, and early.` : '',
     };

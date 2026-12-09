@@ -49,8 +49,8 @@
       },
     });
 
-    // data quality
-    new Chart(document.getElementById('dq-chart'), {
+    // data quality (panel removed; kept guarded)
+    if (document.getElementById('dq-chart')) new Chart(document.getElementById('dq-chart'), {
       type: 'bar',
       data: {
         labels: M.dq.map((q) => q.check),

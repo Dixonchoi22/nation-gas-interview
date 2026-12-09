@@ -61,16 +61,6 @@
         },
       },
       {
-        q: 'Where is our data quality weakest?',
-        a() {
-          const top = M.dq.slice(0, 3);
-          const lines = top.map((q) => `• ${q.check} – ${q.fail_rate_pct}% fail (${q.source}).`);
-          lines.push(`${M.risks.stale} open risks have not been reviewed in 60 days. Fixing these at source is cheaper than fixing the report each month; P07 (data quality checks on cost codes and WBS) is a quick win in the improvement pipeline.`);
-          const landIds = M.sections.filter((s) => s.land_access === 'Refused' || s.land_access === 'Pending').map((s) => s.id);
-          return { answer: lines.join('\n'), ids: top.some((q) => q.area === 'Land') ? landIds : [] };
-        },
-      },
-      {
         q: 'Write a 5-line summary for the monthly board report.',
         a() {
           const red = M.sections.filter((s) => s.rag === 'Red');
