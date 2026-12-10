@@ -259,3 +259,14 @@ h2 .tag{font-size:11px;margin-left:6px}
 .sources-table tr.grp td{background:#F3F4F6;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;color:#4B5563}
 #sources .table-wrap{max-height:none}
 .stage-banner{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:#064E3B}
+
+/* project stage strip */
+.stage-strip{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:8px;margin:0 0 10px}
+.stg{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;font-size:13px;color:#374151;opacity:.75}
+.stg.now{border:2px solid #0F766E;background:#F0FDFA;opacity:1}
+.stg-h{font-weight:700;color:#111827;margin-bottom:4px}
+.stg-q{font-style:italic;margin-bottom:4px}
+.stg-r{margin-top:6px;font-size:11px;font-weight:700;color:#0F766E;text-transform:uppercase;letter-spacing:.04em}
+.stg-r.low{color:#9CA3AF}
+.here{display:inline-block;background:#0F766E;color:#fff;font-size:10px;padding:1px 6px;border-radius:3px;margin-left:4px;vertical-align:middle}
+@media (max-width:900px){.stage-strip{grid-template-columns:1fr}}
