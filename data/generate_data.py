@@ -49,16 +49,16 @@ SECTIONS = [
          region="North Yorkshire", stage="FEED", allowance_gbpk=3600, design_partner="A",
          line=(NYORKS, HUMBER), cpi=1.02, spi=0.99),
     dict(id="S3", name="Section C – Estuary Crossing (fictional)", type="Repurposed",
-         region="Humber", stage="Consents", allowance_gbpk=5100, design_partner="B",
+         region="Humber", stage="FEED", allowance_gbpk=5100, design_partner="B",
          line=(HUMBER, LINCS), cpi=0.86, spi=0.96),
     dict(id="S4", name="Section D – Southern Mainline (fictional)", type="New build",
          region="Lincolnshire", stage="FEED", allowance_gbpk=3900, design_partner="B",
          line=(LINCS, EMIDS), cpi=0.98, spi=0.80),
     dict(id="S5", name="Section E – Industrial Spur (fictional)", type="Spur",
-         region="East Midlands", stage="Feasibility", allowance_gbpk=1500, design_partner="A",
+         region="East Midlands", stage="FEED", allowance_gbpk=1500, design_partner="A",
          line=(EMIDS, (52.88, -1.45)), cpi=1.01, spi=0.93),
     dict(id="S6", name="Section F – CO2 Corridor Study (fictional)", type="CO2 study",
-         region="Scotland", stage="Feasibility", allowance_gbpk=900, design_partner="B",
+         region="Scotland", stage="FEED", allowance_gbpk=900, design_partner="B",
          point=(56.20, -3.30), cpi=0.99, spi=1.02),
 ]
 
@@ -108,7 +108,7 @@ start = date(2026, 4, 1)
 milestones = []
 mid = 1
 for s in SECTIONS:
-    names = MS_NAMES if s["stage"] != "Feasibility" else MS_NAMES[:3]
+    names = MS_NAMES[:3] if s["id"] in ("S5", "S6") else MS_NAMES  # S5, S6 started FEED later: only early milestones this year
     shift = {"S3": -40, "S5": 60, "S6": 80}.get(s["id"], 0)
     for j, nm in enumerate(names):
         base = start + timedelta(days=MS_OFFSETS[j] + shift + rng.randint(-10, 10))

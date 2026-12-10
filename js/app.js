@@ -246,14 +246,14 @@
 
   function renderSectionTable(M) {
     const rows = M.sections.map((s) => `<tr class="clickable" data-sid="${s.id}">
-      <td>${esc(s.short)}</td><td>${esc(s.stage)}</td><td>${progress(s.pv, s.ev, s.allowance)}</td>
+      <td>${esc(s.short)}</td><td>${progress(s.pv, s.ev, s.allowance)}</td>
       <td class="num">${f.k(s.allowance)}</td><td class="num">${f.k(s.ac)}</td>
       <td class="num">${f.r2(s.cpi)}</td><td class="num">${f.r2(s.spi)}</td>
       <td class="num">${f.k(s.eac)}</td><td class="num">${f.signedK(s.vac)}</td>
       <td><span class="rag ${s.rag}">${s.rag}</span></td></tr>`).join('');
     const P = M.P;
-    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th title="Black line = how much should be done by now. Coloured bar = how much is actually done.">Progress this year<br><small>(expected vs done)</small></th><th class="num" title="Money approved for this section this year">Budget</th><th class="num" title="Actual cost: money paid out so far">Spent<br><small>(AC)</small></th><th class="num" title="Cost performance index: value of work done ÷ spent. Below 1 = over cost">Cost efficiency<br><small>(CPI)</small></th><th class="num" title="Schedule performance index: value of work done ÷ planned by now. Below 1 = behind">Schedule efficiency<br><small>(SPI)</small></th><th class="num" title="Estimate at completion: forecast final cost if today's efficiency continues">Forecast final cost<br><small>(EAC)</small></th><th class="num" title="Variance at completion: budget − forecast final cost. Negative = over budget">Forecast over / under<br><small>(VAC)</small></th><th title="Red / Amber / Green status">Status<br><small>(RAG)</small></th></tr></thead>
-      <tbody>${rows}<tr style="font-weight:700"><td>All sections</td><td></td><td>${progress(P.pv, P.ev, P.allowance)}</td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
+    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th title="Black line = how much should be done by now. Coloured bar = how much is actually done.">Progress this year<br><small>(expected vs done)</small></th><th class="num" title="Money approved for this section this year">Budget</th><th class="num" title="Actual cost: money paid out so far">Spent<br><small>(AC)</small></th><th class="num" title="Cost performance index: value of work done ÷ spent. Below 1 = over cost">Cost efficiency<br><small>(CPI)</small></th><th class="num" title="Schedule performance index: value of work done ÷ planned by now. Below 1 = behind">Schedule efficiency<br><small>(SPI)</small></th><th class="num" title="Estimate at completion: forecast final cost if today's efficiency continues">Forecast final cost<br><small>(EAC)</small></th><th class="num" title="Variance at completion: budget − forecast final cost. Negative = over budget">Forecast over / under<br><small>(VAC)</small></th><th title="Red / Amber / Green status">Status<br><small>(RAG)</small></th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:700"><td>All sections</td><td>${progress(P.pv, P.ev, P.allowance)}</td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
     bindSectionClicks(document.getElementById('section-table'));
   }
 
@@ -372,7 +372,7 @@
     DCR.data = data;
     DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels;
     const M = (DCR.M = computeMetrics(data, gis, ext));
-    document.getElementById('data-date').textContent = `Hydrogen & CO2 FEED portfolio (fictional) · data date ${f.date(M.dataDate)} · £k`;
+    document.getElementById('data-date').textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
     renderKPIs(M);
     renderSectionTable(M);

@@ -129,7 +129,7 @@
    "name": "Section C – Estuary Crossing (fictional)",
    "type": "Repurposed",
    "region": "Humber",
-   "stage": "Consents",
+   "stage": "FEED",
    "allowance_gbpk": 5100,
    "design_partner": "B",
    "geometry": {
@@ -231,7 +231,7 @@
    "name": "Section E – Industrial Spur (fictional)",
    "type": "Spur",
    "region": "East Midlands",
-   "stage": "Feasibility",
+   "stage": "FEED",
    "allowance_gbpk": 1500,
    "design_partner": "A",
    "geometry": {
@@ -267,7 +267,7 @@
    "name": "Section F – CO2 Corridor Study (fictional)",
    "type": "CO2 study",
    "region": "Scotland",
-   "stage": "Feasibility",
+   "stage": "FEED",
    "allowance_gbpk": 900,
    "design_partner": "B",
    "geometry": {

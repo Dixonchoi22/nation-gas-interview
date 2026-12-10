@@ -268,7 +268,7 @@
     function openCard(id) {
       const m = M.byId[id];
       const html = `<h3>${esc(m.name)}</h3>
-        <div><span class="rag ${m.rag}">${m.rag}</span> <span class="muted">${esc(m.type)} · ${esc(m.region)} · ${esc(m.stage)} · Design Partner ${m.partner}</span></div>
+        <div><span class="rag ${m.rag}">${m.rag}</span> <span class="muted">${esc(m.type)} · ${esc(m.region)} · Design Partner ${m.partner}</span></div>
         ${DCR.progress(m.pv, m.ev, m.allowance, true)}
         <div class="metrics">
           <div><b>${f.r2(m.cpi)}</b><span>Cost efficiency (CPI)</span></div>
