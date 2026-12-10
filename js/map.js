@@ -255,37 +255,23 @@
     function breakdownMini(id) {
       const b = DCR.bd && DCR.bd.sections[id];
       if (!b) return '';
-      const rows = b.rows.map((r) => ({ l: SHORT_TYPE[r.type], ev: r.ev, ac: r.ac, cpi: r.ev / r.ac, g: r.ev - r.ac })).sort((a, c) => a.g - c.g);
-      const t = rows.reduce((a, r) => ({ ev: a.ev + r.ev, ac: a.ac + r.ac }), { ev: 0, ac: 0 });
+      const pct = (x, y) => Math.round((100 * x) / y);
+      const rows = b.rows.map((r) => ({ l: SHORT_TYPE[r.type], bud: r.budget, pv: r.pv, ev: r.ev, ac: r.ac, g: r.ev - r.ac })).sort((a, c) => a.g - c.g);
+      const t = rows.reduce((a, r) => ({ bud: a.bud + r.bud, pv: a.pv + r.pv, ev: a.ev + r.ev, ac: a.ac + r.ac }), { bud: 0, pv: 0, ev: 0, ac: 0 });
+      const exp = pct(t.pv, t.bud);
+      const bars = (r) => {
+        const sp = pct(r.ac, r.bud), dn = pct(r.ev, r.bud), over = r.ac - r.ev > 1;
+        return `<div class="bd-bars">
+          <div class="bd-bar"><span class="bd-k">Spent</span><span class="bd-track"><span class="bd-fill spent${over ? ' over' : ''}" style="width:${Math.min(sp, 100)}%"></span><span class="bd-exp" style="left:${exp}%"></span></span><span class="bd-v">${f.k(r.ac)} <b>${sp}%</b></span></div>
+          <div class="bd-bar"><span class="bd-k">Done</span><span class="bd-track"><span class="bd-fill done" style="width:${Math.min(dn, 100)}%"></span><span class="bd-exp" style="left:${exp}%"></span></span><span class="bd-v">${f.k(r.ev)} <b>${dn}%</b></span></div>
+        </div>`;
+      };
       return `<h4 class="bd-h">Where the money went <span class="tag fake">FICTIONAL</span></h4>
-        <table class="bd-mini"><thead><tr><th>Type of work</th><th class="num">Work done</th><th class="num">Spent</th><th class="num">Efficiency</th><th class="num">Over (−)</th></tr></thead><tbody>
-        ${rows.map((r, i) => `<tr class="${r.g < -1 ? (i === 0 ? 'worst' : 'over') : ''}"><td>${r.l}</td><td class="num">${f.k(r.ev)}</td><td class="num">${f.k(r.ac)}</td><td class="num">${f.r2(r.cpi)}</td><td class="num">${r.g < -1 ? f.signedK(r.g) : '£0k'}</td></tr>`).join('')}
-        <tr class="tot"><td>Total</td><td class="num">${f.k(t.ev)}</td><td class="num">${f.k(t.ac)}</td><td class="num">${f.r2(t.ev / t.ac)}</td><td class="num">${f.signedK(t.ev - t.ac)}</td></tr></tbody></table>
-        <div class="bd-note">${esc(b.why)} Over (−) = work done − spent, so far. <a href="#breakdown-card" data-bd-open="${id}">Full table</a></div>`;
-    }
-
-    // Step-by-step working for one section, using its own numbers (same values as the cards and table)
-    function working(m) {
-      const k = f.k, r2 = f.r2;
-      const meta = DCR.data.meta, d0 = meta.months[0], d1 = meta.actuals_to;
-      const mon = (x) => new Date(x + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
-      const step = (n, title, calc, meaning) => `<li><b>${title}</b><div class="calc">${calc}</div><div class="mean">${meaning}</div></li>`;
-      const ragWhy = m.rag === 'Red' ? `Red because ${m.cpi < 0.9 ? `cost efficiency ${r2(m.cpi)} is below 0.90` : `schedule efficiency ${r2(m.spi)} is below 0.90`}.`
-        : m.rag === 'Amber' ? `Amber because ${m.cpi < 0.95 ? `cost efficiency ${r2(m.cpi)}` : `schedule efficiency ${r2(m.spi)}`} is below 0.95 (but not below 0.90).`
-        : 'Green because both efficiencies are 0.95 or above.';
-      return `<details class="working"><summary>Show how we worked this out</summary><ol>
-        ${step(1, 'Budget', k(m.allowance), 'Money approved for this section this year.')}
-        ${step(2, 'Planned work by now (PV)', `Monthly plan added up, ${mon(d0)} – ${mon(d1)} = ${k(m.pv)}`, 'Value of the work we should have finished by now.')}
-        ${step(3, 'Value of work done (EV)', k(m.ev), 'Budget value of the work actually finished.')}
-        ${step(4, 'Spent so far (AC)', k(m.ac), 'Money actually paid out.')}
-        ${step(5, 'Progress: expected vs done', `Expected: ${k(m.pv)} ÷ ${k(m.allowance)} = <b>${Math.round(100 * m.pv / m.allowance)}%</b> · Done: ${k(m.ev)} ÷ ${k(m.allowance)} = <b>${Math.round(100 * m.ev / m.allowance)}%</b>`, 'How much of this year’s work should be finished by now, against how much actually is.')}
-        ${step(6, 'Cost efficiency (CPI)', `${k(m.ev)} ÷ ${k(m.ac)} = <b>${r2(m.cpi)}</b>`, `Work done ÷ money spent. We get ${Math.round(m.cpi * 100)}p of work for every £1. Below 1 = over cost.`)}
-        ${step(7, 'Schedule efficiency (SPI)', `${k(m.ev)} ÷ ${k(m.pv)} = <b>${r2(m.spi)}</b>`, `Work done ÷ work planned. ${Math.round(m.spi * 100)}% of the planned work is done. Below 1 = behind.`)}
-        ${step(8, 'Budget used', `${k(m.ac)} ÷ ${k(m.allowance)} = <b>${f.pct(m.spent_pct)}</b>`, 'Share of the year’s budget already spent.')}
-        ${step(9, 'Forecast final cost (EAC)', `${k(m.ac)} + (${k(m.allowance)} − ${k(m.ev)}) ÷ ${r2(m.cpi)} = <b>${k(m.eac)}</b>`, 'Spent so far, plus the work still to do at today’s cost efficiency.')}
-        ${step(10, 'Forecast over / under (VAC)', `${k(m.allowance)} − ${k(m.eac)} = <b>${f.signedK(m.vac)}</b>`, m.vac < 0 ? 'Negative = expected to finish over budget.' : 'Positive = expected to finish under budget.')}
-        ${step(11, 'Status (RAG)', `<b>${m.rag}</b>`, `${ragWhy} Rule: Red if either efficiency is below 0.90, Amber if below 0.95.`)}
-      </ol></details>`;
+        <div class="bd-legend">Each bar is a share of that budget. <i class="lg spent"></i> spent so far · <i class="lg done"></i> work done so far · <i class="lg exp"></i> expected by now (${exp}%). <b>Spent longer than done = over cost.</b></div>
+        ${rows.map((r, i) => `<div class="bd-row${r.g < -1 ? (i === 0 ? ' worst' : ' overrow') : ''}">
+          <div class="bd-t"><span>${r.l}</span><span class="bd-b">budget ${f.k(r.bud)}${r.g < -1 ? ` · <b>over ${f.k(-r.g)}</b>` : ' · on cost'}</span></div>${bars(r)}</div>`).join('')}
+        <div class="bd-row tot"><div class="bd-t"><span>Total ${esc(M.byId[id].short)}</span><span class="bd-b">budget ${f.k(t.bud)} · <b>${t.ac - t.ev > 1 ? 'over ' + f.k(t.ac - t.ev) : 'on cost'}</b></span></div>${bars(t)}</div>
+        <div class="bd-note">${esc(b.why)} <a href="#breakdown-card" data-bd-open="${id}">Full table</a></div>`;
     }
 
     function openCard(id) {
@@ -303,7 +289,6 @@
         </div>
         ${DCR.parcelSummary && DCR.parcelSummary[id] ? (() => { const q = DCR.parcelSummary[id]; return `<div class="parcel-line"><b>Land parcels within 150 m:</b> ${q.parcels.toLocaleString('en-GB')} <span class="tag real">REAL</span><br>Access agreed <b>${Math.round(100 * q.Granted / q.parcels)}%</b> · refused <b>${q.Refused.toLocaleString('en-GB')}</b> <span class="tag fake">FICTIONAL</span></div>`; })() : ''}
         ${breakdownMini(id)}
-        ${working(m)}
 `;
       document.getElementById('side-content').innerHTML = html;
       document.getElementById('side-card').hidden = false;
