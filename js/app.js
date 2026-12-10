@@ -20,13 +20,13 @@
   DCR.esc = esc;
 
   DCR.ZONE_METRICS = {
-    env_sensitivity: { label: 'Environmental sensitivity (1–5, real data)', unit: '' },
-    survey_complete_pct: { label: 'Survey completion %', unit: '%' },
-    objection_rate_pct: { label: 'Consultation objection rate %', unit: '%' },
-    landowners: { label: 'Landowners per zone', unit: '' },
-    consultation_responses: { label: 'Consultation responses', unit: '' },
-    homes_within_1km: { label: 'Homes within 1 km', unit: '' },
-    land_access: { label: 'Land access status', unit: '' },
+    env_sensitivity: { label: 'REAL · Environmental sensitivity (1–5)', unit: '', real: true, src: 'Natural England protected sites' },
+    households: { label: 'REAL · Households (Census 2021)', unit: '', real: true, src: 'ONS Census 2021 (Nomis TS041)' },
+    survey_complete_pct: { label: 'FICTIONAL · Survey completion %', unit: '%' },
+    objection_rate_pct: { label: 'FICTIONAL · Consultation objection rate %', unit: '%' },
+    landowners: { label: 'FICTIONAL · Landowners per area', unit: '' },
+    consultation_responses: { label: 'FICTIONAL · Consultation responses', unit: '' },
+    land_access: { label: 'FICTIONAL · Land access status', unit: '' },
   };
 
   const RAG_COL = { Red: '#C00000', Amber: '#FFC000', Green: '#00B050' };
@@ -181,6 +181,7 @@
           unknown: z.filter((p) => p.land_access === 'Unknown').length,
           refused: z.filter((p) => p.land_access === 'Refused').length,
           avg_objection: z.reduce((a, p) => a + p.objection_rate_pct, 0) / z.length,
+          households_2km: z.filter((p) => p.distance_to_route_km <= 2).reduce((a, p) => a + (p.households || 0), 0),
         };
       });
     }
@@ -236,16 +237,26 @@
     ].join('');
   }
 
+  // Planned vs actually done, as % of the year's work (planned = PV ÷ budget, done = EV ÷ budget)
+  function progress(pv, ev, allowance, big) {
+    const plan = Math.round((100 * pv) / allowance), done = Math.round((100 * ev) / allowance), gap = done - plan;
+    const col = gap <= -10 ? '#C00000' : gap <= -5 ? '#D97706' : '#00B050';
+    return `<div class="prog${big ? ' big' : ''}" title="Planned by now ${plan}% · actually done ${done}%">
+      <div class="prog-bar"><span class="prog-done" style="width:${Math.min(done, 100)}%;background:${col}"></span><span class="prog-plan" style="left:${Math.min(plan, 100)}%"></span></div>
+      <div class="prog-txt">Expected <b>${plan}%</b> · Done <b style="color:${col}">${done}%</b>${gap < 0 ? ` <span class="prog-gap" style="color:${col}">(${gap} pts)</span>` : ''}</div></div>`;
+  }
+  DCR.progress = progress;
+
   function renderSectionTable(M) {
     const rows = M.sections.map((s) => `<tr class="clickable" data-sid="${s.id}">
-      <td>${esc(s.short)}</td><td>${esc(s.stage)}</td>
+      <td>${esc(s.short)}</td><td>${esc(s.stage)}</td><td>${progress(s.pv, s.ev, s.allowance)}</td>
       <td class="num">${f.k(s.allowance)}</td><td class="num">${f.k(s.ac)}</td>
       <td class="num">${f.r2(s.cpi)}</td><td class="num">${f.r2(s.spi)}</td>
       <td class="num">${f.k(s.eac)}</td><td class="num">${f.signedK(s.vac)}</td>
       <td><span class="rag ${s.rag}">${s.rag}</span></td></tr>`).join('');
     const P = M.P;
-    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th class="num" title="Money approved for this section this year">Budget</th><th class="num" title="Actual cost: money paid out so far">Spent<br><small>(AC)</small></th><th class="num" title="Cost performance index: value of work done ÷ spent. Below 1 = over cost">Cost efficiency<br><small>(CPI)</small></th><th class="num" title="Schedule performance index: value of work done ÷ planned by now. Below 1 = behind">Schedule efficiency<br><small>(SPI)</small></th><th class="num" title="Estimate at completion: forecast final cost if today's efficiency continues">Forecast final cost<br><small>(EAC)</small></th><th class="num" title="Variance at completion: budget − forecast final cost. Negative = over budget">Forecast over / under<br><small>(VAC)</small></th><th title="Red / Amber / Green status">Status<br><small>(RAG)</small></th></tr></thead>
-      <tbody>${rows}<tr style="font-weight:700"><td>All sections</td><td></td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
+    document.getElementById('section-table').innerHTML = `<thead><tr><th>Section</th><th>Stage</th><th title="Black line = how much should be done by now. Coloured bar = how much is actually done.">Progress this year<br><small>(expected vs done)</small></th><th class="num" title="Money approved for this section this year">Budget</th><th class="num" title="Actual cost: money paid out so far">Spent<br><small>(AC)</small></th><th class="num" title="Cost performance index: value of work done ÷ spent. Below 1 = over cost">Cost efficiency<br><small>(CPI)</small></th><th class="num" title="Schedule performance index: value of work done ÷ planned by now. Below 1 = behind">Schedule efficiency<br><small>(SPI)</small></th><th class="num" title="Estimate at completion: forecast final cost if today's efficiency continues">Forecast final cost<br><small>(EAC)</small></th><th class="num" title="Variance at completion: budget − forecast final cost. Negative = over budget">Forecast over / under<br><small>(VAC)</small></th><th title="Red / Amber / Green status">Status<br><small>(RAG)</small></th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:700"><td>All sections</td><td></td><td>${progress(P.pv, P.ev, P.allowance)}</td><td class="num">${f.k(P.allowance)}</td><td class="num">${f.k(P.ac)}</td><td class="num">${f.r2(P.cpi)}</td><td class="num">${f.r2(P.spi)}</td><td class="num">${f.k(P.eac)}</td><td class="num">${f.signedK(P.vac)}</td><td><span class="rag ${P.rag}">${P.rag}</span></td></tr></tbody>`;
     bindSectionClicks(document.getElementById('section-table'));
   }
 

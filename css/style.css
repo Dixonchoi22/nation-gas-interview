@@ -226,3 +226,19 @@ table.glossary td:first-child { white-space: nowrap; color: var(--accent); }
 .pb-row { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; font-size: 13px; }
 .pb-num { font-size: 24px; font-weight: 700; min-width: 62px; color: var(--accent); }
 .pb-num.bad { color: var(--red); }
+
+/* REAL / FICTIONAL data labels */
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:3px;vertical-align:middle;line-height:1.5;white-space:nowrap}
+.tag.real{background:#DCFCE7;color:#14532D;border:1px solid #86EFAC}
+.tag.fake{background:#FEF3C7;color:#78350F;border:1px solid #FCD34D}
+h2 .tag{font-size:11px;margin-left:6px}
+.zone-tip .tag{font-size:9px;padding:0 4px}
+
+/* progress: expected vs done */
+.prog{min-width:150px}
+.prog-bar{position:relative;height:8px;background:#E5E7EB;border-radius:4px;margin:2px 0 3px}
+.prog-done{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.prog-plan{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111827;margin-left:-1px}
+.prog-txt{font-size:11px;color:#374151;white-space:nowrap}
+.prog-gap{color:#C00000;font-weight:600}
+.prog.big{margin:10px 0 6px}.prog.big .prog-bar{height:12px}.prog.big .prog-txt{font-size:13px}

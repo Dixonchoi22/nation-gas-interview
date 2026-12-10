@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612101200">
+<link rel="stylesheet" href="css/style.css?v=202612101700">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -35,14 +35,14 @@
       <div id="map" aria-label="Illustrative map of fictional sections"></div>
       <div class="layer-toggles" id="layer-toggles">
         <strong>Layers</strong>
-        <label><input type="checkbox" data-layer="zones" checked> GIS corridor zones</label>
+        <label><input type="checkbox" data-layer="zones" checked> GIS areas (real LSOA 2021) <span class="tag real">REAL</span></label>
         <select id="zone-metric" aria-label="Colour zones by"></select>
-        <label><input type="checkbox" data-layer="sites"> Protected sites (real, Natural England)</label>
-        <label><input type="checkbox" data-layer="sections" checked> Sections (RAG)</label>
-        <label><input type="checkbox" data-layer="land"> Land access status</label>
-        <label><input type="checkbox" data-layer="interfaces" checked> Interfaces</label>
-        <label><input type="checkbox" data-layer="risks"> Risks (sized by score)</label>
-        <label><input type="checkbox" data-layer="external" checked> Entry terminals (public data)</label>
+        <label><input type="checkbox" data-layer="sites"> Protected sites (Natural England) <span class="tag real">REAL</span></label>
+        <label><input type="checkbox" data-layer="sections" checked> Sections (RAG) <span class="tag fake">FICTIONAL</span></label>
+        <label><input type="checkbox" data-layer="land"> Land access status <span class="tag fake">FICTIONAL</span></label>
+        <label><input type="checkbox" data-layer="interfaces" checked> Interfaces <span class="tag fake">FICTIONAL</span></label>
+        <label><input type="checkbox" data-layer="risks"> Risks (sized by score) <span class="tag fake">FICTIONAL</span></label>
+        <label><input type="checkbox" data-layer="external" checked> Entry terminals (National Gas public data) <span class="tag real">REAL</span></label>
         <div class="legend" id="map-legend"></div>
       </div>
       <div class="zone-legend" id="zone-legend" hidden></div>
@@ -51,18 +51,18 @@
         <div id="side-content"></div>
       </aside>
     </div>
-    <p class="caption">Illustrative routes, not real alignments. Corridor zones are fictional (not real parcels or census areas); hover a zone for its attributes. Environmental sensitivity and the protected sites layer use REAL Natural England open data (Open Government Licence v3.0, © Natural England copyright, contains Ordnance Survey data © Crown copyright and database right). Entry terminal markers use real public data from the National Gas Data Portal. Basemap © OpenStreetMap contributors / Esri.</p>
+    <p class="caption"><span class="tag real">REAL</span> = real public data &nbsp; <span class="tag fake">FICTIONAL</span> = made up for this demo.<br>Illustrative routes, not real alignments. Area boundaries are real ONS Lower layer Super Output Areas (LSOA 2021) within 8 km of the illustrative routes; households are real Census 2021 counts (Office for National Statistics, Open Government Licence v3.0). Land access, landowners, survey, consultation and objection figures on each area are fictional. Environmental sensitivity and protected sites use real Natural England open data (OGL v3.0, © Natural England). Contains OS data © Crown copyright and database right. LSOAs cover England and Wales only, so Section F (Scotland) has no areas. Entry terminals use real public data from the National Gas Data Portal. Basemap © OpenStreetMap contributors / Esri.</p>
   </section>
 
   <!-- 3. KPIs -->
   <section id="kpis" class="panel">
-    <h2>Headline numbers (all sections) <span class="muted" id="kpi-note"></span></h2>
+    <h2>Headline numbers (all sections) <span class="tag fake">FICTIONAL</span> <span class="muted" id="kpi-note"></span></h2>
     <div class="kpi-grid" id="kpi-grid"></div>
   </section>
 
   <!-- 4. Cost & schedule -->
   <section id="cost" class="panel">
-    <h2>Cost &amp; schedule</h2>
+    <h2>Cost &amp; schedule <span class="tag fake">FICTIONAL</span></h2>
     <div class="two-col">
       <div class="card">
         <h3>Planned work vs work done vs money spent, added up month by month (“S-curve”, £k)</h3>
@@ -72,14 +72,14 @@
       <div class="card">
         <h3>Each section: is it over cost or behind schedule?</h3>
         <div class="table-wrap"><table id="section-table" class="data"></table></div>
-        <p class="explain"><b>How to read it:</b> cost efficiency below 1 = over cost; schedule efficiency below 1 = behind. Forecast final cost assumes today’s efficiency continues. Negative forecast over / under = over budget. Status is Red if either efficiency is below 0.90, Amber below 0.95. Click a row to see it on the map.</p>
+        <p class="explain"><b>How to read it:</b> <b>Progress</b>: the black line is how much of this year’s work should be done by now; the coloured bar is how much is actually done (red = 10 or more points behind). Cost efficiency below 1 = over cost; schedule efficiency below 1 = behind. Forecast final cost assumes today’s efficiency continues. Negative forecast over / under = over budget. Status is Red if either efficiency is below 0.90, Amber below 0.95. Click a row to see it on the map.</p>
       </div>
     </div>
   </section>
 
   <!-- 5. Milestones -->
   <section id="milestones" class="panel">
-    <h2>Key dates: are we on time?</h2>
+    <h2>Key dates: are we on time? <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="ms-summary"></p>
       <div class="table-wrap tall"><table id="ms-table" class="data"></table></div>
@@ -89,7 +89,7 @@
 
   <!-- 6. Partners -->
   <section id="partners" class="panel">
-    <h2>Design companies: do they deliver on time and to standard?</h2>
+    <h2>Design companies: do they deliver on time and to standard? <span class="tag fake">FICTIONAL</span></h2>
     <p class="lead">We pay two design companies (Design Partner A and B) to produce design documents. We check two things: did they send each document by its due date, and was it good enough the first time?</p>
     <div class="two-col">
       <div class="card"><div class="partner-big" id="partner-big"></div></div>
@@ -102,7 +102,7 @@
 
   <!-- 7. Risk & change -->
   <section id="risk" class="panel">
-    <h2>Risks: what could go wrong?</h2>
+    <h2>Risks: what could go wrong? <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="risk-summary"></p>
       <div class="table-wrap tall"><table id="risk-table" class="data"></table></div>
@@ -124,7 +124,7 @@
 
   <!-- 9. Pipeline -->
   <section id="pipeline" class="panel">
-    <h2>Digital improvements: what I would build, in order</h2>
+    <h2>Digital improvements: what I would build, in order <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="pipe-summary"></p>
       <div class="table-wrap tall"><table id="pipeline-table" class="data"></table></div>
@@ -134,7 +134,7 @@
 
   <!-- 11. External public data -->
   <section id="external" class="panel">
-    <h2>External: National Gas Gas Data Portal (public data) <span class="muted" id="ext-snapshot"></span></h2>
+    <h2>External: National Gas Gas Data Portal (public data) <span class="tag real">REAL</span> <span class="muted" id="ext-snapshot"></span></h2>
     <div class="ext-banner">Real public operational data, unlike the rest of this page. Used here only to illustrate <b>outage-window risk for tie-ins</b> (see risk “Outage window for tie-in not available”).</div>
     <div class="two-col">
       <div class="card">
@@ -186,9 +186,9 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612101200"></script>
-<script src="js/charts.js?v=202612101200"></script>
-<script src="js/assistant.js?v=202612101200"></script>
-<script src="js/app.js?v=202612101200"></script>
+<script src="js/map.js?v=202612101700"></script>
+<script src="js/charts.js?v=202612101700"></script>
+<script src="js/assistant.js?v=202612101700"></script>
+<script src="js/app.js?v=202612101700"></script>
 </body>
 </html>

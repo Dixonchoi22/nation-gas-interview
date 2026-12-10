@@ -30,7 +30,7 @@
     const groups = { sites: L.layerGroup(), zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup(), external: L.layerGroup() };
     map.createPane('zones'); map.getPane('zones').style.zIndex = 350;
 
-    // ---------- GIS choropleth: fictional corridor study zones
+    // ---------- GIS choropleth: real LSOA 2021 areas (some attributes fictional)
     const ZM = DCR.ZONE_METRICS;
     let zoneMetric = 'env_sensitivity', zoneLayer = null, breaks = [];
     const SEQ = ['#E3F1EF', '#B5DAD5', '#7DBDBA', '#4A97A0', '#256E80', '#123F55'];
@@ -50,14 +50,25 @@
     }
     const zoneStyle = (feat) => ({ pane: 'zones', fillColor: zoneFill(feat.properties), fillOpacity: 0.62, color: '#ffffff', weight: 0.5, opacity: 0.8 });
     function zoneTip(p) {
-      const row = (k, v) => `<tr><td>${k}:</td><td><b>${v}</b></td></tr>`;
-      return `<table class="zone-tip">${row('Zone (fictional)', p.zone_id)}${row('Section', esc(M.byId[p.section_id].short))}${row('Distance to route', p.distance_to_route_km + ' km')}${row('Land access', p.land_access)}${row('Landowners', p.landowners)}${row('Survey complete', p.survey_complete_pct + '%')}${row('Env. sensitivity (1–5, real)', p.env_sensitivity == null ? 'No data (Scotland)' : p.env_sensitivity)}${p.env_sites && p.env_sites.length ? `<tr><td colspan="2" class="zt-sites">${p.env_sites.map(esc).join('<br>')}</td></tr>` : ''}${row('Consultation responses', p.consultation_responses)}${row('Objection rate', p.objection_rate_pct + '%')}${row('Homes within 1 km', p.homes_within_1km.toLocaleString('en-GB'))}</table>`;
+      const R = '<span class="tag real">REAL</span>', F = '<span class="tag fake">FICTIONAL</span>';
+      const row = (k, v, t) => `<tr><td>${t} ${k}:</td><td><b>${v}</b></td></tr>`;
+      return `<table class="zone-tip"><tr><td colspan="2"><b>${esc(p.zone_name)}</b> <span class="muted">(${esc(p.zone_id)})</span></td></tr>`
+        + row('Area type', esc((p.rural_urban || '–').split(':')[0]), R)
+        + row('Households (Census 2021)', p.households == null ? '–' : p.households.toLocaleString('en-GB'), R)
+        + row('Env. sensitivity (1–5)', p.env_sensitivity == null ? 'No data' : p.env_sensitivity, R)
+        + (p.env_sites && p.env_sites.length ? `<tr><td colspan="2" class="zt-sites">${p.env_sites.map(esc).join('<br>')}</td></tr>` : '')
+        + row('Distance to route', p.distance_to_route_km + ' km', '<span class="tag fake">ILLUSTRATIVE</span>')
+        + row('Section', esc(M.byId[p.section_id].short), F)
+        + row('Land access', p.land_access, F) + row('Landowners', p.landowners, F)
+        + row('Survey complete', p.survey_complete_pct + '%', F)
+        + row('Consultation responses', p.consultation_responses, F) + row('Objection rate', p.objection_rate_pct + '%', F)
+        + '</table>';
     }
     if (gis) {
       zoneLayer = L.geoJSON(gis, {
         style: zoneStyle,
         onEachFeature: (feat, layer) => {
-          layer.bindTooltip(() => zoneTip(feat.properties), { sticky: true, className: 'zone-tooltip', direction: 'right', offset: [14, 0] });
+          layer.bindTooltip(() => zoneTip(feat.properties), { sticky: true, className: 'zone-tooltip', direction: 'auto', offset: [14, 0] });
           layer.on('mouseover', () => { layer.setStyle({ color: '#111827', weight: 2.2 }); layer.bringToFront(); });
           layer.on('mouseout', () => zoneLayer.resetStyle(layer));
           layer.on('click', () => select(feat.properties.section_id));
@@ -82,11 +93,12 @@
       else {
         const lo = [Math.min(...gis.features.map((z) => z.properties[zoneMetric]).filter((v) => v != null))].concat(breaks);
         items = zoneMetric === 'env_sensitivity'
-          ? ['1 – no protected site within 2 km', '2 – protected site within 2 km', '3 – ancient woodland / National Park / National Landscape', '4 – SSSI or National Nature Reserve', '5 – SAC, SPA or Ramsar (international)'].map((v, i) => `<div><i style="background:${SEQ[i]}"></i>${v}</div>`).concat('<div><i style="background:#D1D5DB"></i>No data (Scotland)</div>')
+          ? ['1 – no protected site within 2 km', '2 – protected site within 2 km', '3 – ancient woodland / National Park / National Landscape', '4 – SSSI or National Nature Reserve', '5 – SAC, SPA or Ramsar (international)'].map((v, i) => `<div><i style="background:${SEQ[i]}"></i>${v}</div>`).concat('<div><i style="background:#D1D5DB"></i>No data</div>')
           : lo.map((b, i) => `<div><i style="background:${SEQ[i]}"></i>${i < breaks.length ? (i ? '> ' + lo[i] + ' – ' : '≤ ') + breaks[i] : '> ' + breaks[breaks.length - 1]}${ZM[zoneMetric].unit}</div>`);
       }
-      const sub = zoneMetric === 'env_sensitivity' ? 'REAL data: Natural England protected sites, scored on fictional zones' : 'Fictional corridor zones';
-      el.innerHTML = `<b>${ZM[zoneMetric].label}</b><span class="muted">${sub}</span>${items.join('')}`;
+      const m = ZM[zoneMetric];
+      const sub = m.real ? `<span class="tag real">REAL</span> ${m.src}, on real ONS LSOA 2021 areas` : '<span class="tag fake">FICTIONAL</span> made-up project data, on real ONS LSOA 2021 areas';
+      el.innerHTML = `<b>${m.label.replace(/^(REAL|FICTIONAL) · /, '')}</b><span class="muted">${sub}</span>${items.join('')}`;
     }
     const sel = document.getElementById('zone-metric');
     if (sel) {
@@ -229,7 +241,7 @@
 
     // Step-by-step working for one section, using its own numbers (same values as the cards and table)
     function working(m) {
-      const k = f.k, r2 = f.r2, g = M.gis && M.gis[m.id], nm = m.next_milestone;
+      const k = f.k, r2 = f.r2;
       const meta = DCR.data.meta, d0 = meta.months[0], d1 = meta.actuals_to;
       const mon = (x) => new Date(x + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
       const step = (n, title, calc, meaning) => `<li><b>${title}</b><div class="calc">${calc}</div><div class="mean">${meaning}</div></li>`;
@@ -241,25 +253,21 @@
         ${step(2, 'Planned work by now (PV)', `Monthly plan added up, ${mon(d0)} – ${mon(d1)} = ${k(m.pv)}`, 'Value of the work we should have finished by now.')}
         ${step(3, 'Value of work done (EV)', k(m.ev), 'Budget value of the work actually finished.')}
         ${step(4, 'Spent so far (AC)', k(m.ac), 'Money actually paid out.')}
-        ${step(5, 'Cost efficiency (CPI)', `${k(m.ev)} ÷ ${k(m.ac)} = <b>${r2(m.cpi)}</b>`, `Work done ÷ money spent. We get ${Math.round(m.cpi * 100)}p of work for every £1. Below 1 = over cost.`)}
-        ${step(6, 'Schedule efficiency (SPI)', `${k(m.ev)} ÷ ${k(m.pv)} = <b>${r2(m.spi)}</b>`, `Work done ÷ work planned. ${Math.round(m.spi * 100)}% of the planned work is done. Below 1 = behind.`)}
-        ${step(7, 'Budget used', `${k(m.ac)} ÷ ${k(m.allowance)} = <b>${f.pct(m.spent_pct)}</b>`, 'Share of the year’s budget already spent.')}
-        ${step(8, 'Forecast final cost (EAC)', `${k(m.ac)} + (${k(m.allowance)} − ${k(m.ev)}) ÷ ${r2(m.cpi)} = <b>${k(m.eac)}</b>`, 'Spent so far, plus the work still to do at today’s cost efficiency.')}
-        ${step(9, 'Forecast over / under (VAC)', `${k(m.allowance)} − ${k(m.eac)} = <b>${f.signedK(m.vac)}</b>`, m.vac < 0 ? 'Negative = expected to finish over budget.' : 'Positive = expected to finish under budget.')}
-        ${step(10, 'Status (RAG)', `<b>${m.rag}</b>`, `${ragWhy} Rule: Red if either efficiency is below 0.90, Amber if below 0.95.`)}
-        ${step(11, 'Land access', `<b>${m.land_access}</b>`, 'Worst status along the route: if any stretch is Refused the section shows Refused; if any is Pending it shows Pending.')}
-        ${g ? step(12, 'GIS corridor zones', `${g.zones} zones · survey complete ${g.avg_survey}% (average) · ${g.high_env} with environmental sensitivity 4–5 · ${g.unknown} with no access status · ${g.refused} refused`, 'Counts and averages of the fictional map zones nearest this section.') : ''}
-        ${nm ? step(13, 'Next milestone', `${esc(nm.name)}: forecast ${f.date(nm.forecast_date)} − baseline ${f.date(nm.baseline_date)} = <b>${nm.slip_days} days late</b>`, 'The next milestone not yet done. Baseline = originally agreed date; forecast = today’s expected date.') : ''}
-        ${m.top_risks.length ? step(14, 'Top risks', m.top_risks.map((r) => `${esc(r.title)}: likelihood ${r.probability} × impact ${r.impact} = <b>${r.score}</b>`).join('<br>'), 'Open risks with the highest score (1–25). 15 or more = high.') : ''}
-        ${step(15, 'Open interfaces', `${m.open_interfaces.length} not yet agreed`, 'Other organisations we depend on, where the agreement is still at risk or in discussion.')}
+        ${step(5, 'Progress: expected vs done', `Expected: ${k(m.pv)} ÷ ${k(m.allowance)} = <b>${Math.round(100 * m.pv / m.allowance)}%</b> · Done: ${k(m.ev)} ÷ ${k(m.allowance)} = <b>${Math.round(100 * m.ev / m.allowance)}%</b>`, 'How much of this year’s work should be finished by now, against how much actually is.')}
+        ${step(6, 'Cost efficiency (CPI)', `${k(m.ev)} ÷ ${k(m.ac)} = <b>${r2(m.cpi)}</b>`, `Work done ÷ money spent. We get ${Math.round(m.cpi * 100)}p of work for every £1. Below 1 = over cost.`)}
+        ${step(7, 'Schedule efficiency (SPI)', `${k(m.ev)} ÷ ${k(m.pv)} = <b>${r2(m.spi)}</b>`, `Work done ÷ work planned. ${Math.round(m.spi * 100)}% of the planned work is done. Below 1 = behind.`)}
+        ${step(8, 'Budget used', `${k(m.ac)} ÷ ${k(m.allowance)} = <b>${f.pct(m.spent_pct)}</b>`, 'Share of the year’s budget already spent.')}
+        ${step(9, 'Forecast final cost (EAC)', `${k(m.ac)} + (${k(m.allowance)} − ${k(m.ev)}) ÷ ${r2(m.cpi)} = <b>${k(m.eac)}</b>`, 'Spent so far, plus the work still to do at today’s cost efficiency.')}
+        ${step(10, 'Forecast over / under (VAC)', `${k(m.allowance)} − ${k(m.eac)} = <b>${f.signedK(m.vac)}</b>`, m.vac < 0 ? 'Negative = expected to finish over budget.' : 'Positive = expected to finish under budget.')}
+        ${step(11, 'Status (RAG)', `<b>${m.rag}</b>`, `${ragWhy} Rule: Red if either efficiency is below 0.90, Amber if below 0.95.`)}
       </ol></details>`;
     }
 
     function openCard(id) {
       const m = M.byId[id];
-      const nm = m.next_milestone;
       const html = `<h3>${esc(m.name)}</h3>
         <div><span class="rag ${m.rag}">${m.rag}</span> <span class="muted">${esc(m.type)} · ${esc(m.region)} · ${esc(m.stage)} · Design Partner ${m.partner}</span></div>
+        ${DCR.progress(m.pv, m.ev, m.allowance, true)}
         <div class="metrics">
           <div><b>${f.r2(m.cpi)}</b><span>Cost efficiency (CPI)</span></div>
           <div><b>${f.r2(m.spi)}</b><span>Schedule efficiency (SPI)</span></div>
@@ -269,14 +277,7 @@
           <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
         ${working(m)}
-        <div class="muted">Land access: <b>${m.land_access}</b></div>
-        ${M.gis && M.gis[id] ? `<h4>GIS – corridor zones (fictional)</h4><div>${M.gis[id].zones} zones · survey complete ${M.gis[id].avg_survey}% · ${M.gis[id].high_env} high environmental sensitivity · ${M.gis[id].unknown} without access status · ${M.gis[id].refused} refused</div>` : ''}
-        <h4>Next milestone</h4>
-        ${nm ? `<div>${esc(nm.name)} – ${f.date(nm.forecast_date)} <span class="pill ${nm.status === 'Late' ? 'bad' : nm.status === 'At risk' ? 'warn' : 'good'}">${nm.slip_days ? '+' + nm.slip_days + 'd' : 'on baseline'}</span></div>` : '<div class="muted">None open</div>'}
-        <h4>Top risks</h4>
-        ${m.top_risks.length ? '<ul>' + m.top_risks.map((r) => `<li>${esc(r.title)} <b>(score ${r.score})</b></li>`).join('') + '</ul>' : '<div class="muted">No open risks</div>'}
-        <h4>Open interfaces</h4>
-        ${m.open_interfaces.length ? '<ul>' + m.open_interfaces.map((i) => `<li>${esc(i.counterparty_type)} – need ${f.date(i.need_date)} <span class="pill ${i.status === 'At risk' ? 'bad' : 'warn'}">${i.status}</span></li>`).join('') + '</ul>' : '<div class="muted">None</div>'}`;
+`;
       document.getElementById('side-content').innerHTML = html;
       document.getElementById('side-card').hidden = false;
     }

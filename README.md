@@ -34,11 +34,13 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 - RAG: Red if CPI or SPI is below 0.90, Amber if either is below 0.95, otherwise Green.
 - Portfolio EAC is the sum of the section EACs.
 
-## GIS layer (fictional)
+## GIS layer (real areas, some fictional attributes)
 
-`data/generate_gis.py` builds about 650 Voronoi "corridor study zones" inside a buffer around the illustrative routes. They are **not** real parcels, census areas or alignments. Their attributes are fictional but spatially smoothed, and they are tied to the section story: for example, Section D has low survey completion and high objection rates. The script also sets the "Parcels without access status" data quality check, so the data quality panel matches the map.
+`data/fetch_lsoa.py` downloads the **real** Lower layer Super Output Area (LSOA 2021) boundaries from the ONS Open Geography Portal (with the 2021 rural/urban classification) and the **real** Census 2021 household count for each LSOA (Nomis table TS041). It keeps the 1,392 LSOAs within 8 km of the illustrative routes. Source: Office for National Statistics, Open Government Licence v3.0; contains OS data © Crown copyright and database right. LSOAs cover England and Wales only, so Section F (Scotland) has no areas.
 
-In a real project this layer would come from the land referencing / GIS system. Public equivalents include ONS Open Geography boundaries (Output Areas, LSOAs), English Indices of Deprivation, EPC open data, and Natural England designated sites.
+`data/generate_gis.py` then adds the project attributes to each area. Land access, landowners, survey completion, consultation responses and objection rate are **fictional** (in a real project they come from the land referencing system and the consultation database), calibrated so Section D has the lowest survey completion and the highest objection rate. Environmental sensitivity is **real** (see below).
+
+The dashboard labels every layer, map measure, tooltip row and panel as REAL or FICTIONAL.
 
 Basemaps need no API key: Esri World Light Gray (place-name labels are drawn above the zones) or OpenStreetMap. Both need attribution, which is shown on the map.
 
