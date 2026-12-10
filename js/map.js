@@ -27,7 +27,7 @@
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
 
-    const groups = { sites: L.layerGroup(), zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), risks: L.layerGroup(), external: L.layerGroup() };
+    const groups = { sites: L.layerGroup(), zones: L.layerGroup(), sections: L.layerGroup(), land: L.layerGroup(), interfaces: L.layerGroup(), external: L.layerGroup() };
     map.createPane('zones'); map.getPane('zones').style.zIndex = 350;
 
     // ---------- GIS choropleth: real LSOA 2021 areas (some attributes fictional)
@@ -59,9 +59,8 @@
         + (p.env_sites && p.env_sites.length ? `<tr><td colspan="2" class="zt-sites">${p.env_sites.map(esc).join('<br>')}</td></tr>` : '')
         + row('Distance to route', p.distance_to_route_km + ' km', '<span class="tag fake">ILLUSTRATIVE</span>')
         + row('Section', esc(M.byId[p.section_id].short), F)
-        + row('Land access', p.land_access, F) + row('Landowners', p.landowners, F)
         + row('Survey complete', p.survey_complete_pct + '%', F)
-        + row('Consultation responses', p.consultation_responses, F) + row('Objection rate', p.objection_rate_pct + '%', F)
+        + row('Objection rate', p.objection_rate_pct + '%', F)
         + '</table>';
     }
     if (gis) {
@@ -162,53 +161,6 @@
         .addTo(groups.interfaces);
     });
 
-    // risks: each one is pinned to the GIS area that explains it, using a simple rule per risk type.
-    // Risks with no location (cost, design, supply chain) stay in the Risks table only.
-    const zonesOf = (sid) => (gis ? gis.features.filter((z) => z.properties.section_id === sid) : []);
-    const centre = (z) => L.geoJSON(z).getBounds().getCenter();
-    const nearestTo = (zs, ll) => zs.reduce((best, z) => { const d = centre(z).distanceTo(ll); return !best || d < best.d ? { z, d } : best; }, null).z;
-    const top = (zs, key, dir = 1) => zs.slice().sort((a, b) => dir * (b.properties[key] - a.properties[key]) || a.properties.distance_to_route_km - b.properties.distance_to_route_km)[0];
-    function placeRisk(r) {
-      const s = data.sections.find((x) => x.id === r.section_id), ll = latlngsOf(s);
-      const zs = zonesOf(r.section_id), near = zs.filter((z) => z.properties.distance_to_route_km <= 2), pool = near.length ? near : zs;
-      const t = r.title.toLowerCase();
-      if (!/wintering bird|habitat|archaeology|landowner|compulsory|tie-in|outage|storage|producer/.test(t)) return null;
-      if (!zs.length) return { pos: L.latLng(ll[0]), why: 'Site in Scotland: no LSOA areas, shown at the site itself.' };
-      let z, why;
-      if (/wintering bird/.test(t)) {
-        z = pool.find((x) => (x.properties.env_sites || []).some((n) => /SPA|Ramsar/.test(n))) || top(pool, 'env_sensitivity');
-        why = 'Nearest area to the route with an internationally protected bird site (SPA / Ramsar) or, if none, the most sensitive area.';
-      } else if (/habitat/.test(t)) {
-        z = top(pool, 'env_sensitivity'); why = 'Area on the route with the highest environmental sensitivity.';
-      } else if (/archaeology/.test(t)) {
-        z = top(pool, 'survey_complete_pct', -1); why = 'Area on the route with the least survey work done, so finds are still most likely here.';
-      } else if (/landowner|compulsory/.test(t)) {
-        const ref = pool.filter((x) => x.properties.land_access === 'Refused');
-        z = ref.length ? top(ref, 'objection_rate_pct') : top(pool, 'objection_rate_pct');
-        why = ref.length ? 'Area where the landowner refused access, with the highest objection rate.' : 'Area on the route with the highest objection rate.';
-      } else if (/tie-in|outage/.test(t)) {
-        z = nearestTo(zs, L.latLng(ll[0])); why = 'Where this section connects to the existing gas network (start of the section).';
-      } else if (/storage|producer/.test(t)) {
-        z = nearestTo(zs, L.latLng(ll[ll.length - 1])); why = 'Where this section meets the other organisation’s site (end of the section).';
-      } else return null;   // cost / design / supply chain: no single place on the map
-      return { z, pos: centre(z), why };
-    }
-    const unmapped = [];
-    M.risks.open_list.forEach((r) => {
-      const p = placeRisk(r);
-      if (!p) { unmapped.push(r); return; }
-      const hi = r.score >= 15, col = hi ? '#C00000' : '#D97706';
-      if (p.z) L.geoJSON(p.z, { pane: 'zones', style: { color: col, weight: 2.5, fill: false, dashArray: '4 3' }, interactive: false }).addTo(groups.risks);
-      const zp = p.z && p.z.properties;
-      L.circleMarker(p.pos, { radius: 5 + r.score * 0.5, color: '#fff', weight: 2, fillColor: col, fillOpacity: 0.95 })
-        .bindTooltip(`<b>${esc(r.title)}</b> <span class="tag fake">FICTIONAL</span><br>${esc(M.byId[r.section_id].short)} · score <b>${r.score}</b> of 25 · ${f.k(r.cost_exposure_gbpk)} if it happens`
-          + (zp ? `<br>Area: <b>${esc(zp.zone_name)}</b>` + (zp.env_sites && zp.env_sites.length ? `<br><span style="color:#065F46">${zp.env_sites.slice(0, 2).map(esc).join('<br>')}</span>` : '') : '')
-          + `<br><i>Why here:</i> ${p.why}`, { className: 'zone-tooltip' })
-        .on('click', () => select(r.section_id))
-        .addTo(groups.risks);
-    });
-    DCR.riskUnmapped = unmapped;
-
     // ---------- REAL land parcels (HM Land Registry INSPIRE), FICTIONAL access status
     let parcelsLoaded = false;
     function loadParcels() {
@@ -252,7 +204,6 @@
       if (on('sections')) h += ['Red', 'Amber', 'Green'].map((r) => `<div><i style="background:${DCR.RAG_COL[r]}"></i>Section ${r}</div>`).join('');
       if (on('land')) h += `<div class="muted" style="font-size:11px">Land parcels <span class="tag real">REAL</span> · access <span class="tag fake">FICTIONAL</span></div>` + Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:${c}"></i>Access ${k === 'Granted' ? 'agreed' : k === 'Unknown' ? 'not recorded' : k.toLowerCase()}</div>`).join('');
       if (on('interfaces')) h += `<div><i class="dot" style="background:#C00000;border-radius:0;transform:rotate(45deg)"></i>Interface (colour = status)</div>`;
-      if (on('risks')) h += `<div><i class="dot" style="background:#C00000"></i>High risk (score 15+), dashed = its area</div><div><i class="dot" style="background:#D97706"></i>Other risk with a location</div><div class="muted" style="font-size:11px">${(DCR.riskUnmapped || []).length} cost / design risks have no single place: see the Risks table</div>`;
       if (on('sites')) h += `<div><i style="background:#16A34A"></i>SSSI / NNR (real)</div><div><i style="background:#7C3AED"></i>SAC / SPA / Ramsar (real)</div><div><i style="background:repeating-linear-gradient(90deg,#A16207 0 3px,transparent 3px 6px)"></i>National Park / Landscape (real)</div>`;
       if (on('external')) h += `<div><i class="dot" style="background:#1F2937"></i>Entry terminal (public data)</div>`;
       renderZoneLegend();

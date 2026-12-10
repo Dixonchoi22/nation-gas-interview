@@ -24,9 +24,6 @@
     households: { label: 'REAL · Households (Census 2021)', unit: '', real: true, src: 'ONS Census 2021 (Nomis TS041)' },
     survey_complete_pct: { label: 'FICTIONAL · Survey completion %', unit: '%' },
     objection_rate_pct: { label: 'FICTIONAL · Consultation objection rate %', unit: '%' },
-    landowners: { label: 'FICTIONAL · Landowners per area', unit: '' },
-    consultation_responses: { label: 'FICTIONAL · Consultation responses', unit: '' },
-    land_access: { label: 'FICTIONAL · Land access status', unit: '' },
   };
 
   const RAG_COL = { Red: '#C00000', Amber: '#FFC000', Green: '#00B050' };
