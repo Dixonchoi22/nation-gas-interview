@@ -257,6 +257,26 @@
     bindSectionClicks(document.getElementById('section-table'));
   }
 
+  // Cost breakdown by type of work: base figures from data/cost_breakdown.json, all ratios calculated here
+  function renderBreakdown(M, bd, sid) {
+    if (!bd) { document.getElementById('breakdown-card').hidden = true; return; }
+    const ids = M.sections.map((s) => s.id);
+    document.getElementById('bd-pick').innerHTML = ids.map((id) => `<button data-bd="${id}" class="${id === sid ? 'on' : ''}">${esc(M.byId[id].short)}</button>`).join('');
+    document.querySelectorAll('#bd-pick button').forEach((b) => b.addEventListener('click', () => renderBreakdown(M, bd, b.dataset.bd)));
+    const label = Object.fromEntries(bd.types.map((t) => [t.id, t.label]));
+    const rows = bd.sections[sid].rows.map((r) => ({ ...r, label: label[r.type], cpi: r.ev / r.ac, gap: r.ev - r.ac }));
+    const tot = rows.reduce((a, r) => ({ budget: a.budget + r.budget, pv: a.pv + r.pv, ev: a.ev + r.ev, ac: a.ac + r.ac }), { budget: 0, pv: 0, ev: 0, ac: 0 });
+    const worst = rows.slice().sort((a, b) => a.gap - b.gap)[0];
+    const s = M.byId[sid];
+    document.getElementById('bd-why').innerHTML = `<b>${esc(s.short)}</b>: cost efficiency ${f.r2(s.cpi)}, ${s.ev - s.ac < 0 ? `${f.k(s.ac - s.ev)} more spent than the work is worth so far` : `${f.k(s.ev - s.ac)} under so far`}.`
+      + (worst.gap < -1 ? ` Biggest overspend: <b>${esc(worst.label)}</b> (${f.signedK(worst.gap)}). ` : ' ') + esc(bd.sections[sid].why);
+    const cell = (r) => `<td class="num">${f.k(r.budget)}</td><td class="num">${f.k(r.pv)}</td><td class="num">${f.k(r.ev)}</td><td class="num">${f.k(r.ac)}</td>`;
+    document.getElementById('bd-table').innerHTML = `<thead><tr><th>Type of work</th><th class="num">Budget</th><th class="num">Planned by now</th><th class="num">Value of work done</th><th class="num">Spent</th><th class="num">Cost efficiency</th><th class="num">Over (−) / under so far</th></tr></thead><tbody>`
+      + rows.map((r) => `<tr${r.gap < -1 && r === worst ? ' class="bd-worst"' : ''}><td>${esc(r.label)}</td>${cell(r)}<td class="num" style="${r.cpi < 0.9 ? 'color:#C00000;font-weight:700' : ''}">${f.r2(r.cpi)}</td><td class="num" style="${r.gap < -1 ? 'color:#C00000' : ''}">${f.signedK(r.gap)}</td></tr>`).join('')
+      + `<tr style="font-weight:700"><td>Total ${esc(s.short)}</td>${cell(tot)}<td class="num">${f.r2(tot.ev / tot.ac)}</td><td class="num">${f.signedK(tot.ev - tot.ac)}</td></tr></tbody>`;
+  }
+  DCR.renderBreakdown = renderBreakdown;
+
   function bindSectionClicks(root) {
     root.querySelectorAll('[data-sid]').forEach((el) =>
       el.addEventListener('click', () => {
@@ -280,6 +300,7 @@
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const id = a.getAttribute('href').slice(1);
+    if (a.dataset.bdOpen && DCR.bd) DCR.renderBreakdown(DCR.M, DCR.bd, a.dataset.bdOpen);
     const el = document.getElementById(id);
     if (!el) return;
     e.preventDefault();
@@ -376,15 +397,16 @@
 
   // ---------- boot
   async function boot() {
-    let data, gis = null, ext = null, sites = null, parcels = null;
+    let data, gis = null, ext = null, sites = null, parcels = null, bd = null;
     const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
     try {
-      [data, gis, ext, sites, parcels] = await Promise.all([
+      [data, gis, ext, sites, parcels, bd] = await Promise.all([
         getJSON('data/data.json'),
         getJSON('data/gis_zones.geojson').catch(() => null),
         getJSON('data/external_nationalgas.json').catch(() => null),
         getJSON('data/protected_sites_map.geojson').catch(() => null),
         getJSON('data/parcels_summary.json').catch(() => null),
+        getJSON('data/cost_breakdown.json').catch(() => null),
       ]);
     } catch (e) {
       document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
@@ -398,6 +420,8 @@
     { const h = location.hash.slice(1); if (h && h !== 'map') { const el = document.getElementById(h); DCR.showPage(h === 'dashboard' || (el && el.closest('#page-dash')) ? 'dash' : 'map', el && h !== 'dashboard' ? h : undefined); } }
     renderKPIs(M);
     renderSectionTable(M);
+    DCR.bd = bd;
+    renderBreakdown(M, bd, 'S1');
     renderMilestones(M, data);
     renderPartners(M);
     renderRiskTable(M);

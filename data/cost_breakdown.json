@@ -1,0 +1,359 @@
+{
+ "note": "FICTIONAL cost breakdown. Parts add up to each section's totals.",
+ "types": [
+  {
+   "id": "design",
+   "label": "Engineering design (design company)"
+  },
+  {
+   "id": "surveys",
+   "label": "Surveys (ecology, ground, archaeology)"
+  },
+  {
+   "id": "env",
+   "label": "Environmental assessment"
+  },
+  {
+   "id": "land",
+   "label": "Land referencing and access"
+  },
+  {
+   "id": "consult",
+   "label": "Public consultation"
+  },
+  {
+   "id": "pm",
+   "label": "Project management and controls"
+  },
+  {
+   "id": "digital",
+   "label": "Digital, data and GIS"
+  }
+ ],
+ "sections": {
+  "S1": {
+   "why": "Extra ecology surveys and design rework near protected coastal sites.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 1680.0,
+     "pv": 1075.2,
+     "ev": 1034.9,
+     "ac": 1173.0
+    },
+    {
+     "type": "surveys",
+     "budget": 924.0,
+     "pv": 591.4,
+     "ev": 551.0,
+     "ac": 758.1
+    },
+    {
+     "type": "env",
+     "budget": 420.0,
+     "pv": 268.8,
+     "ev": 268.8,
+     "ac": 360.9
+    },
+    {
+     "type": "land",
+     "budget": 420.0,
+     "pv": 268.8,
+     "ev": 268.8,
+     "ac": 268.8
+    },
+    {
+     "type": "consult",
+     "budget": 252.0,
+     "pv": 161.3,
+     "ev": 161.3,
+     "ac": 161.3
+    },
+    {
+     "type": "pm",
+     "budget": 336.0,
+     "pv": 215.0,
+     "ev": 215.0,
+     "ac": 238.0
+    },
+    {
+     "type": "digital",
+     "budget": 168.0,
+     "pv": 107.5,
+     "ev": 107.5,
+     "ac": 107.5
+    }
+   ]
+  },
+  "S2": {
+   "why": "Close to plan.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 1440.0,
+     "pv": 921.6,
+     "ev": 907.7,
+     "ac": 889.9
+    },
+    {
+     "type": "surveys",
+     "budget": 792.0,
+     "pv": 506.9,
+     "ev": 506.9,
+     "ac": 493.5
+    },
+    {
+     "type": "env",
+     "budget": 360.0,
+     "pv": 230.4,
+     "ev": 230.4,
+     "ac": 230.4
+    },
+    {
+     "type": "land",
+     "budget": 360.0,
+     "pv": 230.4,
+     "ev": 230.4,
+     "ac": 230.4
+    },
+    {
+     "type": "consult",
+     "budget": 216.0,
+     "pv": 138.2,
+     "ev": 129.0,
+     "ac": 129.0
+    },
+    {
+     "type": "pm",
+     "budget": 288.0,
+     "pv": 184.3,
+     "ev": 184.3,
+     "ac": 170.9
+    },
+    {
+     "type": "digital",
+     "budget": 144.0,
+     "pv": 92.2,
+     "ev": 92.2,
+     "ac": 92.2
+    }
+   ]
+  },
+  "S3": {
+   "why": "More environmental assessment and surveys for the estuary crossing.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 2040.0,
+     "pv": 1305.6,
+     "ev": 1305.6,
+     "ac": 1433.1
+    },
+    {
+     "type": "surveys",
+     "budget": 1122.0,
+     "pv": 718.1,
+     "ev": 718.1,
+     "ac": 896.6
+    },
+    {
+     "type": "env",
+     "budget": 510.0,
+     "pv": 326.4,
+     "ev": 261.1,
+     "ac": 465.2
+    },
+    {
+     "type": "land",
+     "budget": 510.0,
+     "pv": 326.4,
+     "ev": 326.4,
+     "ac": 326.4
+    },
+    {
+     "type": "consult",
+     "budget": 306.0,
+     "pv": 195.8,
+     "ev": 130.5,
+     "ac": 130.5
+    },
+    {
+     "type": "pm",
+     "budget": 408.0,
+     "pv": 261.1,
+     "ev": 261.1,
+     "ac": 261.1
+    },
+    {
+     "type": "digital",
+     "budget": 204.0,
+     "pv": 130.6,
+     "ev": 130.6,
+     "ac": 130.6
+    }
+   ]
+  },
+  "S4": {
+   "why": "Landowners refusing access: land team costs up, surveys behind.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 1560.0,
+     "pv": 998.4,
+     "ev": 998.4,
+     "ac": 998.4
+    },
+    {
+     "type": "surveys",
+     "budget": 858.0,
+     "pv": 549.1,
+     "ev": 249.5,
+     "ac": 261.8
+    },
+    {
+     "type": "env",
+     "budget": 390.0,
+     "pv": 249.6,
+     "ev": 249.6,
+     "ac": 249.6
+    },
+    {
+     "type": "land",
+     "budget": 390.0,
+     "pv": 249.6,
+     "ev": 49.8,
+     "ac": 70.2
+    },
+    {
+     "type": "consult",
+     "budget": 234.0,
+     "pv": 149.8,
+     "ev": 149.8,
+     "ac": 149.8
+    },
+    {
+     "type": "pm",
+     "budget": 312.0,
+     "pv": 199.7,
+     "ev": 199.7,
+     "ac": 207.9
+    },
+    {
+     "type": "digital",
+     "budget": 156.0,
+     "pv": 99.8,
+     "ev": 99.8,
+     "ac": 99.8
+    }
+   ]
+  },
+  "S5": {
+   "why": "Close to plan.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 600.0,
+     "pv": 384.0,
+     "ev": 350.4,
+     "ac": 345.9
+    },
+    {
+     "type": "surveys",
+     "budget": 330.0,
+     "pv": 211.2,
+     "ev": 177.6,
+     "ac": 177.6
+    },
+    {
+     "type": "env",
+     "budget": 150.0,
+     "pv": 96.0,
+     "ev": 96.0,
+     "ac": 96.0
+    },
+    {
+     "type": "land",
+     "budget": 150.0,
+     "pv": 96.0,
+     "ev": 96.0,
+     "ac": 96.0
+    },
+    {
+     "type": "consult",
+     "budget": 90.0,
+     "pv": 57.6,
+     "ev": 57.6,
+     "ac": 57.6
+    },
+    {
+     "type": "pm",
+     "budget": 120.0,
+     "pv": 76.8,
+     "ev": 76.8,
+     "ac": 72.4
+    },
+    {
+     "type": "digital",
+     "budget": 60.0,
+     "pv": 38.4,
+     "ev": 38.4,
+     "ac": 38.4
+    }
+   ]
+  },
+  "S6": {
+   "why": "Close to plan.",
+   "rows": [
+    {
+     "type": "design",
+     "budget": 360.0,
+     "pv": 230.4,
+     "ev": 241.9,
+     "ac": 245.4
+    },
+    {
+     "type": "surveys",
+     "budget": 198.0,
+     "pv": 126.7,
+     "ev": 126.7,
+     "ac": 129.1
+    },
+    {
+     "type": "env",
+     "budget": 90.0,
+     "pv": 57.6,
+     "ev": 57.6,
+     "ac": 57.6
+    },
+    {
+     "type": "land",
+     "budget": 90.0,
+     "pv": 57.6,
+     "ev": 57.6,
+     "ac": 57.6
+    },
+    {
+     "type": "consult",
+     "budget": 54.0,
+     "pv": 34.6,
+     "ev": 34.6,
+     "ac": 34.6
+    },
+    {
+     "type": "pm",
+     "budget": 72.0,
+     "pv": 46.1,
+     "ev": 46.1,
+     "ac": 46.1
+    },
+    {
+     "type": "digital",
+     "budget": 36.0,
+     "pv": 23.0,
+     "ev": 23.0,
+     "ac": 23.0
+    }
+   ]
+  }
+ }
+}

@@ -142,7 +142,7 @@
       } else {
         layer = L.circleMarker(ll[0], { radius: 11, color: '#fff', weight: 3, fillColor: col, fillOpacity: 1 });
       }
-      layer.bindTooltip(`<b>${esc(m.short)}</b> · ${m.rag}<br>Cost efficiency ${f.r2(m.cpi)} · Schedule efficiency ${f.r2(m.spi)}`, { sticky: true });
+      layer.bindTooltip(() => `<b>${esc(m.short)}</b> · ${m.rag}<br>Cost efficiency ${f.r2(m.cpi)} · Schedule efficiency ${f.r2(m.spi)}${biggest(s.id)}<br><span class="muted">Click for the full breakdown</span>`, { sticky: true });
       layer.on('click', () => select(s.id));
       layer.addTo(groups.sections);
       shapes[s.id] = layer;
@@ -241,6 +241,15 @@
       openCard(id);
     }
 
+    // biggest overspend by type of work (from the cost breakdown), for tooltips and the card
+    function biggest(id) {
+      const b = DCR.bd && DCR.bd.sections[id];
+      if (!b) return '';
+      const lab = Object.fromEntries(DCR.bd.types.map((t) => [t.id, t.label]));
+      const w = b.rows.map((r) => ({ l: lab[r.type], g: r.ev - r.ac })).sort((a, c) => a.g - c.g)[0];
+      return w.g < -1 ? `<br>Biggest overspend: <b>${esc(w.l)}</b> (${f.signedK(w.g)})` : '<br>No type of work is over cost';
+    }
+
     // Step-by-step working for one section, using its own numbers (same values as the cards and table)
     function working(m) {
       const k = f.k, r2 = f.r2;
@@ -279,6 +288,7 @@
           <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
         ${DCR.parcelSummary && DCR.parcelSummary[id] ? (() => { const q = DCR.parcelSummary[id]; return `<div class="parcel-line"><b>Land parcels within 150 m:</b> ${q.parcels.toLocaleString('en-GB')} <span class="tag real">REAL</span><br>Access agreed <b>${Math.round(100 * q.Granted / q.parcels)}%</b> · refused <b>${q.Refused.toLocaleString('en-GB')}</b> <span class="tag fake">FICTIONAL</span></div>`; })() : ''}
+        <div class="parcel-line">${biggest(id).replace(/^<br>/, '')}<br><a href="#breakdown-card" data-bd-open="${id}">See the cost breakdown</a></div>
         ${working(m)}
 `;
       document.getElementById('side-content').innerHTML = html;

@@ -40,6 +40,10 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 
 `data/generate_gis.py` then adds the project attributes to each area. Land access, landowners, survey completion, consultation responses and objection rate are **fictional** (in a real project they come from the land referencing system and the consultation database), calibrated so Section D has the lowest survey completion and the highest objection rate. Environmental sensitivity is **real** (see below).
 
+## Cost breakdown (fictional)
+
+`data/generate_cost_breakdown.py` splits each section's budget, planned value, earned value and actual cost into seven FEED cost types (engineering design, surveys, environmental assessment, land referencing, consultation, project management, digital/GIS). The parts add up exactly to the section totals; cost efficiency per type is calculated in JavaScript.
+
 ## Land parcels (real shapes, fictional access status)
 
 `data/fetch_parcels.py` downloads the HM Land Registry **INSPIRE Index Polygons** (registered freehold titles) for the 18 local authorities the illustrative routes cross, and keeps the 25,714 parcels within 150 m of the routes. `data/generate_parcels.py` adds a **fictional** land access status to each parcel (Section D has the most refusals) and writes `data/parcels_map.geojson` (loaded only when the layer is switched on) and `data/parcels_summary.json`. The polygons show the extent of each title, not who owns it.

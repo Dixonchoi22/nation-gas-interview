@@ -278,3 +278,11 @@ h2 .tag{font-size:11px;margin-left:6px}
 .dash-links{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}
 .nav{align-items:center}
 #page-map .map-wrap{height:calc(100vh - 210px);min-height:480px}
+
+/* cost breakdown */
+#breakdown-card{margin-top:14px}
+.bd-pick{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.bd-pick button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+.bd-pick button.on{background:#0F766E;border-color:#0F766E;color:#fff}
+.bd-why{font-size:14px;margin:6px 0 8px}
+tr.bd-worst td{background:#FEF2F2}
