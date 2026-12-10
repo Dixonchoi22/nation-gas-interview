@@ -210,9 +210,18 @@
     DCR.riskUnmapped = unmapped;
 
     // ---------- REAL land parcels (HM Land Registry INSPIRE), FICTIONAL access status
-    if (DCR.parcels) {
+    let parcelsLoaded = false;
+    function loadParcels() {
+      if (parcelsLoaded) return;
+      parcelsLoaded = true;
+      const note = L.control({ position: 'bottomleft' });
+      note.onAdd = () => { const d = L.DomUtil.create('div', 'zone-legend'); d.textContent = 'Loading 25,000+ land parcels…'; return d; };
+      note.addTo(map);
+      fetch('data/parcels_map.geojson').then((r) => r.json()).then(buildParcels).catch(() => { parcelsLoaded = false; }).finally(() => note.remove());
+    }
+    function buildParcels(parcels) {
       const rend = L.canvas({ padding: 0.3 });
-      L.geoJSON(DCR.parcels, {
+      L.geoJSON(parcels, {
         renderer: rend,
         style: (ft) => ({ color: LAND_COL[ft.properties.access], weight: 1, fillColor: LAND_COL[ft.properties.access], fillOpacity: 0.45 }),
         onEachFeature: (ft, layer) => {
@@ -229,7 +238,13 @@
       const g = groups[cb.dataset.layer];
       if (!g) return;
       if (cb.checked) g.addTo(map);
-      cb.addEventListener('change', () => { cb.checked ? g.addTo(map) : map.removeLayer(g); renderLegend(); });
+      cb.addEventListener('change', () => {
+        if (cb.checked && cb.dataset.layer === 'land') {
+          loadParcels();
+          if (map.getZoom() < 10) map.flyTo(map.getCenter(), 11);
+        }
+        cb.checked ? g.addTo(map) : map.removeLayer(g); renderLegend();
+      });
     });
     function renderLegend() {
       const on = (n) => document.querySelector(`#layer-toggles input[data-layer="${n}"]`).checked;
@@ -313,6 +328,7 @@
           <div><b>${f.k(m.eac)}</b><span>Forecast final cost (EAC)</span></div>
           <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
+        ${DCR.parcelSummary && DCR.parcelSummary[id] ? (() => { const q = DCR.parcelSummary[id]; return `<div class="parcel-line"><b>Land parcels within 150 m:</b> ${q.parcels.toLocaleString('en-GB')} <span class="tag real">REAL</span><br>Access agreed <b>${Math.round(100 * q.Granted / q.parcels)}%</b> · refused <b>${q.Refused.toLocaleString('en-GB')}</b> <span class="tag fake">FICTIONAL</span></div>`; })() : ''}
         ${working(m)}
 `;
       document.getElementById('side-content').innerHTML = html;

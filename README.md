@@ -40,6 +40,12 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 
 `data/generate_gis.py` then adds the project attributes to each area. Land access, landowners, survey completion, consultation responses and objection rate are **fictional** (in a real project they come from the land referencing system and the consultation database), calibrated so Section D has the lowest survey completion and the highest objection rate. Environmental sensitivity is **real** (see below).
 
+## Land parcels (real shapes, fictional access status)
+
+`data/fetch_parcels.py` downloads the HM Land Registry **INSPIRE Index Polygons** (registered freehold titles) for the 18 local authorities the illustrative routes cross, and keeps the 25,714 parcels within 150 m of the routes. `data/generate_parcels.py` adds a **fictional** land access status to each parcel (Section D has the most refusals) and writes `data/parcels_map.geojson` (loaded only when the layer is switched on) and `data/parcels_summary.json`. The polygons show the extent of each title, not who owns it.
+
+Licence: Open Government Licence ([conditions](https://use-land-property-data.service.gov.uk/datasets/inspire/#conditions)). This information is subject to Crown copyright and database rights 2026 and is reproduced with the permission of HM Land Registry. The polygons (including the associated geometry, namely x, y co-ordinates) are subject to Crown copyright and database rights 2026 Ordnance Survey 100026316.
+
 The dashboard labels every layer, map measure, tooltip row and panel as REAL or FICTIONAL.
 
 Basemaps need no API key: Esri World Light Gray (place-name labels are drawn above the zones) or OpenStreetMap. Both need attribution, which is shown on the map.

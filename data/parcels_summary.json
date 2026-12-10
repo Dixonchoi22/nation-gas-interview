@@ -1,0 +1,37 @@
+{
+ "S1": {
+  "parcels": 2940,
+  "Granted": 1591,
+  "Pending": 985,
+  "Refused": 89,
+  "Unknown": 275
+ },
+ "S2": {
+  "parcels": 8109,
+  "Granted": 5821,
+  "Pending": 1417,
+  "Refused": 170,
+  "Unknown": 701
+ },
+ "S3": {
+  "parcels": 199,
+  "Granted": 130,
+  "Pending": 51,
+  "Refused": 8,
+  "Unknown": 10
+ },
+ "S4": {
+  "parcels": 4623,
+  "Granted": 1791,
+  "Pending": 1555,
+  "Refused": 804,
+  "Unknown": 473
+ },
+ "S5": {
+  "parcels": 9843,
+  "Granted": 6583,
+  "Pending": 2299,
+  "Refused": 189,
+  "Unknown": 772
+ }
+}

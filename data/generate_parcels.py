@@ -35,6 +35,9 @@ for f in src["features"]:
     "type": "FeatureCollection", "attribution": src["attribution"], "licence": src["licence"],
     "note": "Parcel shapes REAL (HM Land Registry INSPIRE). Access status FICTIONAL.",
     "features": feats}, separators=(",", ":")))
+summary = {}
 for s in MIX:
     z = [x["properties"]["access"] for x in feats if x["properties"]["s"] == s]
-    print(s, len(z), {k: z.count(k) for k in MIX[s]})
+    summary[s] = {"parcels": len(z), **{k: z.count(k) for k in MIX[s]}}
+    print(s, summary[s])
+(HERE / "parcels_summary.json").write_text(json.dumps(summary, indent=1))
