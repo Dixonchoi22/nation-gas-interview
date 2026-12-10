@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 from shapely import voronoi_polygons
-from shapely.geometry import LineString, MultiPoint, Point, mapping
+from shapely.geometry import LineString, MultiPoint, Point, mapping, shape
 
 SEED = 2026
 rng = np.random.default_rng(SEED)
@@ -47,6 +47,11 @@ for ln in lines.values():
     corridor = b if corridor is None else corridor.union(b)
 for p in points.values():
     corridor = corridor.union(p.buffer(0.22, quad_segs=12))
+
+# keep zones on land: clip the corridor to the coastline (Natural Earth 1:10m, public domain)
+_land = shape(json.loads((HERE / "land.geojson").read_text())["features"][0]["geometry"])
+_land = shapely.transform(_land, lambda c: c * np.array([KX, 1.0]))
+corridor = corridor.intersection(_land.buffer(0))
 
 
 def sample(n, near_weight=0.55):

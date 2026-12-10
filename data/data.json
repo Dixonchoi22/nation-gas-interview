@@ -2173,7 +2173,7 @@
   {
    "source": "GIS land register",
    "check": "Parcels without access status",
-   "fail_rate_pct": 14.4,
+   "fail_rate_pct": 13.9,
    "area": "Land"
   }
  ]
