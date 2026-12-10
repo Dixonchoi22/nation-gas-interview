@@ -243,3 +243,10 @@ h2 .tag{font-size:11px;margin-left:6px}
 .prog-gap{color:#C00000;font-weight:600}
 .prog.big{margin:10px 0 6px}.prog.big .prog-bar{height:12px}.prog.big .prog-txt{font-size:13px}
 .parcel-line{margin:8px 0;font-size:13px;line-height:1.6}
+
+/* map tabs */
+.map-tabs{display:flex;gap:4px;margin-bottom:6px}
+.map-tabs button{font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:#374151}
+.map-tabs button.on{background:#0F766E;border-color:#0F766E;color:#fff}
+.tab-help{font-size:12px;color:#4B5563;max-width:290px;margin-bottom:4px;line-height:1.4}
+.layer-toggles select{margin-left:0!important}

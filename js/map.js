@@ -84,8 +84,7 @@
     function renderZoneLegend() {
       const el = document.getElementById('zone-legend');
       if (!el) return;
-      const on = document.querySelector('#layer-toggles input[data-layer="zones"]').checked;
-      el.hidden = !on || !gis;
+      el.hidden = !on('zones') || !gis;
       if (el.hidden) return;
       let items;
       if (zoneMetric === 'land_access') items = Object.entries(ACCESS_COL).map(([k, c]) => `<div><i style="background:${c}"></i>${k}</div>`);
@@ -185,32 +184,33 @@
       }).addTo(groups.land);
     }
 
-    // layer toggles
-    document.querySelectorAll('#layer-toggles input[data-layer]').forEach((cb) => {
-      const g = groups[cb.dataset.layer];
-      if (!g) return;
-      if (cb.checked) g.addTo(map);
-      cb.addEventListener('change', () => {
-        if (cb.checked && cb.dataset.layer === 'land') {
-          loadParcels();
-          if (map.getZoom() < 10) map.flyTo(map.getCenter(), 11);
-        }
-        cb.checked ? g.addTo(map) : map.removeLayer(g); renderLegend();
-      });
-    });
+    // map tabs: one view at a time, the sections (RAG) line is always shown
+    const TABS = {
+      areas: { layers: ['sections', 'zones'], help: 'Real ONS areas (LSOA 2021) near the route. Choose what to colour them by:' },
+      parcels: { layers: ['sections', 'land'], help: 'Real HM Land Registry land parcels within 150 m of the route. Colour = access for surveys (fictional). Zoom in to see each parcel.' },
+      environment: { layers: ['sections', 'sites'], help: 'Real Natural England protected sites near the route.' },
+    };
+    let tab = 'areas';
+    const on = (n) => TABS[tab].layers.includes(n);
+    function setTab(t) {
+      tab = t;
+      Object.entries(groups).forEach(([n, g]) => (on(n) ? g.addTo(map) : map.removeLayer(g)));
+      document.querySelectorAll('.map-tabs button').forEach((btn) => btn.classList.toggle('on', btn.dataset.tab === t));
+      document.getElementById('tab-help').textContent = TABS[t].help;
+      document.getElementById('zone-metric').hidden = t !== 'areas';
+      if (t === 'parcels') { loadParcels(); if (map.getZoom() < 10) map.flyTo(map.getCenter(), 10.5); }
+      renderLegend();
+    }
+    document.querySelectorAll('.map-tabs button').forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
     function renderLegend() {
-      const on = (n) => document.querySelector(`#layer-toggles input[data-layer="${n}"]`).checked;
-      let h = '';
-      if (on('sections')) h += ['Red', 'Amber', 'Green'].map((r) => `<div><i style="background:${DCR.RAG_COL[r]}"></i>Section ${r}</div>`).join('');
-      if (on('land')) h += `<div class="muted" style="font-size:11px">Land parcels <span class="tag real">REAL</span> · access <span class="tag fake">FICTIONAL</span></div>` + Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:${c}"></i>Access ${k === 'Granted' ? 'agreed' : k === 'Unknown' ? 'not recorded' : k.toLowerCase()}</div>`).join('');
-      if (on('interfaces')) h += `<div><i class="dot" style="background:#C00000;border-radius:0;transform:rotate(45deg)"></i>Interface (colour = status)</div>`;
-      if (on('sites')) h += `<div><i style="background:#16A34A"></i>SSSI / NNR (real)</div><div><i style="background:#7C3AED"></i>SAC / SPA / Ramsar (real)</div><div><i style="background:repeating-linear-gradient(90deg,#A16207 0 3px,transparent 3px 6px)"></i>National Park / Landscape (real)</div>`;
-      if (on('external')) h += `<div><i class="dot" style="background:#1F2937"></i>Entry terminal (public data)</div>`;
+      let h = ['Red', 'Amber', 'Green'].map((r) => `<div><i style="background:${DCR.RAG_COL[r]}"></i>Section ${r} <span class="tag fake">FICTIONAL</span></div>`).join('');
+      if (on('land')) h += `<div class="muted" style="font-size:11px;margin-top:4px">Parcels <span class="tag real">REAL</span> · access <span class="tag fake">FICTIONAL</span></div>` + Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:${c}"></i>Access ${k === 'Granted' ? 'agreed' : k === 'Unknown' ? 'not recorded' : k.toLowerCase()}</div>`).join('');
+      if (on('sites')) h += `<div class="muted" style="font-size:11px;margin-top:4px">Protected sites <span class="tag real">REAL</span></div><div><i style="background:#16A34A"></i>SSSI / National Nature Reserve</div><div><i style="background:#7C3AED"></i>SAC / SPA / Ramsar (international)</div><div><i style="background:repeating-linear-gradient(90deg,#A16207 0 3px,transparent 3px 6px)"></i>National Park / National Landscape</div>`;
       renderZoneLegend();
       document.getElementById('map-legend').innerHTML = h;
     }
     setZoneMetric(zoneMetric);
-    renderLegend();
+    setTab('areas');
 
     const allBounds = L.latLngBounds(data.sections.flatMap(latlngsOf)).pad(0.08);
     const mainPts = data.sections.filter((s) => s.geometry.type === 'LineString').flatMap(latlngsOf);
@@ -225,12 +225,11 @@
       ids = (ids || []).filter((id) => shapes[id]);
       resetStyles();
       if (!ids.length) return;
-      if (!map.hasLayer(groups.sections)) { groups.sections.addTo(map); document.querySelector('#layer-toggles input[data-layer="sections"]').checked = true; renderLegend(); }
       Object.entries(shapes).forEach(([id, l]) => {
-        const on = ids.includes(id);
-        if (l instanceof L.CircleMarker) l.setStyle({ color: on ? '#111827' : '#fff', fillOpacity: on ? 1 : 0.3 });
-        else l.setStyle({ opacity: on ? 1 : 0.25, weight: on ? 10 : 6 });
-        if (on) l.bringToFront();
+        const sel = ids.includes(id);
+        if (l instanceof L.CircleMarker) l.setStyle({ color: sel ? '#111827' : '#fff', fillOpacity: sel ? 1 : 0.3 });
+        else l.setStyle({ opacity: sel ? 1 : 0.25, weight: sel ? 10 : 6 });
+        if (sel) l.bringToFront();
       });
       const b = L.latLngBounds(ids.flatMap((id) => latlngsOf(data.sections.find((s) => s.id === id))));
       map.flyToBounds(b.pad(0.3), { maxZoom: 9, duration: 0.8, paddingTopLeft: opts && opts.keepCard ? [360, 20] : [20, 20] });
