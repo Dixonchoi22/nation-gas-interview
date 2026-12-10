@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const DCR = (window.DCR = window.DCR || {});
-  const LAND_COL = { Granted: '#00B050', Pending: '#FFC000', Refused: '#C00000' };
+  const LAND_COL = { Granted: '#00B050', Pending: '#FFC000', Refused: '#C00000', Unknown: '#6B7280' };
   const IF_COL = { 'At risk': '#C00000', 'In discussion': '#FFC000', Agreed: '#00B050' };
 
   DCR.initMap = function (data, M, gis, ext) {
@@ -141,13 +141,6 @@
         // white casing + coloured line for legibility
         L.polyline(ll, { color: '#fff', weight: 11, opacity: 0.9, interactive: false }).addTo(groups.sections);
         layer = L.polyline(ll, { color: col, weight: 7, opacity: 0.95, lineCap: 'round' });
-        // land access segments
-        s.land_access_segments.forEach((st, i) => {
-          L.polyline([ll[i], ll[i + 1]], { color: LAND_COL[st], weight: 5, dashArray: '2 8', lineCap: 'round', opacity: 1 })
-            .bindTooltip(`${esc(m.short)} parcel group ${i + 1}: land access ${st}`, { sticky: true })
-            .on('click', () => select(s.id))
-            .addTo(groups.land);
-        });
       } else {
         layer = L.circleMarker(ll[0], { radius: 11, color: '#fff', weight: 3, fillColor: col, fillOpacity: 1 });
       }
@@ -216,6 +209,21 @@
     });
     DCR.riskUnmapped = unmapped;
 
+    // ---------- REAL land parcels (HM Land Registry INSPIRE), FICTIONAL access status
+    if (DCR.parcels) {
+      const rend = L.canvas({ padding: 0.3 });
+      L.geoJSON(DCR.parcels, {
+        renderer: rend,
+        style: (ft) => ({ color: LAND_COL[ft.properties.access], weight: 1, fillColor: LAND_COL[ft.properties.access], fillOpacity: 0.45 }),
+        onEachFeature: (ft, layer) => {
+          const p = ft.properties;
+          layer.bindTooltip(() => `<b>Land parcel</b> <span class="tag real">REAL</span><br>HM Land Registry title polygon ${esc(p.id)}<br>${esc(p.la)} · ${p.ha} ha · ${p.d} m from route`
+            + `<br>Access for surveys: <b>${p.access === 'Granted' ? 'Agreed' : p.access === 'Unknown' ? 'Not recorded' : p.access}</b> <span class="tag fake">FICTIONAL</span>`, { sticky: true, className: 'zone-tooltip' });
+          layer.on('click', () => select(p.s));
+        },
+      }).addTo(groups.land);
+    }
+
     // layer toggles
     document.querySelectorAll('#layer-toggles input[data-layer]').forEach((cb) => {
       const g = groups[cb.dataset.layer];
@@ -227,7 +235,7 @@
       const on = (n) => document.querySelector(`#layer-toggles input[data-layer="${n}"]`).checked;
       let h = '';
       if (on('sections')) h += ['Red', 'Amber', 'Green'].map((r) => `<div><i style="background:${DCR.RAG_COL[r]}"></i>Section ${r}</div>`).join('');
-      if (on('land')) h += Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 7px)"></i>Land ${k}</div>`).join('');
+      if (on('land')) h += `<div class="muted" style="font-size:11px">Land parcels <span class="tag real">REAL</span> · access <span class="tag fake">FICTIONAL</span></div>` + Object.entries(LAND_COL).map(([k, c]) => `<div><i style="background:${c}"></i>Access ${k === 'Granted' ? 'agreed' : k === 'Unknown' ? 'not recorded' : k.toLowerCase()}</div>`).join('');
       if (on('interfaces')) h += `<div><i class="dot" style="background:#C00000;border-radius:0;transform:rotate(45deg)"></i>Interface (colour = status)</div>`;
       if (on('risks')) h += `<div><i class="dot" style="background:#C00000"></i>High risk (score 15+), dashed = its area</div><div><i class="dot" style="background:#D97706"></i>Other risk with a location</div><div class="muted" style="font-size:11px">${(DCR.riskUnmapped || []).length} cost / design risks have no single place: see the Risks table</div>`;
       if (on('sites')) h += `<div><i style="background:#16A34A"></i>SSSI / NNR (real)</div><div><i style="background:#7C3AED"></i>SAC / SPA / Ramsar (real)</div><div><i style="background:repeating-linear-gradient(90deg,#A16207 0 3px,transparent 3px 6px)"></i>National Park / Landscape (real)</div>`;
