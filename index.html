@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612102100">
+<link rel="stylesheet" href="css/style.css?v=202612102200">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -25,6 +25,7 @@
     <a href="#risk">Risks</a>
     <a href="#pipeline">Improvements</a>
     <a href="#external">External data</a>
+    <a href="#sources">Sources</a>
   </nav>
 </header>
 
@@ -49,7 +50,7 @@
         <div id="side-content"></div>
       </aside>
     </div>
-    <p class="caption"><span class="tag real">REAL</span> = real public data &nbsp; <span class="tag fake">FICTIONAL</span> = made up for this demo.<br>Illustrative routes, not real alignments. Area boundaries are real ONS Lower layer Super Output Areas (LSOA 2021) within 8 km of the illustrative routes; households are real Census 2021 counts (Office for National Statistics, Open Government Licence v3.0). Land access, landowners, survey, consultation and objection figures on each area are fictional. Environmental sensitivity and protected sites use real Natural England open data (OGL v3.0, © Natural England). Contains OS data © Crown copyright and database right. LSOAs cover England and Wales only, so Section F (Scotland) has no areas. Land parcels: HM Land Registry INSPIRE Index Polygons within 150 m of the illustrative routes (Open Government Licence). This information is subject to Crown copyright and database rights 2026 and is reproduced with the permission of HM Land Registry. The polygons (including the associated geometry, namely x, y co-ordinates) are subject to Crown copyright and database rights 2026 Ordnance Survey 100026316. <a href="https://use-land-property-data.service.gov.uk/datasets/inspire/#conditions">Conditions of use</a>. Parcels show the extent of registered freehold titles, not owners; their access status is fictional. Basemap © OpenStreetMap contributors / Esri.</p>
+    <p class="caption"><span class="tag real">REAL</span> = real public data &nbsp; <span class="tag fake">FICTIONAL</span> = made up for this demo. Illustrative routes, not real alignments. Every source is listed in <a href="#sources">Data sources</a> at the bottom of the page.</p>
   </section>
 
   <!-- 3. KPIs -->
@@ -150,8 +151,14 @@
     </div>
   </section>
 
+  <!-- Data sources -->
+  <section class="panel" id="sources">
+    <h2>Data sources: what is real and what is made up</h2>
+    <div class="table-wrap tall"><table class="sources-table"><thead><tr><th>What</th><th>Real or made up</th><th>Source</th></tr></thead><tbody><tr class="grp"><td colspan="3">Map</td></tr><tr><td>Basemap (streets, place names, coastline)</td><td><span class="tag real">REAL</span></td><td>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; Esri World Light Gray (Esri, HERE, Garmin)</td></tr><tr><td>Pipeline routes and Sections A–F</td><td><span class="tag fake">FICTIONAL</span></td><td>Illustrative only. Not real alignments or real projects.</td></tr><tr><td>Area boundaries (LSOA 2021)</td><td><span class="tag real">REAL</span></td><td>Office for National Statistics, <a href="https://geoportal.statistics.gov.uk/">Open Geography Portal</a>: Lower layer Super Output Areas (December 2021) with Rural Urban Classification 2021. Open Government Licence v3.0. Contains OS data © Crown copyright and database right.</td></tr><tr><td>Households per area</td><td><span class="tag real">REAL</span></td><td>Office for National Statistics, Census 2021 table TS041 “Number of households”, via <a href="https://www.nomisweb.co.uk/">Nomis</a>. Open Government Licence v3.0.</td></tr><tr><td>Environmental sensitivity (1–5) and protected sites</td><td><span class="tag real">REAL</span></td><td>Natural England open data (SSSI, SAC, SPA, Ramsar, National Nature Reserves, Ancient Woodland, National Parks, National Landscapes), downloaded 9 Dec 2026. Open Government Licence v3.0, © Natural England copyright; contains OS data © Crown copyright and database right. The 1–5 score is my own simple rule (see map legend).</td></tr><tr><td>Survey completion % and objection rate</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. In a real project: land referencing system and consultation database.</td></tr><tr><td>Land parcel shapes</td><td><span class="tag real">REAL</span></td><td>HM Land Registry <a href="https://use-land-property-data.service.gov.uk/datasets/inspire">INSPIRE Index Polygons</a>, within 150 m of the routes. Open Government Licence (<a href="https://use-land-property-data.service.gov.uk/datasets/inspire/#conditions">conditions</a>). This information is subject to Crown copyright and database rights 2026 and is reproduced with the permission of HM Land Registry. The polygons (including the associated geometry, namely x, y co-ordinates) are subject to Crown copyright and database rights 2026 Ordnance Survey 100026316.</td></tr><tr><td>Land parcel access status (agreed / pending / refused)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. In a real project: land referencing system.</td></tr><tr class="grp"><td colspan="3">Dashboard</td></tr><tr><td>Headline numbers, cost &amp; schedule, progress, forecasts</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up by a seeded script (data/generate_data.py). The calculations (CPI, SPI, EAC) are real formulas, done in JavaScript.</td></tr><tr><td>Key dates (milestones)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up.</td></tr><tr><td>Design companies (Design Partner A and B)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. Not real contractors.</td></tr><tr><td>Risks, change requests, other organisations we depend on</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up.</td></tr><tr><td>Digital improvements and hours saved</td><td><span class="tag fake">FICTIONAL</span></td><td>My own example ideas and estimates.</td></tr><tr><td>External data: gas entering at Easington and Teesside, national demand</td><td><span class="tag real">REAL</span></td><td>National Gas <a href="https://data.nationalgas.com/">Data Portal</a> (Find Gas Data API), snapshot 9 Dec 2026, gas days 30 Aug – 7 Dec 2026. Used under the portal’s terms; see the links under the chart.</td></tr><tr><td>AI assistant answers</td><td><span class="tag fake">FICTIONAL</span></td><td>Written from the dashboard’s own (made-up) numbers. The AI never calculates anything.</td></tr></tbody></table></div>
+  </section>
+
   <footer class="footer">
-    <p><strong>DEMO only.</strong> All projects, partners, routes and numbers are fictional and generated by a seeded script. Not National Gas data. Built with plain HTML/CSS/JS, Leaflet and Chart.js. The External data panel and terminal markers use public data from the National Gas Data Portal (snapshot).</p>
+    <p><strong>DEMO only.</strong> All projects, partners, routes and numbers are fictional and generated by a seeded script. Not National Gas data. Built with plain HTML/CSS/JS, Leaflet and Chart.js. Real public data is used only where labelled REAL; see Data sources.</p>
   </footer>
 </main>
 
@@ -184,9 +191,9 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612102100"></script>
-<script src="js/charts.js?v=202612102100"></script>
-<script src="js/assistant.js?v=202612102100"></script>
-<script src="js/app.js?v=202612102100"></script>
+<script src="js/map.js?v=202612102200"></script>
+<script src="js/charts.js?v=202612102200"></script>
+<script src="js/assistant.js?v=202612102200"></script>
+<script src="js/app.js?v=202612102200"></script>
 </body>
 </html>

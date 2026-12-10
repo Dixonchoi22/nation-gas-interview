@@ -250,3 +250,11 @@ h2 .tag{font-size:11px;margin-left:6px}
 .map-tabs button.on{background:#0F766E;border-color:#0F766E;color:#fff}
 .tab-help{font-size:12px;color:#4B5563;max-width:290px;margin-bottom:4px;line-height:1.4}
 .layer-toggles select{margin-left:0!important}
+
+/* data sources table */
+.sources-table{width:100%;border-collapse:collapse;font-size:13px}
+.sources-table th,.sources-table td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+.sources-table td:first-child{font-weight:600;width:28%}
+.sources-table td:nth-child(2){width:110px}
+.sources-table tr.grp td{background:#F3F4F6;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.05em;color:#4B5563}
+#sources .table-wrap{max-height:none}
