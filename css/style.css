@@ -286,3 +286,15 @@ h2 .tag{font-size:11px;margin-left:6px}
 .bd-pick button.on{background:#0F766E;border-color:#0F766E;color:#fff}
 .bd-why{font-size:14px;margin:6px 0 8px}
 tr.bd-worst td{background:#FEF2F2}
+
+/* cost breakdown in the section card */
+.bd-h{margin:12px 0 4px}
+.bd-mini{width:100%;border-collapse:collapse;font-size:11.5px}
+.bd-mini th{font-weight:600;color:#6B7280;text-align:left;border-bottom:1px solid var(--line);padding:3px 2px}
+.bd-mini td{padding:3px 2px;border-bottom:1px solid #F3F4F6}
+.bd-mini .num{text-align:right;white-space:nowrap}
+.bd-mini tr.worst td{background:#FEE2E2;color:#991B1B;font-weight:700}
+.bd-mini tr.over td{color:#B91C1C}
+.bd-mini tr.tot td{font-weight:700;border-top:1px solid #9CA3AF}
+.bd-note{font-size:11.5px;color:#4B5563;margin:4px 0 8px}
+.side-card{width:410px!important;max-width:calc(100% - 24px)}

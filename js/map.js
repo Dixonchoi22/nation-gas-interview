@@ -250,6 +250,20 @@
       return w.g < -1 ? `<br>Biggest overspend: <b>${esc(w.l)}</b> (${f.signedK(w.g)})` : '<br>No type of work is over cost';
     }
 
+    // compact cost breakdown for the section card (ratios calculated here from the base figures)
+    const SHORT_TYPE = { design: 'Engineering design', surveys: 'Surveys', env: 'Environmental assessment', land: 'Land referencing & access', consult: 'Public consultation', pm: 'Project management', digital: 'Digital, data & GIS' };
+    function breakdownMini(id) {
+      const b = DCR.bd && DCR.bd.sections[id];
+      if (!b) return '';
+      const rows = b.rows.map((r) => ({ l: SHORT_TYPE[r.type], ev: r.ev, ac: r.ac, cpi: r.ev / r.ac, g: r.ev - r.ac })).sort((a, c) => a.g - c.g);
+      const t = rows.reduce((a, r) => ({ ev: a.ev + r.ev, ac: a.ac + r.ac }), { ev: 0, ac: 0 });
+      return `<h4 class="bd-h">Where the money went <span class="tag fake">FICTIONAL</span></h4>
+        <table class="bd-mini"><thead><tr><th>Type of work</th><th class="num">Work done</th><th class="num">Spent</th><th class="num">Efficiency</th><th class="num">Over (−)</th></tr></thead><tbody>
+        ${rows.map((r, i) => `<tr class="${r.g < -1 ? (i === 0 ? 'worst' : 'over') : ''}"><td>${r.l}</td><td class="num">${f.k(r.ev)}</td><td class="num">${f.k(r.ac)}</td><td class="num">${f.r2(r.cpi)}</td><td class="num">${r.g < -1 ? f.signedK(r.g) : '£0k'}</td></tr>`).join('')}
+        <tr class="tot"><td>Total</td><td class="num">${f.k(t.ev)}</td><td class="num">${f.k(t.ac)}</td><td class="num">${f.r2(t.ev / t.ac)}</td><td class="num">${f.signedK(t.ev - t.ac)}</td></tr></tbody></table>
+        <div class="bd-note">${esc(b.why)} Over (−) = work done − spent, so far. <a href="#breakdown-card" data-bd-open="${id}">Full table</a></div>`;
+    }
+
     // Step-by-step working for one section, using its own numbers (same values as the cards and table)
     function working(m) {
       const k = f.k, r2 = f.r2;
@@ -288,7 +302,7 @@
           <div><b>${f.signedK(m.vac)}</b><span>Forecast over/under (VAC)</span></div>
         </div>
         ${DCR.parcelSummary && DCR.parcelSummary[id] ? (() => { const q = DCR.parcelSummary[id]; return `<div class="parcel-line"><b>Land parcels within 150 m:</b> ${q.parcels.toLocaleString('en-GB')} <span class="tag real">REAL</span><br>Access agreed <b>${Math.round(100 * q.Granted / q.parcels)}%</b> · refused <b>${q.Refused.toLocaleString('en-GB')}</b> <span class="tag fake">FICTIONAL</span></div>`; })() : ''}
-        <div class="parcel-line">${biggest(id).replace(/^<br>/, '')}<br><a href="#breakdown-card" data-bd-open="${id}">See the cost breakdown</a></div>
+        ${breakdownMini(id)}
         ${working(m)}
 `;
       document.getElementById('side-content').innerHTML = html;
