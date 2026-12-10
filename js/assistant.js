@@ -141,7 +141,7 @@
       const idTxt = ids.length ? `Highlighted on map: ${ids.map((id) => M.byId[id] ? M.byId[id].short : id).join(', ')}` : 'No sections to highlight.';
       out.innerHTML = `<div class="q">${esc(q)}</div><pre>${esc(answer)}</pre><div class="ids">${esc(idTxt)}</div>${note ? `<div class="warn">${esc(note)}</div>` : ''}`;
       if (DCR.map) {
-        if (ids.length) { DCR.map.highlight(ids); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' }); }
+        if (ids.length) { DCR.showPage('map'); DCR.map.highlight(ids); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' }); }
         else DCR.map.reset();
       }
     }

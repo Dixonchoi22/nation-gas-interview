@@ -270,3 +270,11 @@ h2 .tag{font-size:11px;margin-left:6px}
 .stg-r.low{color:#9CA3AF}
 .here{display:inline-block;background:#0F766E;color:#fff;font-size:10px;padding:1px 6px;border-radius:3px;margin-left:4px;vertical-align:middle}
 @media (max-width:900px){.stage-strip{grid-template-columns:1fr}}
+
+/* two pages */
+.page-tabs{display:inline-flex;gap:4px;margin-right:10px}
+.page-tabs button{font:inherit;font-size:14px;font-weight:700;padding:6px 16px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:#374151}
+.page-tabs button.on{background:#0F766E;border-color:#0F766E;color:#fff}
+.dash-links{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}
+.nav{align-items:center}
+#page-map .map-wrap{height:calc(100vh - 210px);min-height:480px}

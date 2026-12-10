@@ -260,10 +260,31 @@
   function bindSectionClicks(root) {
     root.querySelectorAll('[data-sid]').forEach((el) =>
       el.addEventListener('click', () => {
+        DCR.showPage('map');
         DCR.map && DCR.map.select(el.dataset.sid);
-        document.getElementById('map-section').scrollIntoView();
       }));
   }
+
+  // Two pages: the map, and the dashboard. Section links switch to the dashboard page.
+  DCR.showPage = function (name, anchor) {
+    document.getElementById('page-map').hidden = name !== 'map';
+    document.getElementById('page-dash').hidden = name !== 'dash';
+    document.getElementById('dash-links').hidden = name !== 'dash';
+    document.querySelectorAll('.page-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.page === name));
+    if (name === 'map' && DCR.map && DCR.map.leaflet) setTimeout(() => DCR.map.leaflet.invalidateSize(), 0);
+    if (anchor) { const el = document.getElementById(anchor); if (el) el.scrollIntoView(); } else window.scrollTo(0, 0);
+    history.replaceState(null, '', name === 'map' ? '#map' : '#' + (anchor || 'dashboard'));
+  };
+  document.querySelectorAll('.page-tabs button').forEach((b) => b.addEventListener('click', () => DCR.showPage(b.dataset.page)));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    DCR.showPage(el.closest('#page-map') ? 'map' : 'dash', id);
+  });
 
   function renderMilestones(M, d) {
     const open = d.milestones.filter((m) => !m.actual_date).sort((a, b) => b.slip_days - a.slip_days || a.forecast_date.localeCompare(b.forecast_date));
@@ -374,6 +395,7 @@
     const M = (DCR.M = computeMetrics(data, gis, ext));
     document.getElementById('data-date').textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
+    { const h = location.hash.slice(1); if (h && h !== 'map') { const el = document.getElementById(h); DCR.showPage(h === 'dashboard' || (el && el.closest('#page-dash')) ? 'dash' : 'map', el && h !== 'dashboard' ? h : undefined); } }
     renderKPIs(M);
     renderSectionTable(M);
     renderMilestones(M, data);
