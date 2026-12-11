@@ -224,7 +224,7 @@
       b.classList.add('done'); markNext();
       // offline mode: step 1 has a prepared answer; the others need Live mode
       const q = STEPS[+b.dataset.step];
-      ask(mode() === 'live' && apiKey ? q : (+b.dataset.step === 0 ? QUESTIONS[0].q : q));
+      ask(q);
     }));
     chips.querySelectorAll('.starter button[data-start]').forEach((b) => b.addEventListener('click', () => chips.querySelector('.steps button[data-step="0"]').click()));
     chips.querySelectorAll('.starter button[data-i]').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
@@ -286,7 +286,51 @@
       setTimeout(() => DCR.map.highlight(ids), 80);
     }
 
+    // ---------- offline answers for the suggested questions (computed here, so the demo works without an API key)
+    let lastRoute = { sid: 'S4', idx: 1 };
+    const K = (v) => '£' + Math.round(v).toLocaleString('en-GB') + 'k';
+    const optLine = (o, i, sid) => {
+      const parcels = i ? (DCR.routes.parcels || {})[sid + ':' + i] : DCR.parcelSummary && DCR.parcelSummary[sid] && DCR.parcelSummary[sid].parcels;
+      return `• ${i ? 'Option ' + i : 'Current'}: ${o.protected_sites_crossed.length} protected sites crossed, ${o.households_within_2km.toLocaleString('en-GB')} homes within 2 km${parcels ? ', ' + parcels.toLocaleString('en-GB') + ' land parcels' : ''}${i ? `, +£${o.feed_cost_change_gbpk}k, +${o.programme_change_days} days` : ''}`;
+    };
+    function routeAnswer(sid, pickBy, intro) {
+      const R = DCR.routes.sections[sid];
+      const best = pickBy(R);
+      lastRoute = { sid, idx: best };
+      const o = R[best];
+      return { answer: `${intro}\n${R.map((x, i) => optLine(x, i, sid)).join('\n')}\n\nRecommendation: ${best ? o.option.replace(' (~2.5 km)', '') : 'keep the current route'}. Check it with the environmental lead and land team before re-surveying.`, ids: [sid], acts: { route_options: sid, recommended_option: best } };
+    }
+    const STEP_ANSWERS = [
+      () => routeAnswer('S4', DCR.bestRoute, `${M.byId.S4.short} is behind (done ${Math.round(100 * M.byId.S4.ev / M.byId.S4.allowance)}% vs ${Math.round(100 * M.byId.S4.pv / M.byId.S4.allowance)}% expected) because surveys are blocked: ${DCR.parcelSummary && DCR.parcelSummary.S4 ? DCR.parcelSummary.S4.Refused.toLocaleString('en-GB') + ' land parcels refused access' : 'land access refused'}, plus high objections.`),
+      () => {
+        const s3 = M.byId.S3, b = DCR.bd && DCR.bd.sections.S3;
+        const lab = (t) => (DCR.bd.types.find((x) => x.id === t) || {}).label || t;
+        const worst = b ? b.rows.map((r) => ({ l: lab(r.type), g: r.ev - r.ac, cpi: r.ev / r.ac })).sort((a, c) => a.g - c.g) : [];
+        const fixed = s3.ac + (s3.allowance - s3.ev);
+        return { answer: `${s3.short}: cost efficiency (CPI) ${s3.cpi.toFixed(2)}, forecast ${K(-s3.vac)} over budget. ${b ? 'Cause: ' + b.why : ''}\n\nChanging the route will not help: the money is already spent, and a new corridor adds FEED cost and time. Instead:\n${worst.slice(0, 2).map((w) => `• ${w.l}: ${K(-w.g)} over so far (CPI ${w.cpi.toFixed(2)}). Review scope and re-price the remaining work.`).join('\n')}\n• If the remaining work runs on budget, the forecast drops from ${K(s3.eac)} to ${K(fixed)} (saves ${K(s3.eac - fixed)}).\n\nRecommendation: hold a cost review with the design partner this month and agree a recovery plan.`, ids: ['S3'], acts: { view: 'dashboard', dashboard_section: 'cost', breakdown_section: 'S3' } };
+      },
+      () => routeAnswer('S1', (R) => R.map((o, i) => [o.protected_sites_crossed.length * 1000 + o.households_within_2km / 1000, i]).sort((a, b) => a[0] - b[0])[0][1], `${M.byId.S1.short}: the option that crosses the fewest protected sites (REAL Natural England data):`),
+      () => routeAnswer('S2', (R) => R.map((o, i) => [o.households_within_2km, i]).sort((a, b) => a[0] - b[0])[0][1], `${M.byId.S2.short}: homes within 2 km of each option (REAL Census 2021):`),
+      () => {
+        const { sid, idx } = lastRoute, o = DCR.routes.sections[sid][idx], R0 = DCR.routes.sections[sid][0];
+        const risks = M.risks.top10.filter((r) => r.section_id === sid).slice(0, 2);
+        const parcels = idx ? (DCR.routes.parcels || {})[sid + ':' + idx] : null;
+        return { answer: `Risks of ${idx ? o.option : 'keeping the current route'} for ${M.byId[sid].short}:\n${idx ? `• Cost and time: +£${o.feed_cost_change_gbpk}k FEED and +${o.programme_change_days} days to re-survey and redesign the new corridor.\n• New landowners: ${parcels ? parcels.toLocaleString('en-GB') + ' parcels to contact, ' : ''}consultation must be repeated for the changed stretch.\n` : ''}• Environment: ${o.protected_sites_within_500m.length ? o.protected_sites_within_500m.join(', ') + ' within 500 m' : 'no protected sites within 500 m'}; ${o.high_env_areas_within_500m} high-sensitivity areas nearby (current ${R0.high_env_areas_within_500m}).\n• Objections: ${o.objection_rate_pct}% expected (current ${R0.objection_rate_pct}%).\n${risks.map((r) => `• Existing risk still applies: ${r.title} (score ${r.score}).`).join('\n')}\n\nRecommendation: add these to the risk register before the route decision.`, ids: [sid], acts: { route_options: sid, recommended_option: idx } };
+      },
+      () => {
+        const P = M.P, worst = M.sections.slice().sort((a, b) => a.spi - b.spi)[0], over = M.sections.slice().sort((a, b) => a.vac - b.vac)[0];
+        return { answer: `Board summary (FEED stage):\n• Overall ${P.rag}: cost efficiency ${P.cpi.toFixed(2)}, schedule efficiency ${P.spi.toFixed(2)}; forecast ${K(P.eac)} against ${K(P.allowance)} (${P.vac < 0 ? 'over' : 'under'} by ${K(Math.abs(P.vac))}).\n• ${worst.short} is most behind: land access refusals are blocking surveys. Decision needed: approve route option ${lastRoute.sid === worst.id && lastRoute.idx ? lastRoute.idx : DCR.bestRoute(DCR.routes.sections[worst.id])} for detailed assessment.\n• ${over.short} has the biggest overspend (${K(-over.vac)}): cost review and recovery plan this month.\n• ${M.risks.high} high risks open; ${M.changes.pending} change requests (${K(M.changes.pending_cost)}) awaiting decision.\n\nAsk of the board: approve the route study and the cost recovery plan.`, ids: [worst.id, over.id], acts: { view: 'dashboard', dashboard_section: 'kpis' } };
+      },
+    ];
+
     function offline(q, el, note) {
+      const si = STEPS.indexOf(q);
+      if (si >= 0 && DCR.routes) {
+        const r = STEP_ANSWERS[si]();
+        show(el, r.answer, [], note || 'Offline answer · numbers calculated by the dashboard');
+        applyActions(r.acts, r.ids, el);
+        return;
+      }
       const hit = QUESTIONS.find((x) => x.q === q);
       if (!hit) { show(el, 'Offline mode only answers the example questions. Open ⚙ settings and choose Live to ask anything.', [], note); return; }
       const r = hit.a();
@@ -408,11 +452,14 @@
         convo.push({ role: 'user', text: 'QUESTION: ' + q }, { role: 'model', text: JSON.stringify({ answer: parsed.answer, section_ids: ids }) });
         const acts = parsed.actions && typeof parsed.actions === 'object' ? parsed.actions : null;
         show(el, parsed.answer, acts ? [] : ids, `Live answer from ${google ? 'Gemini' : 'Claude'} (${r.model}) · numbers from the dashboard metrics`);
+        if (acts && acts.route_options && Number.isInteger(acts.recommended_option)) lastRoute = { sid: acts.route_options, idx: acts.recommended_option };
         if (acts) applyActions(acts, ids, el);
         if (r.thought) el.insertAdjacentHTML('afterbegin', `<details class="think"><summary>Thinking · ${esc(r.model)}</summary><div>${esc(r.thought)}</div></details>`);
       } catch (err) {
         console.warn(err);
-        offline(q, el, `Live mode failed (${err.message}). Showing offline answer.`);
+        // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
+        if (/\b40[13]\b/.test(err.message)) { apiKey = ''; modeLabel(); }
+        offline(q, el, 'Live AI unavailable – showing the built-in answer.');
       }
     }
   };

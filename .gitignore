@@ -1,3 +1,4 @@
 __pycache__/
 .DS_Store
 data/parcels_real.geojson
+js/config.js
