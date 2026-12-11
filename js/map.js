@@ -311,13 +311,57 @@
           + `Households within 2 km: <b>${o.households_within_2km.toLocaleString('en-GB')}</b> <span class="tag real">REAL</span><br>`
           + `Objection rate: <b>${o.objection_rate_pct}%</b> · refused access: <b>${o.refused_access_share_pct}%</b> <span class="tag fake">FICTIONAL</span><br>`
           + `Length ${o.length_km} km · FEED cost +£${o.feed_cost_change_gbpk}k · +${o.programme_change_days} days <span class="tag fake">FICTIONAL</span>`;
-        line.bindTooltip(tip, { sticky: true, className: 'zone-tooltip' });
+        line.bindTooltip(tip + '<br><i style="color:#6B7280">Click for full comparison</i>', { sticky: true, className: 'zone-tooltip' });
+        line.on('click', () => optionCard(sid, i, best));
         const mid = ll[Math.floor(ll.length / 2)];
         L.marker(mid, { icon: L.divIcon({ className: 'opt-label', html: `<span style="background:${OPT_COL[i]}">${i ? 'Option ' + i : 'Current'}${rec ? ' ★' : ''}</span>`, iconSize: null }) }).addTo(routeLayer);
       });
       closeCard();
       map.flyToBounds(b.pad(0.25), { duration: 0.8 });
       return true;
+    }
+
+    // full comparison of the route options for one section, clicked option highlighted
+    function optionTable(sid, pick, best) {
+      const R = DCR.routes.sections[sid], P = DCR.routes.parcels || {};
+      const parcels = (i) => (i === 0 ? (DCR.parcelSummary && DCR.parcelSummary[sid] && DCR.parcelSummary[sid].parcels) : P[sid + ':' + i]);
+      const n = (v) => (v == null ? '–' : v.toLocaleString('en-GB'));
+      const rows = [
+        ['Protected sites crossed', true, (o) => o.protected_sites_crossed.length, 'low'],
+        ['International sites crossed (SAC/SPA/Ramsar)', true, (o) => o.international_sites_crossed, 'low'],
+        ['Protected sites within 500 m', true, (o) => o.protected_sites_within_500m.length, 'low'],
+        ['Households within 2 km', true, (o) => o.households_within_2km, 'low'],
+        ['Areas (LSOAs) within 500 m', true, (o) => o.areas_within_500m, 'low'],
+        ['High environmental sensitivity areas', true, (o) => o.high_env_areas_within_500m, 'low'],
+        ['Land parcels within 150 m', true, (o, i) => parcels(i), 'low'],
+        ['Survey completion %', false, (o) => o.survey_complete_pct, 'high'],
+        ['Objection rate %', false, (o) => o.objection_rate_pct, 'low'],
+        ['Refused land access %', false, (o) => o.refused_access_share_pct, 'low'],
+        ['Length (km)', false, (o) => o.length_km, 'low'],
+        ['Extra FEED cost (£k)', false, (o) => o.feed_cost_change_gbpk, 'low'],
+        ['Extra programme time (days)', false, (o) => o.programme_change_days, 'low'],
+      ];
+      const head = R.map((o, i) => `<th class="${i === pick ? 'pick' : ''}">${i ? 'Option ' + i : 'Current'}${i === best ? ' ★' : ''}</th>`).join('');
+      const body = rows.map(([label, real, get, better]) => {
+        const v = R.map((o, i) => get(o, i));
+        const nums = v.filter((x) => x != null);
+        const top = nums.length ? (better === 'low' ? Math.min(...nums) : Math.max(...nums)) : null;
+        return `<tr><td>${label} <span class="tag ${real ? 'real' : 'fake'}">${real ? 'REAL' : 'FICT.'}</span></td>${v.map((x, i) => `<td class="num ${i === pick ? 'pick' : ''} ${x != null && x === top && new Set(nums).size > 1 ? 'best' : ''}">${n(x)}</td>`).join('')}</tr>`;
+      }).join('');
+      return `<table class="opt-table"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+    DCR.routeTable = optionTable;
+    function optionCard(sid, pick, best) {
+      const R = DCR.routes.sections[sid];
+      const o = R[pick];
+      const list = (a) => (a.length ? a.map(esc).join(', ') : 'none');
+      document.getElementById('side-content').innerHTML = `<h3>${esc(M.byId[sid].short)}: ${esc(o.option)}${pick === best ? ' <span class="rec">Recommended</span>' : ''}</h3>
+        <p class="muted" style="margin:0 0 8px">Illustrative corridors, not real alignments. Green = best of the three.</p>
+        ${optionTable(sid, pick, best)}
+        <h4>Protected sites crossed by this option <span class="tag real">REAL</span></h4><p class="opt-list">${list(o.protected_sites_crossed)}</p>
+        <h4>Within 500 m</h4><p class="opt-list">${list(o.protected_sites_within_500m)}</p>
+        <p class="muted">Sources: Natural England, ONS Census 2021 / LSOA 2021, HM Land Registry INSPIRE (Crown copyright). Objection, survey, access, cost and time are fictional.</p>`;
+      document.getElementById('side-card').hidden = false;
     }
 
     function closeCard() { document.getElementById('side-card').hidden = true; }

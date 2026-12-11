@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612111900">
+<link rel="stylesheet" href="css/style.css?v=202612112000">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -81,6 +81,7 @@
     <nav class="dash-links" id="dash-links" aria-label="Dashboard sections">
     <a href="#kpis">KPIs</a>
     <a href="#cost">Cost &amp; schedule</a>
+    <a href="#routes">Route options</a>
     <a href="#milestones">Key dates</a>
     <a href="#partners">Design companies</a>
     <a href="#risk">Risks</a>
@@ -123,6 +124,16 @@
       <p class="bd-why" id="bd-why"></p>
       <div class="table-wrap"><table id="bd-table" class="data"></table></div>
       <p class="explain"><b>How to read it:</b> each row is one type of FEED work. <b>Over (−) / under so far</b> = value of work done − money spent: negative means we paid more than the work was worth. The rows add up to the section totals in the table above. Cost efficiency below 0.90 is shown in red.</p>
+    </div>
+  </section>
+
+  <section id="routes" class="panel">
+    <h2>Route options <span class="tag real">REAL constraints</span> <span class="tag fake">FICTIONAL cost &amp; time</span></h2>
+    <div class="card">
+      <div class="bd-pick" id="ro-pick" role="tablist"></div>
+      <p class="bd-why" id="ro-why"></p>
+      <div class="table-wrap" style="max-height:none"><div id="ro-table"></div></div>
+      <button type="button" class="see-map ro-map" id="ro-map">Show these options on the map →</button>
     </div>
   </section>
 
@@ -217,10 +228,10 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612111900"></script>
-<script src="js/charts.js?v=202612111900"></script>
+<script src="js/map.js?v=202612112000"></script>
+<script src="js/charts.js?v=202612112000"></script>
 <script src="js/config.js" onerror="void 0"></script>
-<script src="js/assistant.js?v=202612111900"></script>
-<script src="js/app.js?v=202612111900"></script>
+<script src="js/assistant.js?v=202612112000"></script>
+<script src="js/app.js?v=202612112000"></script>
 </body>
 </html>

@@ -43,10 +43,13 @@ def score(line):
     refused = sum(a for p, a in z if p['land_access'] == 'Refused') / wsum * 100
     crossed = sorted({p['name'] + ('' if p['type'].split('(')[-1].rstrip(')') in p['name'] else ' (' + p['type'].split('(')[-1].rstrip(')') + ')') for g, p in sites if g.intersects(line)})
     close = sorted({p['name'] for g, p in sites if g.distance(line) < 500} - {p['name'] for g, p in sites if g.intersects(line)})
+    survey = sum(p['survey_complete_pct'] * a for p, a in z) / wsum
+    high_env = sum(1 for p, _ in z if (p.get('env_sensitivity') or 0) >= 4)
     intl = sum(1 for c in crossed if any(t in c for t in ('SAC', 'SPA', 'Ramsar')))
     return dict(length_km=round(line.length / 1000, 1), protected_sites_crossed=crossed, protected_sites_within_500m=close,
                 international_sites_crossed=intl, households_within_2km=int(round(hh, -1)),
-                objection_rate_pct=round(obj, 1), refused_access_share_pct=round(refused))
+                objection_rate_pct=round(obj, 1), refused_access_share_pct=round(refused),
+                areas_within_500m=len(z), high_env_areas_within_500m=high_env, survey_complete_pct=round(survey))
 
 out = {}
 for s in data['sections']:

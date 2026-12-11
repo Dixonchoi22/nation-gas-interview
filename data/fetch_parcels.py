@@ -20,6 +20,7 @@ import json
 import re
 import tempfile
 import urllib.request
+import sys
 import zipfile
 from pathlib import Path
 
@@ -46,6 +47,12 @@ to_wgs = Transformer.from_crs(27700, 4326, always_xy=True)
 data = json.loads((HERE / "data.json").read_text())
 routes = {s["id"]: LineString([to_bng.transform(x, y) for x, y in s["geometry"]["coordinates"]])
           for s in data["sections"] if s["geometry"]["type"] == "LineString"}
+# --options: count real parcels along the alternative route options instead (data/route_options.json)
+OPTIONS = "--options" in sys.argv
+if OPTIONS:
+    ro = json.loads((HERE / "route_options.json").read_text())["sections"]
+    routes = {f"{sid}:{i}": LineString([to_bng.transform(x, y) for x, y in o["geometry"]["coordinates"]])
+              for sid, opts in ro.items() for i, o in enumerate(opts) if i > 0}
 corr = shapely.union_all([r.buffer(CORRIDOR_M) for r in routes.values()])
 corr_tree = STRtree([corr])
 minx, miny, maxx, maxy = corr.bounds
@@ -116,6 +123,15 @@ for la in AUTHORITIES:
                     "area_ha": round(poly.area / 10000, 2)}, "geometry": gj})
         print(f"{la}: {n_keep} of {n_all} parcels within {CORRIDOR_M} m")
 
+if OPTIONS:
+    counts = {}
+    for f in out:
+        k = f["properties"]["section_id"]
+        if f["properties"]["distance_to_route_m"] <= CORRIDOR_M:
+            counts[k] = counts.get(k, 0) + 1
+    (HERE / "route_option_parcels.json").write_text(json.dumps(counts))
+    print("wrote route_option_parcels.json", counts)
+    sys.exit(0)
 (HERE / "parcels_real.geojson").write_text(json.dumps({
     "type": "FeatureCollection",
     "name": f"HM Land Registry INSPIRE Index Polygons within {CORRIDOR_M} m of the illustrative routes",

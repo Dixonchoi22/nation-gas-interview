@@ -253,6 +253,8 @@
       <div class="prog-txt">Expected <b>${plan}%</b> · Done <b style="color:${col}">${done}%</b>${gap < 0 ? ` <span class="prog-gap" style="color:${col}">(${gap} pts)</span>` : ''}</div></div>`;
   }
   DCR.progress = progress;
+  // simple, explainable score for route options (lower is better): protected sites weigh most, then refusals, objections, homes, cost
+  DCR.bestRoute = (R) => R.map((o, i) => [o.protected_sites_crossed.length * 3 + o.international_sites_crossed * 5 + o.refused_access_share_pct / 2 + o.objection_rate_pct / 5 + o.households_within_2km / 20000 + o.feed_cost_change_gbpk / 200, i]).sort((a, b) => a[0] - b[0])[0][1];
   document.querySelectorAll('p.explain').forEach((p) => {
     const d = document.createElement('details'); d.className = 'howto';
     d.innerHTML = '<summary>How to read</summary>';
@@ -322,6 +324,32 @@
     e.preventDefault();
     DCR.showPage(el.closest('#page-map') ? 'map' : 'dash', id);
   });
+
+  // Route options on the dashboard: pick a section, compare the three corridors, open them on the map
+  function renderRouteOptions(M) {
+    const card = document.getElementById('routes');
+    if (!DCR.routes || !DCR.routeTable) { if (card) card.hidden = true; return; }
+    const ids = Object.keys(DCR.routes.sections);
+    const pick = document.getElementById('ro-pick');
+    let sid = 'S4';
+    const draw = () => {
+      const R = DCR.routes.sections[sid], best = DCR.bestRoute(R);
+      pick.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.sid === sid));
+      const o = R[best];
+      document.getElementById('ro-why').innerHTML = best
+        ? `<b>Suggested: ${esc(o.option)}</b>: ${o.protected_sites_crossed.length} protected sites crossed (current ${R[0].protected_sites_crossed.length}), ${o.households_within_2km.toLocaleString('en-GB')} homes within 2 km (current ${R[0].households_within_2km.toLocaleString('en-GB')}), +£${o.feed_cost_change_gbpk}k and +${o.programme_change_days} days.`
+        : '<b>Suggested: keep the current route.</b> The alternatives do not avoid enough constraints to justify the extra FEED cost and time.';
+      document.getElementById('ro-table').innerHTML = DCR.routeTable(sid, best, best);
+    };
+    pick.innerHTML = ids.map((id) => `<button type="button" data-sid="${id}">${esc(M.byId[id].short)} <span class="rag ${M.byId[id].rag}">${M.byId[id].rag}</span></button>`).join('');
+    pick.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { sid = b.dataset.sid; draw(); }));
+    document.getElementById('ro-map').addEventListener('click', () => {
+      DCR.showPage('map'); DCR.map.setTab('environment');
+      setTimeout(() => DCR.map.showRoutes(sid, DCR.bestRoute(DCR.routes.sections[sid])), 150);
+    });
+    DCR.showRouteOptions = (id) => { if (DCR.routes.sections[id]) { sid = id; draw(); } };
+    draw();
+  }
 
   function renderMilestones(M, d) {
     const open = d.milestones.filter((m) => !m.actual_date).sort((a, b) => b.slip_days - a.slip_days || a.forecast_date.localeCompare(b.forecast_date));
@@ -413,10 +441,10 @@
 
   // ---------- boot
   async function boot() {
-    let data, gis = null, ext = null, sites = null, parcels = null, bd = null, routes = null;
+    let data, gis = null, ext = null, sites = null, parcels = null, bd = null, routes = null, routeParcels = null;
     const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
     try {
-      [data, gis, ext, sites, parcels, bd, routes] = await Promise.all([
+      [data, gis, ext, sites, parcels, bd, routes, routeParcels] = await Promise.all([
         getJSON('data/data.json'),
         getJSON('data/gis_zones.geojson').catch(() => null),
         getJSON('data/external_nationalgas.json').catch(() => null),
@@ -424,13 +452,14 @@
         getJSON('data/parcels_summary.json').catch(() => null),
         getJSON('data/cost_breakdown.json').catch(() => null),
         getJSON('data/route_options.json').catch(() => null),
+        getJSON('data/route_option_parcels.json').catch(() => null),
       ]);
     } catch (e) {
       document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
       throw e;
     }
     DCR.data = data;
-    DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels; DCR.routes = routes;
+    DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels; DCR.routes = routes; if (routes) routes.parcels = routeParcels;
     const M = (DCR.M = computeMetrics(data, gis, ext));
     (document.getElementById('data-date') || {}).textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
@@ -450,6 +479,7 @@
     // each module guarded so one failure (e.g. CDN offline) does not stop the rest
     try { DCR.initMap && DCR.initMap(data, M, gis, ext); } catch (e) { console.error('map', e); }
     try { DCR.initCharts && DCR.initCharts(M, ext); } catch (e) { console.error('charts', e); }
+    try { renderRouteOptions(M); } catch (e) { console.error('routes', e); }
     try { DCR.initAssistant && DCR.initAssistant(M); } catch (e) { console.error('assistant', e); }
   }
   document.addEventListener('DOMContentLoaded', boot);
