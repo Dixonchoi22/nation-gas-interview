@@ -192,9 +192,31 @@
     }
     modeLabel();
 
+    // Demo script: numbered steps to click in order, then the other examples underneath
+    const STEPS = [
+      'I want to fix the problems in Section D. Which route should we go?',
+      'Section C is over budget. Will changing the route help, or what else should we do?',
+      'Which route option for Section A avoids the most protected sites?',
+      'Compare the route options for Section B: which one affects the fewest homes?',
+      'What are the risks of that option?',
+      'What would you tell the board?',
+    ];
     const chips = document.getElementById('ai-hero-chips');
-    chips.innerHTML = QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('');
-    chips.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
+    chips.innerHTML = `<div class="steps-h">Demo steps <span>click in order</span></div>
+      <ol class="steps">${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
+      <details class="more-q"><summary>More example questions</summary><div>${QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('')}</div></details>`;
+    const markNext = () => {
+      const next = chips.querySelector('.steps button:not(.done)');
+      chips.querySelectorAll('.steps button').forEach((b) => b.classList.toggle('next', b === next));
+    };
+    markNext();
+    chips.querySelectorAll('.steps button').forEach((b) => b.addEventListener('click', () => {
+      b.classList.add('done'); markNext();
+      // offline mode: step 1 has a prepared answer; the others need Live mode
+      const q = STEPS[+b.dataset.step];
+      ask(mode() === 'live' && apiKey ? q : (+b.dataset.step === 0 ? QUESTIONS[0].q : q));
+    }));
+    chips.querySelectorAll('.more-q button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
     document.getElementById('ai-hero-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = input.value.trim();
