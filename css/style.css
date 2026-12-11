@@ -318,3 +318,15 @@ tr.bd-worst td{background:#FEF2F2}
 .bd-fill.done{background:#16A34A}
 .bd-exp{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111827;margin-left:-1px}
 .bd-v{text-align:right;white-space:nowrap}
+
+/* big AI assistant bar at the top */
+.ai-hero{background:linear-gradient(135deg,#0F766E 0%,#115E59 60%,#134E4A 100%);color:#fff;padding:22px 24px 18px;margin:0 0 4px}
+.ai-hi{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.ai-hi span{display:block;font-weight:500;font-size:22px;opacity:.9;margin-top:2px}
+.ai-form{display:flex;gap:8px;margin-top:14px;max-width:900px}
+.ai-form input{flex:1;font:inherit;font-size:17px;padding:12px 16px;border-radius:10px;border:0;outline:none;color:#111827}
+.ai-form button{font:inherit;font-size:17px;font-weight:700;padding:12px 26px;border-radius:10px;border:0;background:#FBBF24;color:#111827;cursor:pointer}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ai-chips button{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.ai-chips button:hover{background:rgba(255,255,255,.22)}
+.assistant-panel{z-index:2000}

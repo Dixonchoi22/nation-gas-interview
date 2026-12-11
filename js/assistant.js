@@ -126,7 +126,6 @@
     const panel = document.getElementById('assistant-panel');
     const out = document.getElementById('ap-answer');
     const qBox = document.getElementById('ap-questions');
-    document.getElementById('assistant-fab').addEventListener('click', () => { panel.hidden = !panel.hidden; });
     document.getElementById('assistant-close').addEventListener('click', () => { panel.hidden = true; });
 
     qBox.innerHTML = QUESTIONS.map((x, i) => `<button data-i="${i}">${esc(x.q)}</button>`).join('');
@@ -143,6 +142,19 @@
       keyInput.value = sharedKey;
       document.querySelector('input[name=mode][value=live]').checked = true;
       document.getElementById('ap-live').hidden = false;
+    }
+
+    // big assistant bar at the top of the page: answers open in the side panel
+    DCR.askAssistant = (q) => { panel.hidden = false; ask(q); };
+    const heroChips = document.getElementById('ai-hero-chips');
+    if (heroChips) {
+      heroChips.innerHTML = QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('');
+      heroChips.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => DCR.askAssistant(QUESTIONS[+b.dataset.i].q)));
+      document.getElementById('ai-hero-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ai-hero-input'), q = inp.value.trim();
+        if (q) { DCR.askAssistant(q); inp.value = ''; }
+      });
     }
 
     document.getElementById('ask-form').addEventListener('submit', (e) => {

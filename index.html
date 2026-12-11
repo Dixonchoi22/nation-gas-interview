@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612110500">
+<link rel="stylesheet" href="css/style.css?v=202612110600">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -34,6 +34,14 @@
   </nav>
 </header>
 
+<section class="ai-hero" aria-label="AI assistant">
+  <div class="ai-hi">Hi, I’m your AI assistant. <span>How can I help you today?</span></div>
+  <form class="ai-form" id="ai-hero-form">
+    <input type="text" id="ai-hero-input" placeholder="Ask about cost, schedule, land, risks…" autocomplete="off">
+    <button type="submit">Ask</button>
+  </form>
+  <div class="ai-chips" id="ai-hero-chips"></div>
+</section>
 <main>
 <div class="page" id="page-map">
   <!-- 2. Map -->
@@ -186,7 +194,6 @@
 </main>
 
 <!-- 10. AI assistant -->
-<button class="assistant-fab" id="assistant-fab" aria-controls="assistant-panel">Ask the assistant</button>
 <aside class="assistant-panel" id="assistant-panel" hidden aria-label="AI assistant">
   <div class="ap-head">
     <strong>Project controls assistant</strong>
@@ -214,10 +221,10 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612110500"></script>
-<script src="js/charts.js?v=202612110500"></script>
+<script src="js/map.js?v=202612110600"></script>
+<script src="js/charts.js?v=202612110600"></script>
 <script src="js/config.js" onerror="void 0"></script>
-<script src="js/assistant.js?v=202612110500"></script>
-<script src="js/app.js?v=202612110500"></script>
+<script src="js/assistant.js?v=202612110600"></script>
+<script src="js/app.js?v=202612110600"></script>
 </body>
 </html>
