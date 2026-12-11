@@ -1,4 +1,4 @@
-/* assistant.js – AI assistant panel.
+/* assistant.js – AI assistant chat column.
  * Mode A (default): offline. Pre-written answers built at runtime from DCR.M, so numbers always match the dashboard.
  * Mode B (optional): live call to the Claude Messages API with a key the user pastes at demo time.
  *   The key lives in a JS variable only: never localStorage, never committed, gone on reload.
@@ -133,61 +133,90 @@
       };
     }
 
-    // ---------- UI
-    const panel = document.getElementById('assistant-panel');
-    const out = document.getElementById('ap-answer');
-    const qBox = document.getElementById('ap-questions');
-    document.getElementById('assistant-close').addEventListener('click', () => { panel.hidden = true; });
+    // ---------- UI: chat column (like a chat app). Dashboard opens on the right when needed.
+    const shell = document.getElementById('shell');
+    const top = document.querySelector('.topbar');   // keep the chat column exactly below the header
+    const setTop = () => document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px');
+    setTop(); new ResizeObserver(setTop).observe(top);
+    const log = document.getElementById('chat-log');
+    const input = document.getElementById('ai-hero-input');
+    const toggle = document.getElementById('chat-toggle');
+    const convo = [];   // conversation turns {role:'user'|'model', text}, in memory only
 
-    qBox.innerHTML = QUESTIONS.map((x, i) => `<button data-i="${i}">${esc(x.q)}</button>`).join('');
-    qBox.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
+    DCR.setSplit = (on) => {
+      shell.classList.toggle('chat-only', !on);
+      toggle.textContent = on ? '← Chat only' : 'Show dashboard →';
+      if (on && DCR.map && DCR.map.leaflet) setTimeout(() => DCR.map.leaflet.invalidateSize(), 50);
+    };
+    toggle.addEventListener('click', () => DCR.setSplit(shell.classList.contains('chat-only')));
 
     const keyInput = document.getElementById('api-key');
-    keyInput.addEventListener('input', () => { apiKey = keyInput.value.trim(); });
+    keyInput.addEventListener('input', () => { apiKey = keyInput.value.trim(); modeLabel(); });
+    const mode = () => document.querySelector('input[name=mode]:checked').value;
+    function modeLabel() {
+      const live = mode() === 'live' && apiKey;
+      document.getElementById('chat-mode').textContent = live ? (apiKey.startsWith('AIza') ? 'Live · Gemini' : 'Live · Claude') : 'Offline demo';
+    }
     document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
       document.getElementById('ap-live').hidden = mode() !== 'live';
+      modeLabel();
     }));
-    const mode = () => document.querySelector('input[name=mode]:checked').value;
-    if (sharedKey) {   // opened from a share link: switch to live mode with the key already in place
+    if (sharedKey) {   // key from share link or js/config.js: switch to live mode
       apiKey = sharedKey;
       keyInput.value = sharedKey;
       document.querySelector('input[name=mode][value=live]').checked = true;
       document.getElementById('ap-live').hidden = false;
     }
+    modeLabel();
 
-    // big assistant bar at the top of the page: answers open in the side panel
-    DCR.askAssistant = (q) => { panel.hidden = false; ask(q); };
-    const heroChips = document.getElementById('ai-hero-chips');
-    if (heroChips) {
-      heroChips.innerHTML = QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('');
-      heroChips.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => DCR.askAssistant(QUESTIONS[+b.dataset.i].q)));
-      document.getElementById('ai-hero-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const inp = document.getElementById('ai-hero-input'), q = inp.value.trim();
-        if (q) { DCR.askAssistant(q); inp.value = ''; }
-      });
-    }
-
-    document.getElementById('ask-form').addEventListener('submit', (e) => {
+    const chips = document.getElementById('ai-hero-chips');
+    chips.innerHTML = QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('');
+    chips.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
+    document.getElementById('ai-hero-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const q = document.getElementById('ask-input').value.trim();
-      if (q) ask(q);
+      const q = input.value.trim();
+      if (q) { input.value = ''; autosize(); ask(q); }
     });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('ai-hero-form').requestSubmit(); }
+    });
+    function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; }
+    input.addEventListener('input', autosize);
+    DCR.askAssistant = (q) => ask(q);
 
-    function show(q, answer, ids, note) {
-      const idTxt = ids.length ? `Highlighted on map: ${ids.map((id) => M.byId[id] ? M.byId[id].short : id).join(', ')}` : 'No sections to highlight.';
-      out.innerHTML = `<div class="q">${esc(q)}</div><pre>${esc(answer)}</pre><div class="ids">${esc(idTxt)}</div>${note ? `<div class="warn">${esc(note)}</div>` : ''}`;
-      if (DCR.map) {
-        if (ids.length) { DCR.showPage('map'); DCR.map.highlight(ids); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' }); }
-        else DCR.map.reset();
-      }
+    function bubble(cls, html) {
+      const w = document.getElementById('chat-welcome');
+      if (w) w.classList.add('small');
+      const d = document.createElement('div');
+      d.className = 'msg ' + cls;
+      d.innerHTML = html;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
     }
 
-    function offline(q, note) {
+    function show(el, answer, ids, note) {
+      const names = ids.map((id) => M.byId[id] ? M.byId[id].short : id);
+      el.innerHTML = `<div class="txt">${esc(answer)}</div>`
+        + (ids.length ? `<button type="button" class="see-map">Show ${esc(names.join(', '))} on the map →</button>` : '')
+        + (note ? `<div class="msg-note">${esc(note)}</div>` : '');
+      const btn = el.querySelector('.see-map');
+      if (btn) btn.addEventListener('click', () => openOnMap(ids));
+      if (ids.length) openOnMap(ids);
+      log.scrollTop = log.scrollHeight;
+    }
+    function openOnMap(ids) {
+      if (!DCR.map) return;
+      DCR.setSplit(true);
+      DCR.showPage('map');
+      setTimeout(() => DCR.map.highlight(ids), 80);
+    }
+
+    function offline(q, el, note) {
       const hit = QUESTIONS.find((x) => x.q === q);
-      if (!hit) { show(q, 'Offline mode only answers the six example questions. Switch to Live mode for free-text questions.', [], note); return; }
+      if (!hit) { show(el, 'Offline mode only answers the example questions. Open ⚙ settings and choose Live to ask anything.', [], note); return; }
       const r = hit.a();
-      show(q, r.answer, r.ids, note);
+      show(el, r.answer, r.ids, note);
     }
 
     // Claude Messages API (key starting sk-ant-)
@@ -195,7 +224,7 @@
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: MODEL, max_tokens: 800, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
+        body: JSON.stringify({ model: MODEL, max_tokens: 800, system: SYSTEM_PROMPT, messages: turns(userText).map((t) => ({ role: t.role === 'model' ? 'assistant' : 'user', content: t.text })) }),
       });
       if (!res.ok) throw new Error('API error ' + res.status);
       const body = await res.json();
@@ -211,7 +240,7 @@
           headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            contents: turns(userText).map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
             generationConfig: { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json' },
           }),
         });
@@ -224,11 +253,15 @@
       throw new Error('Gemini ' + last);
     }
 
+    // last few turns give the model context for follow-up questions ("why?", "and Section C?")
+    function turns(userText) { return convo.slice(-6).concat([{ role: 'user', text: userText }]); }
+
     async function ask(q) {
-      if (mode() !== 'live') return offline(q);
-      if (!apiKey) return offline(q, 'Live mode needs an API key – showing the offline answer.');
+      bubble('user', esc(q));
+      const el = bubble('bot', '<span class="typing">Thinking…</span>');
+      if (mode() !== 'live') return offline(q, el);
+      if (!apiKey) return offline(q, el, 'Live mode needs an API key – showing the offline answer.');
       const google = apiKey.startsWith('AIza');
-      out.innerHTML = `<div class="q">${esc(q)}</div><p class="muted">Asking ${google ? 'Gemini' : 'Claude'}…</p>`;
       try {
         const userText = `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}`;
         const text = google ? await askGemini(userText) : await askClaude(userText);
@@ -237,10 +270,11 @@
         const parsed = JSON.parse(m[0]);
         if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
         const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
-        show(q, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'}, grounded in the computed metrics JSON.`);
+        convo.push({ role: 'user', text: 'QUESTION: ' + q }, { role: 'model', text: JSON.stringify({ answer: parsed.answer, section_ids: ids }) });
+        show(el, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'} · numbers from the dashboard metrics`);
       } catch (err) {
         console.warn(err);
-        offline(q, `Live mode failed (${err.message}). Showing offline answer.`);
+        offline(q, el, `Live mode failed (${err.message}). Showing offline answer.`);
       }
     }
   };

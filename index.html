@@ -6,16 +6,12 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612110700">
+<link rel="stylesheet" href="css/style.css?v=202612111030">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
 
 <header class="topbar">
-  <div class="title-wrap">
-    <h1>New Molecules Digital Control Room – DEMO</h1>
-    <span class="subtitle" id="data-date">Hydrogen pipeline FEED programme (fictional)</span>
-  </div>
   <nav class="nav" aria-label="Pages and sections">
     <span class="page-tabs" role="tablist">
       <button role="tab" data-page="map" class="on">Map</button>
@@ -34,14 +30,35 @@
   </nav>
 </header>
 
-<section class="ai-hero" aria-label="AI assistant">
-  <div class="ai-hi">Hi, I’m your AI assistant. <span>How can I help you today?</span></div>
-  <form class="ai-form" id="ai-hero-form">
-    <input type="text" id="ai-hero-input" placeholder="Ask about cost, schedule, land, risks…" autocomplete="off">
-    <button type="submit">Ask</button>
+<div class="shell chat-only" id="shell">
+<aside class="chat" id="chat" aria-label="AI assistant">
+  <div class="chat-head">
+    <strong>AI assistant</strong>
+    <span class="chat-mode" id="chat-mode"></span>
+    <details class="chat-settings">
+      <summary title="Settings">⚙</summary>
+      <div class="ap-mode">
+        <label><input type="radio" name="mode" value="offline" checked> Offline demo</label>
+        <label><input type="radio" name="mode" value="live"> Live (Gemini or Claude)</label>
+      </div>
+      <div class="ap-live" id="ap-live" hidden>
+        <input type="password" id="api-key" placeholder="Google (AIza…) or Anthropic API key" autocomplete="off" spellcheck="false">
+        <p class="note">Only computed metrics are sent, not raw rows.</p>
+      </div>
+    </details>
+    <button type="button" class="chat-toggle" id="chat-toggle">Show dashboard →</button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="chat-welcome" id="chat-welcome">
+      <div class="ai-hi">Hi, I’m your AI assistant.<span>How can I help you today?</span></div>
+      <div class="ai-chips" id="ai-hero-chips"></div>
+    </div>
+  </div>
+  <form class="chat-form" id="ai-hero-form">
+    <textarea id="ai-hero-input" rows="1" placeholder="Ask about cost, schedule, land, risks…" autocomplete="off"></textarea>
+    <button type="submit" aria-label="Send">↑</button>
   </form>
-  <div class="ai-chips" id="ai-hero-chips"></div>
-</section>
+</aside>
 <main>
 <div class="page" id="page-map">
   <!-- 2. Map -->
@@ -193,38 +210,16 @@
 </div>
 </main>
 
-<!-- 10. AI assistant -->
-<aside class="assistant-panel" id="assistant-panel" hidden aria-label="AI assistant">
-  <div class="ap-head">
-    <strong>Project controls assistant</strong>
-    <button class="close" id="assistant-close" aria-label="Close">×</button>
-  </div>
-  <div class="ap-mode">
-    <label><input type="radio" name="mode" value="offline" checked> Offline demo</label>
-    <label><input type="radio" name="mode" value="live"> Live (Gemini or Claude API)</label>
-  </div>
-  <div class="ap-live" id="ap-live" hidden>
-    <input type="password" id="api-key" placeholder="Paste your Google (AIza…) or Anthropic API key" autocomplete="off" spellcheck="false">
-    <p class="note">Kept in memory only. Never stored. Cleared on reload. Only computed metrics are sent, not raw rows.</p>
-    <form id="ask-form" class="ask-form">
-      <input type="text" id="ask-input" placeholder="Ask about the portfolio…">
-      <button type="submit">Ask</button>
-    </form>
-  </div>
-  <div class="ap-questions" id="ap-questions"></div>
-  <div class="ap-answer" id="ap-answer" aria-live="polite">
-    <p class="muted">Pick a question. Numbers come from the same metrics as the dashboard; the assistant never calculates its own.</p>
-  </div>
-</aside>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612110700"></script>
-<script src="js/charts.js?v=202612110700"></script>
+<script src="js/map.js?v=202612111030"></script>
+<script src="js/charts.js?v=202612111030"></script>
 <script src="js/config.js" onerror="void 0"></script>
-<script src="js/assistant.js?v=202612110700"></script>
-<script src="js/app.js?v=202612110700"></script>
+<script src="js/assistant.js?v=202612111030"></script>
+<script src="js/app.js?v=202612111030"></script>
 </body>
 </html>

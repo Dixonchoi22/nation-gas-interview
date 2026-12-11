@@ -287,6 +287,7 @@
 
   // Two pages: the map, and the dashboard. Section links switch to the dashboard page.
   DCR.showPage = function (name, anchor) {
+    if (DCR.setSplit) DCR.setSplit(true);
     document.getElementById('page-map').hidden = name !== 'map';
     document.getElementById('page-dash').hidden = name !== 'dash';
     document.getElementById('dash-links').hidden = name !== 'dash';
@@ -415,7 +416,7 @@
     DCR.data = data;
     DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels;
     const M = (DCR.M = computeMetrics(data, gis, ext));
-    document.getElementById('data-date').textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
+    (document.getElementById('data-date') || {}).textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
     { const h = location.hash.slice(1); if (h && h !== 'map') { const el = document.getElementById(h); DCR.showPage(h === 'dashboard' || (el && el.closest('#page-dash')) ? 'dash' : 'map', el && h !== 'dashboard' ? h : undefined); } }
     renderKPIs(M);
