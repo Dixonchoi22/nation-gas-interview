@@ -231,6 +231,17 @@
       kpi('Open risks', M.risks.open, `${M.risks.high} high`, M.risks.high ? 'amber' : '', `Expected exposure ${f.k(M.risks.expected_exposure)} (cost × chance)`),
       kpi('Pending changes', M.changes.pending, f.k(M.changes.pending_cost), M.changes.pending > 3 ? 'amber' : '', 'Change requests awaiting a decision, possible extra cost'),
     ].join('');
+    // at a glance: three plain statements a manager can read in five seconds
+    const worst = M.sections.slice().sort((a, b) => a.spi - b.spi)[0];
+    const over = M.sections.slice().sort((a, b) => a.vac - b.vac)[0];
+    const pv = (x) => Math.round((100 * x.pv) / x.allowance), ev = (x) => Math.round((100 * x.ev) / x.allowance);
+    document.getElementById('glance').innerHTML = `
+      <div class="gl ${P.rag}"><span>Overall</span><b>${P.rag}</b><em>${P.vac < 0 ? 'Forecast over budget by ' + f.k(-P.vac) : 'On budget'}</em></div>
+      <a class="gl Red" href="#map" data-sid="${worst.id}"><span>Most behind</span><b>${esc(worst.short)}</b><em>Done ${ev(worst)}% vs ${pv(worst)}% expected →</em></a>
+      <a class="gl Amber" href="#map" data-sid="${over.id}"><span>Biggest overspend</span><b>${esc(over.short)}</b><em>Forecast ${f.signedK(over.vac)} →</em></a>`;
+    document.querySelectorAll('#glance a[data-sid]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation(); DCR.showPage('map'); setTimeout(() => DCR.map.select(a.dataset.sid), 120);
+    }));
   }
 
   // Planned vs actually done, as % of the year's work (planned = PV ÷ budget, done = EV ÷ budget)
