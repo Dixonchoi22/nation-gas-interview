@@ -130,6 +130,9 @@ if OPTIONS:
         if f["properties"]["distance_to_route_m"] <= CORRIDOR_M:
             counts[k] = counts.get(k, 0) + 1
     (HERE / "route_option_parcels.json").write_text(json.dumps(counts))
+    # geometry of those parcels, for drawing on the map (gitignored raw file; see generate_option_parcels.py)
+    keep = [f for f in out if f["properties"]["distance_to_route_m"] <= CORRIDOR_M]
+    (HERE / "route_option_parcels_raw.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": keep}, separators=(",", ":")))
     print("wrote route_option_parcels.json", counts)
     sys.exit(0)
 (HERE / "parcels_real.geojson").write_text(json.dumps({

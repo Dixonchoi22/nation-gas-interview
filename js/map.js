@@ -295,6 +295,8 @@
     }
     // ---------- route options (illustrative): current route + two alternative corridors, scored on real map layers
     const routeLayer = L.layerGroup().addTo(map);
+    const optRenderer = L.canvas({ padding: 0.3 });
+    let shownRoutes = null;
     const OPT_COL = ['#002B5C', '#00857A', '#7C3AED'];
     function showRoutes(sid, best) {
       routeLayer.clearLayers();
@@ -316,6 +318,16 @@
         const mid = ll[Math.floor(ll.length / 2)];
         L.marker(mid, { icon: L.divIcon({ className: 'opt-label', html: `<span style="background:${OPT_COL[i]}">${i ? 'Option ' + i : 'Current'}${rec ? ' ★' : ''}</span>`, iconSize: null }) }).addTo(routeLayer);
       });
+      // REAL land parcels along the alternative options (access status fictional), loaded per section on demand
+      fetch(`data/route_parcels/${sid}.geojson`).then((r) => (r.ok ? r.json() : null)).then((gj) => {
+        if (!gj || shownRoutes !== sid) return;
+        L.geoJSON(gj, {
+          renderer: optRenderer,
+          style: (ft) => ({ color: LAND_COL[ft.properties.a], weight: 0.6, fillColor: LAND_COL[ft.properties.a], fillOpacity: 0.45 }),
+          onEachFeature: (ft, l) => l.bindTooltip(`Land parcel on <b>Option ${ft.properties.o}</b> <span class="tag real">REAL</span><br>Access: <b>${ft.properties.a === 'Granted' ? 'agreed' : ft.properties.a === 'Unknown' ? 'not recorded' : ft.properties.a.toLowerCase()}</b> <span class="tag fake">FICTIONAL</span>`, { sticky: true }),
+        }).addTo(routeLayer).bringToBack();
+      }).catch(() => {});
+      shownRoutes = sid;
       closeCard();
       map.flyToBounds(b.pad(0.25), { duration: 0.8 });
       return true;
@@ -367,7 +379,7 @@
     function closeCard() { document.getElementById('side-card').hidden = true; }
     document.getElementById('side-close').addEventListener('click', () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds, { duration: 0.6 }); });
 
-    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => routeLayer.clearLayers(), setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); setTab('areas'); const el = document.getElementById('zone-metric'); if (el) el.value = 'env_sensitivity'; setZoneMetric('env_sensitivity'); if (map.getContainer().offsetWidth) map.flyToBounds(mainBounds, { duration: 0.6 }); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
+    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => { routeLayer.clearLayers(); shownRoutes = null; }, setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); shownRoutes = null; setTab('areas'); const el = document.getElementById('zone-metric'); if (el) el.value = 'env_sensitivity'; setZoneMetric('env_sensitivity'); map.stop(); if (map.getContainer().offsetWidth) map.fitBounds(mainBounds, { animate: false }); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.stop(); map.invalidateSize(); map.fitBounds(mainBounds, { animate: false }); } };
     document.getElementById('map-reset').addEventListener('click', () => DCR.map.reset());
   };
 })();

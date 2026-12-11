@@ -166,7 +166,11 @@
       toggle.textContent = on ? '← Chat only' : 'Show dashboard →';
       if (on && DCR.map && DCR.map.leaflet) setTimeout(() => {
         // the map was built while hidden (size 0): fit it to the route the first time it is shown
-        if (!fitted && DCR.map.fit) { DCR.map.fit(); fitted = true; } else DCR.map.leaflet.invalidateSize();
+        const lm = DCR.map.leaflet;
+        if (!lm.getContainer().offsetWidth || shell.classList.contains('chat-only')) return;   // hidden again meanwhile
+        lm.invalidateSize();
+        // fit again if the map has never been shown, or if it lost its view while hidden (zoomed out to the world)
+        if ((!fitted || !(lm.getZoom() >= 6)) && DCR.map.fit) { DCR.map.fit(); fitted = true; }
       }, 30);
     };
     toggle.addEventListener('click', () => DCR.setSplit(shell.classList.contains('chat-only')));

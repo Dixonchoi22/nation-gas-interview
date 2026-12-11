@@ -2,3 +2,4 @@ __pycache__/
 .DS_Store
 data/parcels_real.geojson
 js/config.js
+data/route_option_parcels_raw.geojson
