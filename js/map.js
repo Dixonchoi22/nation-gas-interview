@@ -68,7 +68,7 @@
         style: zoneStyle,
         onEachFeature: (feat, layer) => {
           layer.bindTooltip(() => zoneTip(feat.properties), { sticky: true, className: 'zone-tooltip', direction: 'auto', offset: [14, 0] });
-          layer.on('mouseover', () => { layer.setStyle({ color: '#111827', weight: 2.2 }); layer.bringToFront(); });
+          layer.on('mouseover', () => { layer.setStyle({ color: '#111827', weight: 2.2 }); });
           layer.on('mouseout', () => zoneLayer.resetStyle(layer));
           layer.on('click', () => select(feat.properties.section_id));
         },
@@ -192,6 +192,17 @@
     };
     let tab = 'areas';
     const on = (n) => TABS[tab].layers.includes(n);
+    // only one tooltip at a time: close the previous one whenever a new one opens, and all of them when the mouse leaves the map
+    let tipLayer = null;
+    map.on('tooltipopen', (e) => {
+      if (tipLayer && tipLayer !== e.layer && tipLayer.getTooltip && tipLayer.getTooltip()) { tipLayer.closeTooltip(); if (zoneLayer && zoneLayer.hasLayer && zoneLayer.hasLayer(tipLayer)) zoneLayer.resetStyle(tipLayer); }
+      tipLayer = e.layer;
+    });
+    map.getContainer().addEventListener('mouseleave', () => {
+      map.eachLayer((l) => { if (l.getTooltip && l.getTooltip() && l.isTooltipOpen()) l.closeTooltip(); });
+      if (zoneLayer && zoneLayer.resetStyle) zoneLayer.resetStyle();
+      tipLayer = null;
+    });
     const optParcels = L.layerGroup();   // parcels along the route options: only on the Land parcels tab
     function setTab(t) {
       tab = t;
