@@ -516,3 +516,4 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #ro-pick .rag{min-width:0;font-size:9.5px;padding:0 5px;margin-left:4px}
 .chat-mode.warn{background:#FDE8E8;color:#9B1C1C}
 .key-error{color:#9B1C1C!important;font-weight:600}
+.ask-ai{font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),#00857A);border:0;border-radius:10px;padding:8px 14px;cursor:pointer;box-shadow:var(--card-sh)}

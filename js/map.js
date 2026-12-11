@@ -192,12 +192,14 @@
     };
     let tab = 'areas';
     const on = (n) => TABS[tab].layers.includes(n);
+    const optParcels = L.layerGroup();   // parcels along the route options: only on the Land parcels tab
     function setTab(t) {
       tab = t;
       Object.entries(groups).forEach(([n, g]) => (on(n) ? g.addTo(map) : map.removeLayer(g)));
       document.querySelectorAll('.map-tabs button').forEach((btn) => btn.classList.toggle('on', btn.dataset.tab === t));
       document.getElementById('tab-help').textContent = TABS[t].help;
       document.getElementById('zone-metric').hidden = t !== 'areas';
+      if (t === 'parcels') optParcels.addTo(map); else map.removeLayer(optParcels);
       if (t === 'parcels') { loadParcels(); if (map.getZoom() < 10) map.flyTo(map.getCenter(), 10.5); }
       renderLegend();
     }
@@ -299,7 +301,7 @@
     let shownRoutes = null;
     const OPT_COL = ['#002B5C', '#00857A', '#7C3AED'];
     function showRoutes(sid, best) {
-      routeLayer.clearLayers();
+      routeLayer.clearLayers(); optParcels.clearLayers();
       const R = DCR.routes && DCR.routes.sections[sid];
       if (!R) return false;
       const b = L.latLngBounds([]);
@@ -325,7 +327,7 @@
           renderer: optRenderer,
           style: (ft) => ({ color: LAND_COL[ft.properties.a], weight: 0.6, fillColor: LAND_COL[ft.properties.a], fillOpacity: 0.45 }),
           onEachFeature: (ft, l) => l.bindTooltip(`Land parcel on <b>Option ${ft.properties.o}</b> <span class="tag real">REAL</span><br>Access: <b>${ft.properties.a === 'Granted' ? 'agreed' : ft.properties.a === 'Unknown' ? 'not recorded' : ft.properties.a.toLowerCase()}</b> <span class="tag fake">FICTIONAL</span>`, { sticky: true }),
-        }).addTo(routeLayer).bringToBack();
+        }).addTo(optParcels);
       }).catch(() => {});
       shownRoutes = sid;
       closeCard();
@@ -353,12 +355,12 @@
         ['Extra FEED cost (£k)', false, (o) => o.feed_cost_change_gbpk, 'low'],
         ['Extra programme time (days)', false, (o) => o.programme_change_days, 'low'],
       ];
-      const head = R.map((o, i) => `<th class="${i === pick ? 'pick' : ''}">${i ? 'Option ' + i : 'Current'}${i === best ? ' ★' : ''}</th>`).join('');
+      const head = R.map((o, i) => `<th class="${i === pick ? 'pick' : ''}">${i ? 'Option ' + i : 'Current'}</th>`).join('');
       const body = rows.map(([label, real, get, better]) => {
         const v = R.map((o, i) => get(o, i));
         const nums = v.filter((x) => x != null);
         const top = nums.length ? (better === 'low' ? Math.min(...nums) : Math.max(...nums)) : null;
-        return `<tr><td>${label} <span class="tag ${real ? 'real' : 'fake'}">${real ? 'REAL' : 'FICT.'}</span></td>${v.map((x, i) => `<td class="num ${i === pick ? 'pick' : ''} ${x != null && x === top && new Set(nums).size > 1 ? 'best' : ''}">${n(x)}</td>`).join('')}</tr>`;
+        return `<tr><td>${label} <span class="tag ${real ? 'real' : 'fake'}">${real ? 'REAL' : 'FICT.'}</span></td>${v.map((x, i) => `<td class="num ${i === pick ? 'pick' : ''}">${n(x)}</td>`).join('')}</tr>`;
       }).join('');
       return `<table class="opt-table"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
     }
@@ -368,7 +370,7 @@
       const o = R[pick];
       const list = (a) => (a.length ? a.map(esc).join(', ') : 'none');
       document.getElementById('side-content').innerHTML = `<h3>${esc(M.byId[sid].short)}: ${esc(o.option)}${pick === best ? ' <span class="rec">Recommended</span>' : ''}</h3>
-        <p class="muted" style="margin:0 0 8px">Illustrative corridors, not real alignments. Green = best of the three.</p>
+        <p class="muted" style="margin:0 0 8px">Illustrative corridors, not real alignments.</p>
         ${optionTable(sid, pick, best)}
         <h4>Protected sites crossed by this option <span class="tag real">REAL</span></h4><p class="opt-list">${list(o.protected_sites_crossed)}</p>
         <h4>Within 500 m</h4><p class="opt-list">${list(o.protected_sites_within_500m)}</p>
@@ -379,7 +381,7 @@
     function closeCard() { document.getElementById('side-card').hidden = true; }
     document.getElementById('side-close').addEventListener('click', () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds, { duration: 0.6 }); });
 
-    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => { routeLayer.clearLayers(); shownRoutes = null; }, setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); shownRoutes = null; setTab('areas'); const el = document.getElementById('zone-metric'); if (el) el.value = 'env_sensitivity'; setZoneMetric('env_sensitivity'); map.stop(); if (map.getContainer().offsetWidth) map.fitBounds(mainBounds, { animate: false }); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.stop(); map.invalidateSize(); map.fitBounds(mainBounds, { animate: false }); } };
+    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => { routeLayer.clearLayers(); optParcels.clearLayers(); shownRoutes = null; }, setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); optParcels.clearLayers(); shownRoutes = null; setTab('areas'); const el = document.getElementById('zone-metric'); if (el) el.value = 'env_sensitivity'; setZoneMetric('env_sensitivity'); map.stop(); if (map.getContainer().offsetWidth) map.fitBounds(mainBounds, { animate: false }); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.stop(); map.invalidateSize(); map.fitBounds(mainBounds, { animate: false }); } };
     document.getElementById('map-reset').addEventListener('click', () => DCR.map.reset());
   };
 })();

@@ -333,19 +333,16 @@
     const pick = document.getElementById('ro-pick');
     let sid = 'S4';
     const draw = () => {
-      const R = DCR.routes.sections[sid], best = DCR.bestRoute(R);
       pick.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.sid === sid));
-      const o = R[best];
-      document.getElementById('ro-why').innerHTML = best
-        ? `<b>Suggested: ${esc(o.option)}</b>: ${o.protected_sites_crossed.length} protected sites crossed (current ${R[0].protected_sites_crossed.length}), ${o.households_within_2km.toLocaleString('en-GB')} homes within 2 km (current ${R[0].households_within_2km.toLocaleString('en-GB')}), +£${o.feed_cost_change_gbpk}k and +${o.programme_change_days} days.`
-        : '<b>Suggested: keep the current route.</b> The alternatives do not avoid enough constraints to justify the extra FEED cost and time.';
-      document.getElementById('ro-table').innerHTML = DCR.routeTable(sid, best, best);
+      document.getElementById('ro-why').innerHTML = `<button type="button" class="ask-ai" id="ro-ask">✦ Ask the AI which route to take for ${esc(M.byId[sid].short)}</button>`;
+      document.getElementById('ro-ask').onclick = () => DCR.askAssistant && DCR.askAssistant(`Which route should we take for ${M.byId[sid].short}?`);
+      document.getElementById('ro-table').innerHTML = DCR.routeTable(sid, -1, -1);
     };
     pick.innerHTML = ids.map((id) => `<button type="button" data-sid="${id}">${esc(M.byId[id].short)} <span class="rag ${M.byId[id].rag}">${M.byId[id].rag}</span></button>`).join('');
     pick.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { sid = b.dataset.sid; draw(); }));
     document.getElementById('ro-map').addEventListener('click', () => {
       DCR.showPage('map'); DCR.map.setTab('environment');
-      setTimeout(() => DCR.map.showRoutes(sid, DCR.bestRoute(DCR.routes.sections[sid])), 150);
+      setTimeout(() => DCR.map.showRoutes(sid, -1), 150);
     });
     DCR.showRouteOptions = (id) => { if (DCR.routes.sections[id]) { sid = id; draw(); } };
     draw();
