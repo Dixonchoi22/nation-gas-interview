@@ -476,3 +476,8 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .ai-chips{display:block}
 .chat-welcome.small .steps button{font-size:12px;padding:6px 10px;box-shadow:none}
 .chat-welcome.small .steps-h{margin-top:0}
+.chat-reset{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;border:1px solid #C9D3E0;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--grey)}
+.chat-reset:hover{color:var(--blue);border-color:var(--blue)}
+.chat-reset+.chat-toggle{margin-left:0}
+.map-reset{position:absolute;left:12px;top:88px;z-index:800;font:inherit;font-size:12px;font-weight:700;color:var(--blue);background:#fff;border:0;border-radius:8px;padding:6px 10px;box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:pointer}
+.map-reset:hover{background:var(--accent-soft)}

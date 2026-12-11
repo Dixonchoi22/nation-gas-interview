@@ -202,7 +202,7 @@
       'What would you tell the board?',
     ];
     const chips = document.getElementById('ai-hero-chips');
-    chips.innerHTML = `<div class="steps-h">Demo steps <span>click in order</span></div>
+    chips.innerHTML = `<div class="steps-h">Suggested questions</div>
       <ol class="steps">${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
       <details class="more-q"><summary>More example questions</summary><div>${QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('')}</div></details>`;
     const markNext = () => {
@@ -228,6 +228,21 @@
     function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; }
     input.addEventListener('input', autosize);
     DCR.askAssistant = (q) => ask(q);
+
+    // Reset: clear the conversation, bring back the demo steps, put the map back to its default view
+    const welcome = document.getElementById('chat-welcome');
+    document.getElementById('chat-reset').addEventListener('click', () => {
+      convo.length = 0;
+      log.innerHTML = '';
+      welcome.classList.remove('small');
+      chips.querySelectorAll('.steps button').forEach((b) => b.classList.remove('done'));
+      markNext();
+      log.appendChild(welcome);
+      if (DCR.map) DCR.map.reset();
+      DCR.showPage('map');
+      DCR.setSplit(false);
+      input.value = ''; input.focus();
+    });
 
     function bubble(cls, html) {
       const w = document.getElementById('chat-welcome');

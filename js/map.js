@@ -323,6 +323,7 @@
     function closeCard() { document.getElementById('side-card').hidden = true; }
     document.getElementById('side-close').addEventListener('click', () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds, { duration: 0.6 }); });
 
-    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => routeLayer.clearLayers(), setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); map.flyToBounds(mainBounds); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
+    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => routeLayer.clearLayers(), setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); setTab('areas'); const el = document.getElementById('zone-metric'); if (el) el.value = 'env_sensitivity'; setZoneMetric('env_sensitivity'); map.flyToBounds(mainBounds, { duration: 0.6 }); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
+    document.getElementById('map-reset').addEventListener('click', () => DCR.map.reset());
   };
 })();
