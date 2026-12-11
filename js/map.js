@@ -293,9 +293,36 @@
       document.getElementById('side-content').innerHTML = html;
       document.getElementById('side-card').hidden = false;
     }
+    // ---------- route options (illustrative): current route + two alternative corridors, scored on real map layers
+    const routeLayer = L.layerGroup().addTo(map);
+    const OPT_COL = ['#002B5C', '#00857A', '#7C3AED'];
+    function showRoutes(sid, best) {
+      routeLayer.clearLayers();
+      const R = DCR.routes && DCR.routes.sections[sid];
+      if (!R) return false;
+      const b = L.latLngBounds([]);
+      R.forEach((o, i) => {
+        const ll = o.geometry.coordinates.map(([x, y]) => [y, x]);
+        b.extend(ll);
+        const rec = i === best;
+        const line = L.polyline(ll, { color: OPT_COL[i], weight: rec ? 7 : 4, opacity: rec ? 1 : 0.85, dashArray: i ? '10 7' : null }).addTo(routeLayer);
+        const tip = `<b>${esc(o.option)}</b>${rec ? ' <span class="tag real" style="background:#97D121;color:#1F2937;border:0">RECOMMENDED</span>' : ''}<br>`
+          + `Protected sites crossed: <b>${o.protected_sites_crossed.length}</b> <span class="tag real">REAL</span>${o.protected_sites_crossed.length ? '<br><span style="color:#6B7280">' + esc(o.protected_sites_crossed.join(', ')) + '</span>' : ''}<br>`
+          + `Households within 2 km: <b>${o.households_within_2km.toLocaleString('en-GB')}</b> <span class="tag real">REAL</span><br>`
+          + `Objection rate: <b>${o.objection_rate_pct}%</b> · refused access: <b>${o.refused_access_share_pct}%</b> <span class="tag fake">FICTIONAL</span><br>`
+          + `Length ${o.length_km} km · FEED cost +£${o.feed_cost_change_gbpk}k · +${o.programme_change_days} days <span class="tag fake">FICTIONAL</span>`;
+        line.bindTooltip(tip, { sticky: true, className: 'zone-tooltip' });
+        const mid = ll[Math.floor(ll.length / 2)];
+        L.marker(mid, { icon: L.divIcon({ className: 'opt-label', html: `<span style="background:${OPT_COL[i]}">${i ? 'Option ' + i : 'Current'}${rec ? ' ★' : ''}</span>`, iconSize: null }) }).addTo(routeLayer);
+      });
+      closeCard();
+      map.flyToBounds(b.pad(0.25), { duration: 0.8 });
+      return true;
+    }
+
     function closeCard() { document.getElementById('side-card').hidden = true; }
     document.getElementById('side-close').addEventListener('click', () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds, { duration: 0.6 }); });
 
-    DCR.map = { leaflet: map, select, highlight, setTab, setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
+    DCR.map = { leaflet: map, select, highlight, setTab, showRoutes, clearRoutes: () => routeLayer.clearLayers(), setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); routeLayer.clearLayers(); map.flyToBounds(mainBounds); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
   };
 })();

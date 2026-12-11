@@ -14,9 +14,10 @@
     'Write plain English for a senior manager. The first time you use an abbreviation, give the full name (for example "cost efficiency (CPI) 0.85"). Money is in GBP thousands: write £741k, £1,575k.',
     'Be specific: name the sections, the numbers and the most likely cause, then one recommended action.',
     'You also control the dashboard next to the chat. Choose the view that best shows your answer.',
-    'Reply ONLY as JSON: {"answer": string, "section_ids": string[], "actions": {"view": "map"|"dashboard"|"none", "map_tab": "areas"|"parcels"|"environment", "colour_by": "env_sensitivity"|"households"|"survey_complete_pct"|"objection_rate_pct", "focus_section": "S1".."S6", "dashboard_section": "kpis"|"cost"|"milestones"|"partners"|"risk"|"pipeline"|"external"|"sources", "breakdown_section": "S1".."S6"}}.',
+    'Reply ONLY as JSON: {"answer": string, "section_ids": string[], "actions": {"view": "map"|"dashboard"|"none", "map_tab": "areas"|"parcels"|"environment", "colour_by": "env_sensitivity"|"households"|"survey_complete_pct"|"objection_rate_pct", "focus_section": "S1".."S6", "dashboard_section": "kpis"|"cost"|"milestones"|"partners"|"risk"|"pipeline"|"external"|"sources", "breakdown_section": "S1".."S6", "route_options": "S1".."S5", "recommended_option": 0|1|2}}.',
     'section_ids are the ids (S1–S6) the answer is about. All action fields are optional: use the map for places, land access, surveys, objections, environment and households (areas tab + colour_by; parcels tab for land access; environment tab for protected sites; focus_section to zoom in and open that section card); use the dashboard for budget, cost breakdown (dashboard_section "cost" + breakdown_section), key dates, design companies, risks and change requests.',
-    'Keep the answer under 130 words; use short lines starting with "• " for lists.',
+    'When the user wants to FIX a problem in a section: (1) diagnose the cause from the data (cost breakdown cause, land refusals, objections, protected sites, late dates); (2) if it is a route problem (land refusals, protected sites, objections, households), compare the options in route_options for that section and recommend one, quoting sites crossed, households, objection %, cost and days; set actions.route_options to the section id and actions.recommended_option to the option index; (3) if it is a cost problem, say a new route will not recover money already spent, and use cost_recovery_what_if plus the worst type of work to give 2–3 concrete actions; (4) end with "Recommendation:" and one line on what to check next.',
+    'Keep the answer under 170 words; use short lines starting with "• " for lists.',
   ].join(' ');
 
   let apiKey = ''; // in-memory only
@@ -36,6 +37,18 @@
 
     // ---------- offline answers (template strings over computed metrics)
     const QUESTIONS = [
+      {
+        q: 'Section D is behind: which route option should we take to fix it?',
+        a() {
+          const R = DCR.routes && DCR.routes.sections.S4;
+          if (!R) return { answer: 'Route options are not loaded.', ids: [] };
+          const sc = (o) => o.protected_sites_crossed.length * 3 + o.refused_access_share_pct / 2 + o.objection_rate_pct / 5 + o.households_within_2km / 20000;
+          const best = R.map((o, i) => [sc(o), i]).sort((a, b) => a[0] - b[0])[0][1];
+          const line = (o, i) => `• ${o.option}: ${o.protected_sites_crossed.length} protected sites crossed, ${o.households_within_2km.toLocaleString('en-GB')} homes within 2 km, objections ${o.objection_rate_pct}%, refused access ${o.refused_access_share_pct}%${i ? `, +£${o.feed_cost_change_gbpk}k, +${o.programme_change_days} days` : ''}`;
+          setTimeout(() => { DCR.setSplit(true); DCR.showPage('map'); DCR.map.setTab('environment'); setTimeout(() => DCR.map.showRoutes('S4', best), 120); }, 0);
+          return { answer: `Section D is behind because surveys are blocked: 804 land parcels refused access, plus high objections.\n\n${R.map(line).join('\n')}\n\nRecommendation: ${best ? R[best].option + ' avoids the protected sites and more of the refusals, for a modest FEED cost and delay' : 'keep the current route and focus on land negotiations'}. Next: test it with the land team and the environmental lead before re-surveying.`, ids: [] };
+        },
+      },
       {
         q: 'Which sections are over cost or behind schedule?',
         a() {
@@ -132,6 +145,8 @@
         land_parcels_within_150m: DCR.parcelSummary && { note: 'Parcel count is REAL (HM Land Registry); access status is fictional', by_section: DCR.parcelSummary },
         map_areas_near_route: M.gis && { note: 'Areas are REAL ONS LSOA 2021; households within 2 km are REAL Census 2021; survey %, objection rate and refusals are fictional; high_env = areas with REAL environmental sensitivity 4–5', by_section: Object.fromEntries(Object.entries(M.gis).map(([id, g]) => [id, { areas: g.zones, households_within_2km: g.households_2km, avg_survey_complete_pct: g.avg_survey, avg_objection_rate_pct: Math.round(g.avg_objection * 10) / 10, high_environmental_sensitivity_areas: g.high_env }])) },
         external_public_data: M.ext && { source: 'National Gas Data Portal (public)', from: M.ext.from, to: M.ext.to, unit: 'mcm/d', lowest_demand_week: { start: M.ext.low_window.start, end: M.ext.low_window.end, avg_demand: Math.round(M.ext.low_window.avg) }, last7_avg_demand: Math.round(M.ext.latest7), ratio: Math.round(M.ext.ratio * 10) / 10, outage_risks: M.ext.outage_risks.map((r) => ({ id: r.id, section_id: r.section_id, score: r.score })) },
+        route_options: DCR.routes && { note: 'Illustrative route options (0 = current route). protected sites and households are REAL; objection, refused access, FEED cost and programme change are FICTIONAL estimates. Changing route fixes land, environment and objection problems, not cost overspend on work already done.', by_section: Object.fromEntries(Object.entries(DCR.routes.sections).map(([id, R]) => [id, R.map((o, i) => ({ index: i, option: o.option, length_km: o.length_km, protected_sites_crossed: o.protected_sites_crossed, international_sites_crossed: o.international_sites_crossed, protected_sites_within_500m: o.protected_sites_within_500m.length, households_within_2km: o.households_within_2km, objection_rate_pct: o.objection_rate_pct, refused_access_share_pct: o.refused_access_share_pct, feed_cost_change_gbpk: o.feed_cost_change_gbpk, programme_change_days: o.programme_change_days }))])) },
+        cost_recovery_what_if: Object.fromEntries(M.sections.map((s) => [s.id, { forecast_final_cost_now: k(s.eac), forecast_if_remaining_work_on_budget: k(s.ac + (s.allowance - s.ev)), saving_if_fixed_now: k(s.eac - (s.ac + (s.allowance - s.ev))), remaining_budget_value_of_work: k(s.allowance - s.ev) }])),
         improvement_pipeline: M.pipeline.map((p) => ({ id: p.id, improvement: p.improvement, value: p.value, effort: p.effort, priority: p.priority, hours_saved_per_month: p.hours_saved_per_month, status: p.status, quick_win: p.quick_win })),
       };
     }
@@ -290,8 +305,14 @@
     function applyActions(a, ids, el) {
       const done = [];
       const sid = M.byId[a.focus_section] ? a.focus_section : null;
+      if (DCR.map && DCR.map.clearRoutes) DCR.map.clearRoutes();
       const view = a.view === 'dashboard' || (a.dashboard_section && a.view !== 'map') ? 'dash' : (a.view === 'map' || a.map_tab || a.colour_by || sid) ? 'map' : null;
-      if (view === 'map' && DCR.map) {
+      if (a.route_options && DCR.map && DCR.routes && DCR.routes.sections[a.route_options]) {
+        DCR.setSplit(true); DCR.showPage('map'); DCR.map.setTab('environment');
+        const best = Number.isInteger(a.recommended_option) ? a.recommended_option : -1;
+        setTimeout(() => DCR.map.showRoutes(a.route_options, best), 120);
+        done.push('Route options for ' + M.byId[a.route_options].short + (best > 0 ? ' · Option ' + best + ' recommended' : best === 0 ? ' · keep current route' : ''));
+      } else if (view === 'map' && DCR.map) {
         DCR.setSplit(true); DCR.showPage('map');
         if (TAB_NAMES[a.map_tab]) { DCR.map.setTab(a.map_tab); done.push('Map tab: ' + TAB_NAMES[a.map_tab]); }
         if (DCR.ZONE_METRICS[a.colour_by]) { DCR.map.setTab('areas'); DCR.map.setMetric(a.colour_by); done.push('Areas coloured by ' + DCR.ZONE_METRICS[a.colour_by].label.replace(/^(REAL|FICTIONAL) · /, '')); }

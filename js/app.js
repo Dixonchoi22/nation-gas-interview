@@ -413,23 +413,24 @@
 
   // ---------- boot
   async function boot() {
-    let data, gis = null, ext = null, sites = null, parcels = null, bd = null;
+    let data, gis = null, ext = null, sites = null, parcels = null, bd = null, routes = null;
     const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
     try {
-      [data, gis, ext, sites, parcels, bd] = await Promise.all([
+      [data, gis, ext, sites, parcels, bd, routes] = await Promise.all([
         getJSON('data/data.json'),
         getJSON('data/gis_zones.geojson').catch(() => null),
         getJSON('data/external_nationalgas.json').catch(() => null),
         getJSON('data/protected_sites_map.geojson').catch(() => null),
         getJSON('data/parcels_summary.json').catch(() => null),
         getJSON('data/cost_breakdown.json').catch(() => null),
+        getJSON('data/route_options.json').catch(() => null),
       ]);
     } catch (e) {
       document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="warn" style="color:#C00000">Could not load data/data.json. Run a local server: python -m http.server</p>');
       throw e;
     }
     DCR.data = data;
-    DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels;
+    DCR.gis = gis; DCR.ext = ext; DCR.sites = sites; DCR.parcelSummary = parcels; DCR.routes = routes;
     const M = (DCR.M = computeMetrics(data, gis, ext));
     (document.getElementById('data-date') || {}).textContent = `Hydrogen pipeline FEED programme (fictional) · data date ${f.date(M.dataDate)} · £k`;
 
