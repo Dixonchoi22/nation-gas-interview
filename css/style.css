@@ -494,3 +494,7 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .steps button b{display:none!important}
 .steps button.next{border:1.5px solid var(--blue)}
 .steps button.next::after{content:"→";margin-left:auto;font-weight:700;color:var(--blue)}
+.starter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.starter button{font:inherit;font-size:13.5px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid #DADADA;background:#fff;color:var(--ink);cursor:pointer;box-shadow:var(--card-sh)}
+.starter button:hover{border-color:var(--blue);background:var(--accent-soft);color:var(--blue)}
+@media (max-width:700px){.starter{grid-template-columns:1fr}}

@@ -202,8 +202,13 @@
       'What would you tell the board?',
     ];
     const chips = document.getElementById('ai-hero-chips');
-    chips.innerHTML = `<div class="steps-h">Suggested question</div>
-      <ol class="steps">${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
+    // starter suggestions: our first question mixed in random order with a few other examples
+    const extra = QUESTIONS.map((x, i) => i).slice(1).sort(() => Math.random() - 0.5).slice(0, 3);
+    const starters = [{ step: 0 }].concat(extra.map((i) => ({ i }))).sort(() => Math.random() - 0.5);
+    chips.innerHTML = `<div class="starter">${starters.map((x) => x.step === 0
+        ? `<button type="button" data-start="0">${esc(STEPS[0])}</button>`
+        : `<button type="button" data-i="${x.i}">${esc(QUESTIONS[x.i].q)}</button>`).join('')}</div>
+      <ol class="steps" hidden>${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
       <details class="more-q"><summary>More example questions</summary><div>${QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('')}</div></details>`;
     // once the chat has started, the list goes away and only the next suggested question sits above the input box
     const nextBox = document.getElementById('next-q');
@@ -212,7 +217,7 @@
       chips.querySelectorAll('.steps button').forEach((b) => b.classList.toggle('next', b === next));
       const started = !!log.querySelector('.msg');
       nextBox.hidden = !started || !next;
-      if (started && next) nextBox.innerHTML = `<span>Suggested next</span><button type="button">${esc(STEPS[+next.dataset.step])}</button>`;
+      if (started && next) nextBox.innerHTML = `<span>Suggested</span><button type="button">${esc(STEPS[+next.dataset.step])}</button>`;
       if (started && next) nextBox.querySelector('button').onclick = () => next.click();
     };
     markNext();
@@ -222,6 +227,8 @@
       const q = STEPS[+b.dataset.step];
       ask(mode() === 'live' && apiKey ? q : (+b.dataset.step === 0 ? QUESTIONS[0].q : q));
     }));
+    chips.querySelectorAll('.starter button[data-start]').forEach((b) => b.addEventListener('click', () => chips.querySelector('.steps button[data-step="0"]').click()));
+    chips.querySelectorAll('.starter button[data-i]').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
     chips.querySelectorAll('.more-q button').forEach((b) => b.addEventListener('click', () => ask(QUESTIONS[+b.dataset.i].q)));
     document.getElementById('ai-hero-form').addEventListener('submit', (e) => {
       e.preventDefault();
