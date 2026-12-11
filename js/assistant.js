@@ -143,12 +143,17 @@
     const toggle = document.getElementById('chat-toggle');
     const convo = [];   // conversation turns {role:'user'|'model', text}, in memory only
 
+    let fitted = false;
     DCR.setSplit = (on) => {
       shell.classList.toggle('chat-only', !on);
       toggle.textContent = on ? '← Chat only' : 'Show dashboard →';
-      if (on && DCR.map && DCR.map.leaflet) setTimeout(() => DCR.map.leaflet.invalidateSize(), 50);
+      if (on && DCR.map && DCR.map.leaflet) setTimeout(() => {
+        // the map was built while hidden (size 0): fit it to the route the first time it is shown
+        if (!fitted && DCR.map.fit) { DCR.map.fit(); fitted = true; } else DCR.map.leaflet.invalidateSize();
+      }, 30);
     };
     toggle.addEventListener('click', () => DCR.setSplit(shell.classList.contains('chat-only')));
+    if (DCR.wantSplit) DCR.setSplit(true);
 
     const keyInput = document.getElementById('api-key');
     keyInput.addEventListener('input', () => { apiKey = keyInput.value.trim(); modeLabel(); });
@@ -230,25 +235,48 @@
       const body = await res.json();
       return (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
     }
-    // Google Gemini API (key starting AIza). Tries a few model names in case one is retired.
-    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-    async function askGemini(userText) {
+    // Google Gemini API (key starting AIza). Cheapest model first ("Flash-Lite"); later names are fallbacks if one is retired.
+    // Streams the reply so the model's thinking summary appears live; the final answer is shown when it is complete.
+    const GEMINI_MODELS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash'];
+    async function askGemini(userText, onThought) {
       let last = '';
       for (const model of GEMINI_MODELS) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: turns(userText).map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
-            generationConfig: { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json' },
-          }),
-        });
-        if (res.status === 404) { last = 'model not found'; continue; }
-        if (!res.ok) { let msg = ''; try { msg = (await res.json()).error.message; } catch (e) { /* ignore */ } throw new Error(`Gemini error ${res.status}${msg ? ': ' + msg : ''}`); }
-        const body = await res.json();
-        const parts = (body.candidates && body.candidates[0] && body.candidates[0].content && body.candidates[0].content.parts) || [];
-        return parts.filter((p) => !p.thought).map((p) => p.text || '').join('');
+        for (const thinking of [true, false]) {   // older models reject thinkingConfig: retry the same model without it
+          const gen = { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json' };
+          if (thinking) gen.thinkingConfig = { thinkingBudget: 1024, includeThoughts: true };
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: turns(userText).map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
+              generationConfig: gen,
+            }),
+          });
+          if (res.status === 404) { last = 'model not found'; break; }
+          if (res.status === 400 && thinking) { last = 'bad request'; continue; }
+          if (!res.ok) { let msg = ''; try { msg = (await res.json()).error.message; } catch (e) { /* ignore */ } throw new Error(`Gemini error ${res.status}${msg ? ': ' + msg : ''}`); }
+          let answer = '', thought = '', buf = '';
+          const take = (line) => {
+            if (!line.startsWith('data:')) return;
+            let j; try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
+            const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+            parts.forEach((p) => {
+              if (p.thought) { thought += p.text || ''; if (onThought) onThought(thought, model); }
+              else answer += p.text || '';
+            });
+          };
+          const reader = res.body.getReader(), dec = new TextDecoder();
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split(/\r?\n/); buf = lines.pop();
+            lines.forEach(take);
+          }
+          take(buf.trim());
+          return { text: answer, thought, model };
+        }
       }
       throw new Error('Gemini ' + last);
     }
@@ -264,14 +292,20 @@
       const google = apiKey.startsWith('AIza');
       try {
         const userText = `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}`;
-        const text = google ? await askGemini(userText) : await askClaude(userText);
+        const onThought = (t, model) => {
+          el.innerHTML = `<details class="think" open><summary>Thinking · ${esc(model)}</summary><div>${esc(t)}</div></details>`;
+          log.scrollTop = log.scrollHeight;
+        };
+        const r = google ? await askGemini(userText, onThought) : { text: await askClaude(userText), thought: '', model: MODEL };
+        const text = r.text;
         const m = text.match(/\{[\s\S]*\}/);
         if (!m) throw new Error('Reply was not JSON');
         const parsed = JSON.parse(m[0]);
         if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
         const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
         convo.push({ role: 'user', text: 'QUESTION: ' + q }, { role: 'model', text: JSON.stringify({ answer: parsed.answer, section_ids: ids }) });
-        show(el, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'} · numbers from the dashboard metrics`);
+        show(el, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'} (${r.model}) · numbers from the dashboard metrics`);
+        if (r.thought) el.insertAdjacentHTML('afterbegin', `<details class="think"><summary>Thinking · ${esc(r.model)}</summary><div>${esc(r.thought)}</div></details>`);
       } catch (err) {
         console.warn(err);
         offline(q, el, `Live mode failed (${err.message}). Showing offline answer.`);

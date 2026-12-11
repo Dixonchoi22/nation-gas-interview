@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612111030">
+<link rel="stylesheet" href="css/style.css?v=202612111400">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -16,16 +16,6 @@
     <span class="page-tabs" role="tablist">
       <button role="tab" data-page="map" class="on">Map</button>
       <button role="tab" data-page="dash">Dashboard</button>
-    </span>
-    <span class="dash-links" id="dash-links" hidden>
-    <a href="#kpis">KPIs</a>
-    <a href="#cost">Cost &amp; schedule</a>
-    <a href="#milestones">Key dates</a>
-    <a href="#partners">Design companies</a>
-    <a href="#risk">Risks</a>
-    <a href="#pipeline">Improvements</a>
-    <a href="#external">External data</a>
-    <a href="#sources">Sources</a>
     </span>
   </nav>
 </header>
@@ -85,17 +75,26 @@
   </section>
 </div>
 <div class="page" id="page-dash" hidden>
+    <nav class="dash-links" id="dash-links" aria-label="Dashboard sections">
+    <a href="#kpis">KPIs</a>
+    <a href="#cost">Cost &amp; schedule</a>
+    <a href="#milestones">Key dates</a>
+    <a href="#partners">Design companies</a>
+    <a href="#risk">Risks</a>
+    <a href="#pipeline">Improvements</a>
+    <a href="#external">External data</a>
+    <a href="#sources">Sources</a>
+    </nav>
 
   <!-- 3. KPIs -->
   <section id="kpis" class="panel">
-    <div class="stage-strip" aria-label="How this tool helps at each project stage">
-      <div class="stg"><div class="stg-h">1. Feasibility</div><div class="stg-q">Which route is best?</div><div class="stg-u">Compare route options on the map: protected sites, homes, land parcels.</div><div class="stg-r">Useful</div></div>
-      <div class="stg now"><div class="stg-h">2. FEED + consultation + consent <span class="here">We are here</span></div><div class="stg-q">Is the design on time? Can we get onto the land? Is the FEED budget enough?</div><div class="stg-u">Land access and surveys, consultation objections, design company delivery, FEED budget (cost and schedule efficiency).</div><div class="stg-r">Most useful</div></div>
-      <div class="stg"><div class="stg-h">3. Construction</div><div class="stg-q">How fast are we building? Is it safe?</div><div class="stg-u">Same cost and schedule tracking at a much bigger scale, plus metres of pipe laid, weld quality and safety.</div><div class="stg-r">Very useful (needs upgrading)</div></div>
-      <div class="stg"><div class="stg-h">4. Operation</div><div class="stg-q">Is the network running well?</div><div class="stg-u">Not the main use: operations have their own systems.</div><div class="stg-r low">Limited</div></div>
+    <div class="stepper" aria-label="Project stage">
+      <span class="step" title="Which route is best? Compare route options on the map.">1 · Feasibility</span>
+      <span class="step now" title="Design, surveys, land access, consultation and consent. Budget tracked here is the FEED budget, not construction.">2 · FEED <b>We are here</b></span>
+      <span class="step" title="Same tracking at a bigger scale, plus pipe laid, welds and safety.">3 · Construction</span>
+      <span class="step" title="Operations have their own systems.">4 · Operation</span>
     </div>
-    <p class="stage-banner"><b>This dashboard shows stage 2: FEED</b> (front-end engineering design). We design the route, survey the land, assess the environment, consult the public and prepare the consent application. The money tracked here is the FEED budget for that work, not the cost of building the pipeline.</p>
-    <h2>Headline numbers (all sections) <span class="tag fake">FICTIONAL</span> <span class="muted" id="kpi-note"></span></h2>
+    <h2>Headline <span class="tag fake">FICTIONAL</span> <span class="muted" id="kpi-note"></span></h2>
     <div class="kpi-grid" id="kpi-grid"></div>
   </section>
 
@@ -104,18 +103,18 @@
     <h2>Cost &amp; schedule <span class="tag fake">FICTIONAL</span></h2>
     <div class="two-col">
       <div class="card">
-        <h3>Planned work vs work done vs money spent, added up month by month (“S-curve”, £k)</h3>
+        <h3>Plan vs done vs spent (£k)</h3>
         <div class="chart-box"><canvas id="scurve"></canvas></div>
         <p class="explain"><b>How to read it:</b> each line adds up month by month. Grey dashed = work we planned. Green = value of work actually done. Red = money spent. <b>Red above green = over cost. Green below grey = behind schedule.</b></p>
       </div>
       <div class="card">
-        <h3>Each section: is it over cost or behind schedule?</h3>
+        <h3>By section</h3>
         <div class="table-wrap"><table id="section-table" class="data"></table></div>
         <p class="explain"><b>How to read it:</b> <b>Progress</b>: the black line is how much of this year’s work should be done by now; the coloured bar is how much is actually done (red = 10 or more points behind). Cost efficiency below 1 = over cost; schedule efficiency below 1 = behind. Forecast final cost assumes today’s efficiency continues. Negative forecast over / under = over budget. Status is Red if either efficiency is below 0.90, Amber below 0.95. Click a row to see it on the map.</p>
       </div>
     </div>
     <div class="card" id="breakdown-card">
-      <h3>Where does the money go? Cost breakdown by type of work <span class="tag fake">FICTIONAL</span></h3>
+      <h3>Where the money goes <span class="tag fake">FICTIONAL</span></h3>
       <div class="bd-pick" id="bd-pick" role="tablist"></div>
       <p class="bd-why" id="bd-why"></p>
       <div class="table-wrap"><table id="bd-table" class="data"></table></div>
@@ -125,7 +124,7 @@
 
   <!-- 5. Milestones -->
   <section id="milestones" class="panel">
-    <h2>Key dates: are we on time? <span class="tag fake">FICTIONAL</span></h2>
+    <h2>Key dates <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="ms-summary"></p>
       <div class="table-wrap tall"><table id="ms-table" class="data"></table></div>
@@ -135,8 +134,7 @@
 
   <!-- 6. Partners -->
   <section id="partners" class="panel">
-    <h2>Design companies: do they deliver on time and to standard? <span class="tag fake">FICTIONAL</span></h2>
-    <p class="lead">We pay two design companies (Design Partner A and B) to produce design documents. We check two things: did they send each document by its due date, and was it good enough the first time?</p>
+    <h2>Design companies <span class="tag fake">FICTIONAL</span></h2>
     <div class="two-col">
       <div class="card"><div class="partner-big" id="partner-big"></div></div>
       <div class="card">
@@ -148,7 +146,7 @@
 
   <!-- 7. Risk & change -->
   <section id="risk" class="panel">
-    <h2>Risks: what could go wrong? <span class="tag fake">FICTIONAL</span></h2>
+    <h2>Risks <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="risk-summary"></p>
       <div class="table-wrap tall"><table id="risk-table" class="data"></table></div>
@@ -156,13 +154,12 @@
     </div>
     <div class="two-col" style="margin-top:16px">
       <div class="card">
-        <h3>Change requests: proposed changes to cost, scope or dates</h3>
+        <h3>Change requests</h3>
         <p class="lead small" id="change-summary"></p>
         <div class="table-wrap"><table id="change-table" class="data"></table></div>
       </div>
       <div class="card">
-        <h3>Other organisations we depend on</h3>
-        <p class="lead small">For example hydrogen producers, gas storage sites and other gas networks. If they are not ready when we need them, we are delayed.</p>
+        <h3>Dependencies</h3>
         <div class="table-wrap"><table id="interface-table" class="data"></table></div>
       </div>
     </div>
@@ -170,7 +167,7 @@
 
   <!-- 9. Pipeline -->
   <section id="pipeline" class="panel">
-    <h2>Digital improvements: what I would build, in order <span class="tag fake">FICTIONAL</span></h2>
+    <h2>Digital improvements <span class="tag fake">FICTIONAL</span></h2>
     <div class="card">
       <p class="lead" id="pipe-summary"></p>
       <div class="table-wrap tall"><table id="pipeline-table" class="data"></table></div>
@@ -180,17 +177,17 @@
 
   <!-- 11. External public data -->
   <section id="external" class="panel">
-    <h2>External: National Gas Gas Data Portal (public data) <span class="tag real">REAL</span> <span class="muted" id="ext-snapshot"></span></h2>
+    <h2>External: public gas data <span class="tag real">REAL</span> <span class="muted" id="ext-snapshot"></span></h2>
     <div class="ext-banner">Real public operational data, unlike the rest of this page. Used here only to illustrate <b>outage-window risk for tie-ins</b> (see risk “Outage window for tie-in not available”).</div>
     <div class="two-col">
       <div class="card">
-        <h3>Daily gas flowing in at nearby terminals vs national demand (million cubic metres per day)</h3>
+        <h3>Terminal flows vs national demand (mcm/d)</h3>
         <div class="chart-box"><canvas id="ext-chart"></canvas></div>
         <p class="explain"><b>How to read it:</b> dark line = gas entering the network at Easington; teal = Teesside; grey dashed = total demand on the National Transmission System (NTS), right axis. The shaded week is when demand was lowest – the easiest time to take a pipe out of service to connect a new one (a “tie-in”).</p>
         <p class="note" id="ext-source"></p>
       </div>
       <div class="card">
-        <h3>What this tells the project</h3>
+        <h3>So what?</h3>
         <div class="mini-kpis" id="ext-kpis"></div>
         <ul id="ext-insights"></ul>
         <p class="note">Illustration only. Real tie-in outages are planned through the NTS maintenance and outage planning process, not from flow data alone. National Gas accepts no responsibility for the accuracy of the information; see the portal’s data disclaimer.</p>
@@ -200,7 +197,7 @@
 
   <!-- Data sources -->
   <section class="panel" id="sources">
-    <h2>Data sources: what is real and what is made up</h2>
+    <h2>Data sources</h2>
     <div class="table-wrap tall"><table class="sources-table"><thead><tr><th>What</th><th>Real or made up</th><th>Source</th></tr></thead><tbody><tr class="grp"><td colspan="3">Map</td></tr><tr><td>Basemap (streets, place names, coastline)</td><td><span class="tag real">REAL</span></td><td>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; Esri World Light Gray (Esri, HERE, Garmin)</td></tr><tr><td>Pipeline routes and Sections A–F</td><td><span class="tag fake">FICTIONAL</span></td><td>Illustrative only. Not real alignments or real projects.</td></tr><tr><td>Area boundaries (LSOA 2021)</td><td><span class="tag real">REAL</span></td><td>Office for National Statistics, <a href="https://geoportal.statistics.gov.uk/">Open Geography Portal</a>: Lower layer Super Output Areas (December 2021) with Rural Urban Classification 2021. Open Government Licence v3.0. Contains OS data © Crown copyright and database right.</td></tr><tr><td>Households per area</td><td><span class="tag real">REAL</span></td><td>Office for National Statistics, Census 2021 table TS041 “Number of households”, via <a href="https://www.nomisweb.co.uk/">Nomis</a>. Open Government Licence v3.0.</td></tr><tr><td>Environmental sensitivity (1–5) and protected sites</td><td><span class="tag real">REAL</span></td><td>Natural England open data (SSSI, SAC, SPA, Ramsar, National Nature Reserves, Ancient Woodland, National Parks, National Landscapes), downloaded 9 Dec 2026. Open Government Licence v3.0, © Natural England copyright; contains OS data © Crown copyright and database right. The 1–5 score is my own simple rule (see map legend).</td></tr><tr><td>Survey completion % and objection rate</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. In a real project: land referencing system and consultation database.</td></tr><tr><td>Land parcel shapes</td><td><span class="tag real">REAL</span></td><td>HM Land Registry <a href="https://use-land-property-data.service.gov.uk/datasets/inspire">INSPIRE Index Polygons</a>, within 150 m of the routes. Open Government Licence (<a href="https://use-land-property-data.service.gov.uk/datasets/inspire/#conditions">conditions</a>). This information is subject to Crown copyright and database rights 2026 and is reproduced with the permission of HM Land Registry. The polygons (including the associated geometry, namely x, y co-ordinates) are subject to Crown copyright and database rights 2026 Ordnance Survey 100026316.</td></tr><tr><td>Land parcel access status (agreed / pending / refused)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. In a real project: land referencing system.</td></tr><tr class="grp"><td colspan="3">Dashboard</td></tr><tr><td>Headline numbers, cost &amp; schedule, progress, forecasts</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up by a seeded script (data/generate_data.py). The calculations (CPI, SPI, EAC) are real formulas, done in JavaScript.</td></tr><tr><td>Cost breakdown by type of work</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up (data/generate_cost_breakdown.py). The parts add up exactly to each section’s totals.</td></tr><tr><td>Key dates (milestones)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up.</td></tr><tr><td>Design companies (Design Partner A and B)</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up. Not real contractors.</td></tr><tr><td>Risks, change requests, other organisations we depend on</td><td><span class="tag fake">FICTIONAL</span></td><td>Made up.</td></tr><tr><td>Digital improvements and hours saved</td><td><span class="tag fake">FICTIONAL</span></td><td>My own example ideas and estimates.</td></tr><tr><td>External data: gas entering at Easington and Teesside, national demand</td><td><span class="tag real">REAL</span></td><td>National Gas <a href="https://data.nationalgas.com/">Data Portal</a> (Find Gas Data API), snapshot 9 Dec 2026, gas days 30 Aug – 7 Dec 2026. Used under the portal’s terms; see the links under the chart.</td></tr><tr><td>AI assistant answers</td><td><span class="tag fake">FICTIONAL</span></td><td>Written from the dashboard’s own (made-up) numbers. The AI never calculates anything.</td></tr></tbody></table></div>
   </section>
 
@@ -216,10 +213,10 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612111030"></script>
-<script src="js/charts.js?v=202612111030"></script>
+<script src="js/map.js?v=202612111400"></script>
+<script src="js/charts.js?v=202612111400"></script>
 <script src="js/config.js" onerror="void 0"></script>
-<script src="js/assistant.js?v=202612111030"></script>
-<script src="js/app.js?v=202612111030"></script>
+<script src="js/assistant.js?v=202612111400"></script>
+<script src="js/app.js?v=202612111400"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const DCR = (window.DCR = window.DCR || {});
-  const ACCENT = '#0F766E', GREY = '#6B7280', DARK = '#1F2937', RED = '#C00000';
+  const ACCENT = '#004C9D', GREY = '#6B7280', DARK = '#1F2937', RED = '#C00000';
 
   DCR.initCharts = function (M, ext) {
     if (typeof Chart === 'undefined') return;

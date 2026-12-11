@@ -212,25 +212,24 @@
   }
 
   // ---------- renderers
-  function kpi(label, value, meaning, cls, formula) {
-    return `<div class="kpi ${cls || ''}"><div class="label">${label}</div><div class="value">${value}</div><div class="meaning">${meaning || ''}</div>${formula ? `<div class="formula">${formula}</div>` : ''}</div>`;
+  // KPI tile: label, big number, one short line. The longer explanation and the sum sit in the hover tooltip.
+  function kpi(label, value, sub, cls, why) {
+    return `<div class="kpi ${cls || ''}" title="${esc(why || '')}"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
   }
   const ragOf = (v) => (v < 0.9 ? 'red' : v < 0.95 ? 'amber' : 'green');
 
   function renderKPIs(M) {
     const P = M.P;
-    document.getElementById('kpi-note').textContent = `(year to date, actuals to ${f.date(M.dataDate)}, £k)`;
-    const pence = Math.round(P.cpi * 100), donePct = Math.round(P.spi * 100);
+    document.getElementById('kpi-note').textContent = `£k · to ${f.date(M.dataDate)}`;
     document.getElementById('kpi-grid').innerHTML = [
-      kpi('Budget for the year<br><small>(allowance)</small>', f.k(P.allowance), 'Money approved by the regulator for this year’s work on 6 sections.'),
-      kpi('Spent so far<br><small>(actual cost, AC)</small>', f.k(P.ac), 'What we have actually paid out to date.'),
-      kpi('Value of work done<br><small>(earned value, EV)</small>', f.k(P.ev), `Budget value of the work actually finished. Plan by now was ${f.k(P.pv)} (planned value, PV).`),
-      kpi('Cost efficiency<br><small>(CPI)</small>', f.r2(P.cpi), `We get ${pence}p of work for every £1 spent. ${P.cpi < 1 ? 'Below 1 = over cost.' : '1 or more = on or under cost.'}`, ragOf(P.cpi), `= ${f.k(P.ev)} work done ÷ ${f.k(P.ac)} spent`),
-      kpi('Schedule efficiency<br><small>(SPI)</small>', f.r2(P.spi), `We have done ${donePct}% of the work planned by now. ${P.spi < 1 ? 'Below 1 = behind.' : '1 or more = on time.'}`, ragOf(P.spi), `= ${f.k(P.ev)} work done ÷ ${f.k(P.pv)} planned`),
-      kpi('Forecast final cost<br><small>(estimate at completion, EAC)</small>', f.k(P.eac), `If today’s efficiency continues. ${P.vac < 0 ? 'Over' : 'Under'} budget by ${f.k(Math.abs(P.vac))} (variance at completion, VAC).`, P.vac < 0 ? 'red' : 'green', `= ${f.k(P.ac)} spent + (${f.k(P.allowance)} − ${f.k(P.ev)}) ÷ ${f.r2(P.cpi)}`),
-      kpi('Budget used', f.pct(P.spent_pct), `${f.k(P.allowance - P.ac)} of the year’s budget is left.`, '', `= ${f.k(P.ac)} ÷ ${f.k(P.allowance)}`),
-      kpi('Open risks', M.risks.open, `${M.risks.high} are high (score 15+). Likely cost if they happen, weighted by chance: ${f.k(M.risks.expected_exposure)}.`, M.risks.high ? 'amber' : ''),
-      kpi('Changes awaiting decision', M.changes.pending, `Requests to change scope, cost or dates. Possible extra cost: ${f.k(M.changes.pending_cost)}.`, M.changes.pending > 3 ? 'amber' : ''),
+      kpi('Budget', f.k(P.allowance), 'this year', '', 'FEED budget approved for this year, 6 sections'),
+      kpi('Spent', f.k(P.ac), `${f.pct(P.spent_pct)} used`, '', `Actual cost (AC). ${f.k(P.allowance - P.ac)} left`),
+      kpi('Work done', f.k(P.ev), `plan ${f.k(P.pv)}`, '', 'Earned value (EV) vs planned value (PV)'),
+      kpi('Cost efficiency', f.r2(P.cpi), `${Math.round(P.cpi * 100)}p per £1`, ragOf(P.cpi), `CPI = EV ÷ AC = ${f.k(P.ev)} ÷ ${f.k(P.ac)}. Below 1 = over cost`),
+      kpi('Schedule efficiency', f.r2(P.spi), `${Math.round(P.spi * 100)}% of plan`, ragOf(P.spi), `SPI = EV ÷ PV = ${f.k(P.ev)} ÷ ${f.k(P.pv)}. Below 1 = behind`),
+      kpi('Forecast cost', f.k(P.eac), `${P.vac < 0 ? 'over' : 'under'} by ${f.k(Math.abs(P.vac))}`, P.vac < 0 ? 'red' : 'green', `EAC = AC + (budget − EV) ÷ CPI, if today's efficiency continues`),
+      kpi('Open risks', M.risks.open, `${M.risks.high} high`, M.risks.high ? 'amber' : '', `Expected exposure ${f.k(M.risks.expected_exposure)} (cost × chance)`),
+      kpi('Pending changes', M.changes.pending, f.k(M.changes.pending_cost), M.changes.pending > 3 ? 'amber' : '', 'Change requests awaiting a decision, possible extra cost'),
     ].join('');
   }
 
@@ -243,6 +242,11 @@
       <div class="prog-txt">Expected <b>${plan}%</b> · Done <b style="color:${col}">${done}%</b>${gap < 0 ? ` <span class="prog-gap" style="color:${col}">(${gap} pts)</span>` : ''}</div></div>`;
   }
   DCR.progress = progress;
+  document.querySelectorAll('p.explain').forEach((p) => {
+    const d = document.createElement('details'); d.className = 'howto';
+    d.innerHTML = '<summary>How to read</summary>';
+    p.replaceWith(d); d.appendChild(p);
+  });
 
   function renderSectionTable(M) {
     const rows = M.sections.map((s) => `<tr class="clickable" data-sid="${s.id}">
@@ -287,7 +291,7 @@
 
   // Two pages: the map, and the dashboard. Section links switch to the dashboard page.
   DCR.showPage = function (name, anchor) {
-    if (DCR.setSplit) DCR.setSplit(true);
+    if (DCR.setSplit) DCR.setSplit(true); else DCR.wantSplit = true;
     document.getElementById('page-map').hidden = name !== 'map';
     document.getElementById('page-dash').hidden = name !== 'dash';
     document.getElementById('dash-links').hidden = name !== 'dash';
