@@ -7,7 +7,14 @@
   'use strict';
   const DCR = (window.DCR = window.DCR || {});
   const MODEL = 'claude-sonnet-5-5'; // change here if needed
-  const SYSTEM_PROMPT = 'You are a project controls assistant for a fictional demo portfolio. Answer only from the JSON provided. Never calculate new numbers; quote the metrics given. If the data does not answer the question, say so. Reply as JSON: {"answer": string, "section_ids": string[]}. Keep answers under 120 words.';
+  const SYSTEM_PROMPT = [
+    'You are the project controls assistant in an interview demo dashboard for a hydrogen pipeline programme at FEED stage (front-end engineering design: route design, surveys, environmental assessment, public consultation, consent preparation).',
+    'The project data is FICTIONAL. Some map data is real public data: it is labelled real in the JSON.',
+    'Answer ONLY from the METRICS JSON. Never calculate new numbers: quote the numbers given. If the JSON does not answer the question, say so briefly and suggest what data would.',
+    'Write plain English for a senior manager. The first time you use an abbreviation, give the full name (for example "cost efficiency (CPI) 0.85"). Money is in GBP thousands: write £741k, £1,575k.',
+    'Be specific: name the sections, the numbers and the most likely cause, then one recommended action.',
+    'Reply ONLY as JSON: {"answer": string, "section_ids": string[]} where section_ids are the ids (S1–S6) the answer is about. Keep the answer under 130 words; use short lines starting with "• " for lists.',
+  ].join(' ');
 
   let apiKey = ''; // in-memory only
   // Share link: https://…/#key=AIza…  The part after # is never sent to the web server and is not in the repo.
@@ -108,7 +115,7 @@
         note: 'Fictional demo data. Money in GBP thousands.',
         data_date: M.dataDate,
         portfolio: { allowance: k(M.P.allowance), pv: k(M.P.pv), ev: k(M.P.ev), ac: k(M.P.ac), cpi: r2(M.P.cpi), spi: r2(M.P.spi), eac: k(M.P.eac), vac: k(M.P.vac), allowance_spent_pct: Math.round(M.P.spent_pct * 100), rag: M.P.rag },
-        sections: M.sections.map((s) => ({ id: s.id, name: s.name, type: s.type, region: s.region, stage: s.stage, design_partner: s.partner, land_access: s.land_access, allowance: k(s.allowance), ac: k(s.ac), ev: k(s.ev), cpi: r2(s.cpi), spi: r2(s.spi), eac: k(s.eac), vac: k(s.vac), allowance_spent_pct: Math.round(s.spent_pct * 100), rag: s.rag, next_milestone: s.next_milestone && { name: s.next_milestone.name, forecast: s.next_milestone.forecast_date, slip_days: s.next_milestone.slip_days }, top_risks: s.top_risks.map((r) => ({ id: r.id, title: r.title, score: r.score, category: r.category })), open_interfaces: s.open_interfaces.map((i) => ({ id: i.id, type: i.counterparty_type, need_date: i.need_date, status: i.status })) })),
+        sections: M.sections.map((s) => ({ id: s.id, name: s.name, expected_done_pct: Math.round((100 * s.pv) / s.allowance), actually_done_pct: Math.round((100 * s.ev) / s.allowance), type: s.type, region: s.region, stage: s.stage, design_partner: s.partner, land_access: s.land_access, allowance: k(s.allowance), ac: k(s.ac), ev: k(s.ev), cpi: r2(s.cpi), spi: r2(s.spi), eac: k(s.eac), vac: k(s.vac), allowance_spent_pct: Math.round(s.spent_pct * 100), rag: s.rag, next_milestone: s.next_milestone && { name: s.next_milestone.name, forecast: s.next_milestone.forecast_date, slip_days: s.next_milestone.slip_days }, top_risks: s.top_risks.map((r) => ({ id: r.id, title: r.title, score: r.score, category: r.category })), open_interfaces: s.open_interfaces.map((i) => ({ id: i.id, type: i.counterparty_type, need_date: i.need_date, status: i.status })) })),
         late_milestones: M.milestones.late.map((m) => ({ section_id: m.section_id, name: m.name, slip_days: m.slip_days, forecast: m.forecast_date })),
         design_partners: M.deliv.partners.map((p) => ({ partner: p.label, on_time_pct: Math.round(p.on_time_pct * 100), first_time_acceptance_pct: Math.round(p.first_time_accept_pct * 100), resubmissions: p.resubmissions })),
         late_deliverables: M.deliv.late.slice(0, 10).map((x) => ({ id: x.id, section_id: x.section_id, partner: x.partner, deliverable: x.deliverable, days_late: x.days_late, review_status: x.review_status })),
@@ -116,7 +123,11 @@
         changes: { pending: M.changes.pending, pending_cost: M.changes.pending_cost, approved_cost: M.changes.approved_cost, avg_days_to_decision: M.changes.avg_days_to_decision && Math.round(M.changes.avg_days_to_decision) },
         interfaces_at_risk: M.interfaces.at_risk.map((i) => ({ id: i.id, section_id: i.section_id, type: i.counterparty_type, need_date: i.need_date, description: i.description })),
         data_quality: M.dq,
-        gis_zones_fictional: M.gis,
+        stage: 'FEED (front-end engineering design). Money tracked is the FEED budget, not the cost of building the pipeline.',
+        section_letters: Object.fromEntries(M.sections.map((s) => [s.id, s.short])),
+        cost_breakdown_by_type_of_work: DCR.bd && Object.fromEntries(Object.entries(DCR.bd.sections).map(([id, b]) => [id, { cause: b.why, rows: b.rows.map((r) => ({ type: (DCR.bd.types.find((t) => t.id === r.type) || {}).label, budget: k(r.budget), planned_by_now: k(r.pv), work_done: k(r.ev), spent: k(r.ac), cost_efficiency: r2(r.ev / r.ac), over_under_so_far: k(r.ev - r.ac) })) }])),
+        land_parcels_within_150m: DCR.parcelSummary && { note: 'Parcel count is REAL (HM Land Registry); access status is fictional', by_section: DCR.parcelSummary },
+        map_areas_near_route: M.gis && { note: 'Areas are REAL ONS LSOA 2021; households within 2 km are REAL Census 2021; survey %, objection rate and refusals are fictional; high_env = areas with REAL environmental sensitivity 4–5', by_section: Object.fromEntries(Object.entries(M.gis).map(([id, g]) => [id, { areas: g.zones, households_within_2km: g.households_2km, avg_survey_complete_pct: g.avg_survey, avg_objection_rate_pct: Math.round(g.avg_objection * 10) / 10, high_environmental_sensitivity_areas: g.high_env }])) },
         external_public_data: M.ext && { source: 'National Gas Data Portal (public)', from: M.ext.from, to: M.ext.to, unit: 'mcm/d', lowest_demand_week: { start: M.ext.low_window.start, end: M.ext.low_window.end, avg_demand: Math.round(M.ext.low_window.avg) }, last7_avg_demand: Math.round(M.ext.latest7), ratio: Math.round(M.ext.ratio * 10) / 10, outage_risks: M.ext.outage_risks.map((r) => ({ id: r.id, section_id: r.section_id, score: r.score })) },
         improvement_pipeline: M.pipeline.map((p) => ({ id: p.id, improvement: p.improvement, value: p.value, effort: p.effort, priority: p.priority, hours_saved_per_month: p.hours_saved_per_month, status: p.status, quick_win: p.quick_win })),
       };
