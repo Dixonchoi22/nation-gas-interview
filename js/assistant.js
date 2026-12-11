@@ -175,7 +175,7 @@
     const keyInput = document.getElementById('api-key');
     // take the last full key in the box, in case a new key was pasted next to an old one
     const readKey = () => { const v = keyInput.value.trim(); const g = v.match(/AIza[0-9A-Za-z_-]{35}/g); const a = v.match(/sk-ant-[0-9A-Za-z_-]+/g); return g ? g[g.length - 1] : a ? a[a.length - 1] : v; };
-    keyInput.addEventListener('input', () => { apiKey = readKey(); keyFailed = ''; modeLabel(); });
+    keyInput.addEventListener('input', () => { apiKey = readKey(); keyFailed = ''; document.getElementById('key-error').hidden = true; modeLabel(); });
     keyInput.addEventListener('focus', () => { if (keyFailed) keyInput.select(); });
     const mode = () => document.querySelector('input[name=mode]:checked').value;
     let keyFailed = '';
@@ -464,7 +464,7 @@
       } catch (err) {
         console.warn(err);
         // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
-        if (/\b40[013]\b/.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); }
+        if (/\b40[013]\b/.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); const ke = document.getElementById('key-error'); ke.textContent = 'Google said: ' + err.message.replace(/^Gemini error /, ''); ke.hidden = false; }
         offline(q, el, 'Live AI unavailable – showing the built-in answer.');
       }
     }
