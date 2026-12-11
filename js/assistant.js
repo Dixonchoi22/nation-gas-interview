@@ -13,7 +13,10 @@
     'Answer ONLY from the METRICS JSON. Never calculate new numbers: quote the numbers given. If the JSON does not answer the question, say so briefly and suggest what data would.',
     'Write plain English for a senior manager. The first time you use an abbreviation, give the full name (for example "cost efficiency (CPI) 0.85"). Money is in GBP thousands: write £741k, £1,575k.',
     'Be specific: name the sections, the numbers and the most likely cause, then one recommended action.',
-    'Reply ONLY as JSON: {"answer": string, "section_ids": string[]} where section_ids are the ids (S1–S6) the answer is about. Keep the answer under 130 words; use short lines starting with "• " for lists.',
+    'You also control the dashboard next to the chat. Choose the view that best shows your answer.',
+    'Reply ONLY as JSON: {"answer": string, "section_ids": string[], "actions": {"view": "map"|"dashboard"|"none", "map_tab": "areas"|"parcels"|"environment", "colour_by": "env_sensitivity"|"households"|"survey_complete_pct"|"objection_rate_pct", "focus_section": "S1".."S6", "dashboard_section": "kpis"|"cost"|"milestones"|"partners"|"risk"|"pipeline"|"external"|"sources", "breakdown_section": "S1".."S6"}}.',
+    'section_ids are the ids (S1–S6) the answer is about. All action fields are optional: use the map for places, land access, surveys, objections, environment and households (areas tab + colour_by; parcels tab for land access; environment tab for protected sites; focus_section to zoom in and open that section card); use the dashboard for budget, cost breakdown (dashboard_section "cost" + breakdown_section), key dates, design companies, risks and change requests.',
+    'Keep the answer under 130 words; use short lines starting with "• " for lists.',
   ].join(' ');
 
   let apiKey = ''; // in-memory only
@@ -281,6 +284,32 @@
       throw new Error('Gemini ' + last);
     }
 
+    // The model can steer the dashboard: switch view, map tab, area colouring, zoom to a section, jump to a dashboard part.
+    const TAB_NAMES = { areas: 'Areas', parcels: 'Land parcels', environment: 'Environment' };
+    const DASH_IDS = ['kpis', 'cost', 'milestones', 'partners', 'risk', 'pipeline', 'external', 'sources'];
+    function applyActions(a, ids, el) {
+      const done = [];
+      const sid = M.byId[a.focus_section] ? a.focus_section : null;
+      const view = a.view === 'dashboard' || (a.dashboard_section && a.view !== 'map') ? 'dash' : (a.view === 'map' || a.map_tab || a.colour_by || sid) ? 'map' : null;
+      if (view === 'map' && DCR.map) {
+        DCR.setSplit(true); DCR.showPage('map');
+        if (TAB_NAMES[a.map_tab]) { DCR.map.setTab(a.map_tab); done.push('Map tab: ' + TAB_NAMES[a.map_tab]); }
+        if (DCR.ZONE_METRICS[a.colour_by]) { DCR.map.setTab('areas'); DCR.map.setMetric(a.colour_by); done.push('Areas coloured by ' + DCR.ZONE_METRICS[a.colour_by].label.replace(/^(REAL|FICTIONAL) · /, '')); }
+        setTimeout(() => {
+          if (sid) { DCR.map.select(sid); } else if (ids.length) DCR.map.highlight(ids);
+        }, 120);
+        if (sid) done.push('Zoomed to ' + M.byId[sid].short);
+        else if (ids.length) done.push('Highlighted ' + ids.map((i) => M.byId[i].short).join(', '));
+      } else if (view === 'dash') {
+        DCR.setSplit(true);
+        if (M.byId[a.breakdown_section] && DCR.bd) { DCR.renderBreakdown(M, DCR.bd, a.breakdown_section); done.push('Cost breakdown: ' + M.byId[a.breakdown_section].short); }
+        const anchor = a.breakdown_section && !a.dashboard_section ? 'breakdown-card' : DASH_IDS.includes(a.dashboard_section) ? (a.dashboard_section === 'cost' && a.breakdown_section ? 'breakdown-card' : a.dashboard_section) : undefined;
+        DCR.showPage('dash', anchor);
+        done.unshift('Opened dashboard' + (anchor ? ' › ' + anchor.replace('breakdown-card', 'cost breakdown') : ''));
+      }
+      if (done.length) el.insertAdjacentHTML('beforeend', `<div class="acts">${done.map((d) => `<span>✓ ${esc(d)}</span>`).join('')}</div>`);
+    }
+
     // last few turns give the model context for follow-up questions ("why?", "and Section C?")
     function turns(userText) { return convo.slice(-6).concat([{ role: 'user', text: userText }]); }
 
@@ -304,7 +333,9 @@
         if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
         const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
         convo.push({ role: 'user', text: 'QUESTION: ' + q }, { role: 'model', text: JSON.stringify({ answer: parsed.answer, section_ids: ids }) });
-        show(el, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'} (${r.model}) · numbers from the dashboard metrics`);
+        const acts = parsed.actions && typeof parsed.actions === 'object' ? parsed.actions : null;
+        show(el, parsed.answer, acts ? [] : ids, `Live answer from ${google ? 'Gemini' : 'Claude'} (${r.model}) · numbers from the dashboard metrics`);
+        if (acts) applyActions(acts, ids, el);
         if (r.thought) el.insertAdjacentHTML('afterbegin', `<details class="think"><summary>Thinking · ${esc(r.model)}</summary><div>${esc(r.thought)}</div></details>`);
       } catch (err) {
         console.warn(err);

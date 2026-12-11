@@ -296,6 +296,6 @@
     function closeCard() { document.getElementById('side-card').hidden = true; }
     document.getElementById('side-close').addEventListener('click', () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds, { duration: 0.6 }); });
 
-    DCR.map = { leaflet: map, select, highlight, reset: () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
+    DCR.map = { leaflet: map, select, highlight, setTab, setMetric: (k) => { if (!ZM[k]) return; const el = document.getElementById('zone-metric'); if (el) el.value = k; setZoneMetric(k); }, reset: () => { closeCard(); resetStyles(); map.flyToBounds(mainBounds); }, showAll: () => map.flyToBounds(allBounds), fit: () => { map.invalidateSize(); map.fitBounds(mainBounds); } };
   };
 })();

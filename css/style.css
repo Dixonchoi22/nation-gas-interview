@@ -453,3 +453,5 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .panel{padding-top:26px}
 .card h3{font-size:15px;margin-bottom:12px}
 @media (max-width:900px){.glance{grid-template-columns:1fr}}
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.acts span{font-size:11px;font-weight:600;color:#3F6212;background:#EEF7DC;border-radius:999px;padding:2px 8px}
