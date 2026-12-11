@@ -173,11 +173,17 @@
     if (DCR.wantSplit) DCR.setSplit(true);
 
     const keyInput = document.getElementById('api-key');
-    keyInput.addEventListener('input', () => { apiKey = keyInput.value.trim(); modeLabel(); });
+    // take the last full key in the box, in case a new key was pasted next to an old one
+    const readKey = () => { const v = keyInput.value.trim(); const g = v.match(/AIza[0-9A-Za-z_-]{35}/g); const a = v.match(/sk-ant-[0-9A-Za-z_-]+/g); return g ? g[g.length - 1] : a ? a[a.length - 1] : v; };
+    keyInput.addEventListener('input', () => { apiKey = readKey(); keyFailed = ''; modeLabel(); });
+    keyInput.addEventListener('focus', () => { if (keyFailed) keyInput.select(); });
     const mode = () => document.querySelector('input[name=mode]:checked').value;
+    let keyFailed = '';
     function modeLabel() {
       const live = mode() === 'live' && apiKey;
-      document.getElementById('chat-mode').textContent = live ? (apiKey.startsWith('AIza') ? 'Live · Gemini' : 'Live · Claude') : 'Offline demo';
+      const el = document.getElementById('chat-mode');
+      el.textContent = live ? (apiKey.startsWith('AIza') ? 'Live · Gemini' : 'Live · Claude') : mode() === 'live' ? (keyFailed ? 'Key rejected – paste a new one in ⚙' : 'Live · paste a key in ⚙') : 'Offline demo';
+      el.classList.toggle('warn', mode() === 'live' && !apiKey);
     }
     document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
       document.getElementById('ap-live').hidden = mode() !== 'live';
@@ -458,7 +464,7 @@
       } catch (err) {
         console.warn(err);
         // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
-        if (/\b40[13]\b/.test(err.message)) { apiKey = ''; modeLabel(); }
+        if (/\b40[013]\b/.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); }
         offline(q, el, 'Live AI unavailable – showing the built-in answer.');
       }
     }

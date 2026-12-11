@@ -514,3 +514,4 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #routes .opt-table .tag{font-size:9.5px}
 .ro-map{margin-top:10px;font:inherit;font-size:13px;font-weight:700;border:0;background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
 #ro-pick .rag{min-width:0;font-size:9.5px;padding:0 5px;margin-left:4px}
+.chat-mode.warn{background:#FDE8E8;color:#9B1C1C}
