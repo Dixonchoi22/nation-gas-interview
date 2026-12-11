@@ -1,34 +1,12 @@
-/* assistant.js – AI assistant chat column.
- * Mode A (default): offline. Pre-written answers built at runtime from DCR.M, so numbers always match the dashboard.
- * Mode B (optional): live call to the Claude Messages API with a key the user pastes at demo time.
- *   The key lives in a JS variable only: never localStorage, never committed, gone on reload.
+/* assistant.js – assistant chat column with built-in answers.
+ * Answers are built at runtime from DCR.M, so numbers always match the dashboard.
+ * No external AI service and no API key are used.
  */
 (function () {
   'use strict';
   const DCR = (window.DCR = window.DCR || {});
-  const MODEL = 'claude-sonnet-5-5'; // change here if needed
-  const SYSTEM_PROMPT = [
-    'You are the project controls assistant in an interview demo dashboard for a hydrogen pipeline programme at FEED stage (front-end engineering design: route design, surveys, environmental assessment, public consultation, consent preparation).',
-    'The project data is FICTIONAL. Some map data is real public data: it is labelled real in the JSON.',
-    'Answer ONLY from the METRICS JSON. Never calculate new numbers: quote the numbers given. If the JSON does not answer the question, say so briefly and suggest what data would.',
-    'Write plain English for a senior manager. The first time you use an abbreviation, give the full name (for example "cost efficiency (CPI) 0.85"). Money is in GBP thousands: write £741k, £1,575k.',
-    'Be specific: name the sections, the numbers and the most likely cause, then one recommended action.',
-    'You also control the dashboard next to the chat. Choose the view that best shows your answer.',
-    'Reply ONLY as JSON: {"answer": string, "section_ids": string[], "actions": {"view": "map"|"dashboard"|"none", "map_tab": "areas"|"parcels"|"environment", "colour_by": "env_sensitivity"|"households"|"survey_complete_pct"|"objection_rate_pct", "focus_section": "S1".."S6", "dashboard_section": "kpis"|"cost"|"routes"|"milestones"|"partners"|"risk"|"pipeline"|"external"|"sources", "breakdown_section": "S1".."S6", "route_options": "S1".."S5", "recommended_option": 0|1|2}}.',
-    'section_ids are the ids (S1–S6) the answer is about. All action fields are optional: use the map for places, land access, surveys, objections, environment and households (areas tab + colour_by; parcels tab for land access; environment tab for protected sites; focus_section to zoom in and open that section card); use the dashboard for budget, cost breakdown (dashboard_section "cost" + breakdown_section), key dates, design companies, risks and change requests.',
-    'When the user wants to FIX a problem in a section: (1) diagnose the cause from the data (cost breakdown cause, land refusals, objections, protected sites, late dates); (2) if it is a route problem (land refusals, protected sites, objections, households), compare the options in route_options for that section and decide yourself: weigh protected sites crossed (international sites matter most), homes within 2 km, land parcels and refused access, objections, environmental sensitivity, and the extra FEED cost and days; keep the current route if the alternatives do not justify the cost and delay; explain the trade-off in one or two lines, quoting sites crossed, households, objection %, cost and days; set actions.route_options to the section id and actions.recommended_option to the option index; (3) if it is a cost problem, say a new route will not recover money already spent, and use cost_recovery_what_if plus the worst type of work to give 2–3 concrete actions; (4) end with "Recommendation:" and one line on what to check next.',
-    'Keep the answer under 170 words; use short lines starting with "• " for lists.',
-  ].join(' ');
-
-  let apiKey = ''; // in-memory only
-  // Share link: https://…/#key=AIza…  The part after # is never sent to the web server and is not in the repo.
-  // Read it once into memory, then remove it from the address bar.
-  const sharedKey = (() => {
-    const m = location.hash.match(/(?:^#|&)key=([^&]+)/);
-    if (!m) return (window.DCR_API_KEY || '').trim();   // optional key file js/config.js (owner's choice; see README)
-    history.replaceState(null, '', location.pathname + location.search + '#map');
-    return decodeURIComponent(m[1]).trim();
-  })();
+  // Old share links carried a key after #key=… : drop it from the address bar without reading it.
+  if (/(?:^#|&)key=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#map');
 
   DCR.initAssistant = function (M) {
     const f = DCR.fmt, esc = DCR.esc;
@@ -112,33 +90,6 @@
       },
     ];
 
-    // ---------- compact metrics JSON for Mode B (no raw rows)
-    function compactMetrics() {
-      const r2 = (v) => Math.round(v * 100) / 100, k = (v) => Math.round(v);
-      return {
-        note: 'Fictional demo data. Money in GBP thousands.',
-        data_date: M.dataDate,
-        portfolio: { allowance: k(M.P.allowance), pv: k(M.P.pv), ev: k(M.P.ev), ac: k(M.P.ac), cpi: r2(M.P.cpi), spi: r2(M.P.spi), eac: k(M.P.eac), vac: k(M.P.vac), allowance_spent_pct: Math.round(M.P.spent_pct * 100), rag: M.P.rag },
-        sections: M.sections.map((s) => ({ id: s.id, name: s.name, expected_done_pct: Math.round((100 * s.pv) / s.allowance), actually_done_pct: Math.round((100 * s.ev) / s.allowance), type: s.type, region: s.region, stage: s.stage, design_partner: s.partner, land_access: s.land_access, allowance: k(s.allowance), ac: k(s.ac), ev: k(s.ev), cpi: r2(s.cpi), spi: r2(s.spi), eac: k(s.eac), vac: k(s.vac), allowance_spent_pct: Math.round(s.spent_pct * 100), rag: s.rag, next_milestone: s.next_milestone && { name: s.next_milestone.name, forecast: s.next_milestone.forecast_date, slip_days: s.next_milestone.slip_days }, top_risks: s.top_risks.map((r) => ({ id: r.id, title: r.title, score: r.score, category: r.category })), open_interfaces: s.open_interfaces.map((i) => ({ id: i.id, type: i.counterparty_type, need_date: i.need_date, status: i.status })) })),
-        late_milestones: M.milestones.late.map((m) => ({ section_id: m.section_id, name: m.name, slip_days: m.slip_days, forecast: m.forecast_date })),
-        design_partners: M.deliv.partners.map((p) => ({ partner: p.label, on_time_pct: Math.round(p.on_time_pct * 100), first_time_acceptance_pct: Math.round(p.first_time_accept_pct * 100), resubmissions: p.resubmissions })),
-        late_deliverables: M.deliv.late.slice(0, 10).map((x) => ({ id: x.id, section_id: x.section_id, partner: x.partner, deliverable: x.deliverable, days_late: x.days_late, review_status: x.review_status })),
-        risks: { open: M.risks.open, high: M.risks.high, expected_exposure: k(M.risks.expected_exposure), not_reviewed_60_days: M.risks.stale, top10: M.risks.top10.map((r) => ({ id: r.id, section_id: r.section_id, title: r.title, category: r.category, score: r.score, exposure: r.cost_exposure_gbpk, status: r.status })) },
-        changes: { pending: M.changes.pending, pending_cost: M.changes.pending_cost, approved_cost: M.changes.approved_cost, avg_days_to_decision: M.changes.avg_days_to_decision && Math.round(M.changes.avg_days_to_decision) },
-        interfaces_at_risk: M.interfaces.at_risk.map((i) => ({ id: i.id, section_id: i.section_id, type: i.counterparty_type, need_date: i.need_date, description: i.description })),
-        data_quality: M.dq,
-        stage: 'FEED (front-end engineering design). Money tracked is the FEED budget, not the cost of building the pipeline.',
-        section_letters: Object.fromEntries(M.sections.map((s) => [s.id, s.short])),
-        cost_breakdown_by_type_of_work: DCR.bd && Object.fromEntries(Object.entries(DCR.bd.sections).map(([id, b]) => [id, { cause: b.why, rows: b.rows.map((r) => ({ type: (DCR.bd.types.find((t) => t.id === r.type) || {}).label, budget: k(r.budget), planned_by_now: k(r.pv), work_done: k(r.ev), spent: k(r.ac), cost_efficiency: r2(r.ev / r.ac), over_under_so_far: k(r.ev - r.ac) })) }])),
-        land_parcels_within_150m: DCR.parcelSummary && { note: 'Parcel count is REAL (HM Land Registry); access status is fictional', by_section: DCR.parcelSummary },
-        map_areas_near_route: M.gis && { note: 'Areas are REAL ONS LSOA 2021; households within 2 km are REAL Census 2021; survey %, objection rate and refusals are fictional; high_env = areas with REAL environmental sensitivity 4–5', by_section: Object.fromEntries(Object.entries(M.gis).map(([id, g]) => [id, { areas: g.zones, households_within_2km: g.households_2km, avg_survey_complete_pct: g.avg_survey, avg_objection_rate_pct: Math.round(g.avg_objection * 10) / 10, high_environmental_sensitivity_areas: g.high_env }])) },
-        external_public_data: M.ext && { source: 'National Gas Data Portal (public)', from: M.ext.from, to: M.ext.to, unit: 'mcm/d', lowest_demand_week: { start: M.ext.low_window.start, end: M.ext.low_window.end, avg_demand: Math.round(M.ext.low_window.avg) }, last7_avg_demand: Math.round(M.ext.latest7), ratio: Math.round(M.ext.ratio * 10) / 10, outage_risks: M.ext.outage_risks.map((r) => ({ id: r.id, section_id: r.section_id, score: r.score })) },
-        route_options: DCR.routes && { note: 'Illustrative route options (0 = current route). protected sites and households are REAL; objection, refused access, FEED cost and programme change are FICTIONAL estimates. Changing route fixes land, environment and objection problems, not cost overspend on work already done.', by_section: Object.fromEntries(Object.entries(DCR.routes.sections).map(([id, R]) => [id, R.map((o, i) => ({ index: i, option: o.option, length_km: o.length_km, protected_sites_crossed: o.protected_sites_crossed, international_sites_crossed: o.international_sites_crossed, protected_sites_within_500m: o.protected_sites_within_500m.length, households_within_2km: o.households_within_2km, land_parcels_within_150m_real: i ? (DCR.routes.parcels || {})[id + ':' + i] : DCR.parcelSummary && DCR.parcelSummary[id] && DCR.parcelSummary[id].parcels, areas_within_500m: o.areas_within_500m, high_env_areas_within_500m: o.high_env_areas_within_500m, objection_rate_pct: o.objection_rate_pct, refused_access_share_pct: o.refused_access_share_pct, feed_cost_change_gbpk: o.feed_cost_change_gbpk, programme_change_days: o.programme_change_days }))])) },
-        cost_recovery_what_if: Object.fromEntries(M.sections.map((s) => [s.id, { forecast_final_cost_now: k(s.eac), forecast_if_remaining_work_on_budget: k(s.ac + (s.allowance - s.ev)), saving_if_fixed_now: k(s.eac - (s.ac + (s.allowance - s.ev))), remaining_budget_value_of_work: k(s.allowance - s.ev) }])),
-        improvement_pipeline: M.pipeline.map((p) => ({ id: p.id, improvement: p.improvement, value: p.value, effort: p.effort, priority: p.priority, hours_saved_per_month: p.hours_saved_per_month, status: p.status, quick_win: p.quick_win })),
-      };
-    }
-
     // ---------- UI: chat column (like a chat app). Dashboard opens on the right when needed.
     const shell = document.getElementById('shell');
     const top = document.querySelector('.topbar');   // keep the chat column exactly below the header
@@ -147,7 +98,6 @@
     const log = document.getElementById('chat-log');
     const input = document.getElementById('ai-hero-input');
     const toggle = document.getElementById('chat-toggle');
-    const convo = [];   // conversation turns {role:'user'|'model', text}, in memory only
 
     let fitted = false;
     DCR.setSplit = (on) => {
@@ -165,30 +115,7 @@
     toggle.addEventListener('click', () => DCR.setSplit(shell.classList.contains('chat-only')));
     if (DCR.wantSplit) DCR.setSplit(true);
 
-    const keyInput = document.getElementById('api-key');
-    // take the last full key in the box, in case a new key was pasted next to an old one
-    const readKey = () => { const v = keyInput.value.trim(); const g = v.match(/AIza[0-9A-Za-z_-]{35}/g); const a = v.match(/sk-ant-[0-9A-Za-z_-]+/g); return g ? g[g.length - 1] : a ? a[a.length - 1] : v.split(/\s+/).pop().replace(/^['"]|['"]$/g, ''); };
-    keyInput.addEventListener('input', () => { apiKey = readKey(); keyFailed = ''; document.getElementById('key-error').hidden = true; modeLabel(); });
-    keyInput.addEventListener('focus', () => { if (keyFailed) keyInput.select(); });
-    const mode = () => document.querySelector('input[name=mode]:checked').value;
-    let keyFailed = '';
-    function modeLabel() {
-      const live = mode() === 'live' && apiKey;
-      const el = document.getElementById('chat-mode');
-      el.textContent = live ? (!apiKey.startsWith('sk-ant-') ? 'Live · Gemini' : 'Live · Claude') : mode() === 'live' ? (keyFailed ? 'Key rejected – paste a new one in ⚙' : 'Live · paste a key in ⚙') : 'Offline demo';
-      el.classList.toggle('warn', mode() === 'live' && !apiKey);
-    }
-    document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
-      document.getElementById('ap-live').hidden = mode() !== 'live';
-      modeLabel();
-    }));
-    if (sharedKey) {   // key from share link or js/config.js: switch to live mode
-      apiKey = sharedKey;
-      keyInput.value = sharedKey;
-      document.querySelector('input[name=mode][value=live]').checked = true;
-      document.getElementById('ap-live').hidden = false;
-    }
-    modeLabel();
+    document.getElementById('chat-mode').textContent = 'Built-in answers';
 
     // Demo script: numbered steps to click in order, then the other examples underneath
     const STEPS = ['S4', 'S1', 'S2', 'S3', 'S5'].map((id) => `Which route should we take for ${M.byId[id].short}?`);   // D first, then A, B, C, E
@@ -236,7 +163,6 @@
     // Reset: clear the conversation, bring back the demo steps, put the map back to its default view
     const welcome = document.getElementById('chat-welcome');
     document.getElementById('chat-reset').addEventListener('click', () => {
-      convo.length = 0;
       log.innerHTML = '';
       welcome.classList.remove('small');
       chips.querySelectorAll('.steps button').forEach((b) => b.classList.remove('done'));
@@ -310,76 +236,16 @@
       const si = STEPS.indexOf(q);
       if (si >= 0 && DCR.routes) {
         const r = STEP_ANSWERS[si]();
-        show(el, r.answer, [], note || 'Built-in answer (live AI unavailable) · numbers calculated by the dashboard');
+        show(el, r.answer, [], note || 'Numbers calculated by the dashboard');
         applyActions(r.acts, r.ids, el);
         return;
       }
       const hit = QUESTIONS.find((x) => x.q === q);
-      if (!hit) { show(el, 'Offline mode only answers the example questions. Open ⚙ settings and choose Live to ask anything.', [], note); return; }
+      if (!hit) { show(el, 'I can answer the suggested questions. Pick one below, or press ↺ Reset to see them again.', [], note); return; }
       const r = hit.a();
       show(el, r.answer, r.ids, note);
     }
 
-    // Claude Messages API (key starting sk-ant-)
-    async function askClaude(userText) {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: MODEL, max_tokens: 800, system: SYSTEM_PROMPT, messages: turns(userText).map((t) => ({ role: t.role === 'model' ? 'assistant' : 'user', content: t.text })) }),
-      });
-      if (!res.ok) throw new Error('API error ' + res.status);
-      const body = await res.json();
-      return (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
-    }
-    // Google Gemini API (key starting AIza). Cheapest model first ("Flash-Lite"); later names are fallbacks if one is retired.
-    // Streams the reply so the model's thinking summary appears live; the final answer is shown when it is complete.
-    const GEMINI_MODELS = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash'];
-    async function askGemini(userText, onThought) {
-      let last = '';
-      for (const model of GEMINI_MODELS) {
-        for (const thinking of [true, false]) {   // older models reject thinkingConfig: retry the same model without it
-          const gen = { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json' };
-          if (thinking) gen.thinkingConfig = { thinkingBudget: 1024, includeThoughts: true };
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-              contents: turns(userText).map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
-              generationConfig: gen,
-            }),
-          });
-          if (res.status === 404) { last = 'model not found'; break; }
-          if (res.status === 400 && thinking) { last = 'bad request'; continue; }
-          if (!res.ok) { let msg = ''; try { msg = (await res.json()).error.message; } catch (e) { /* ignore */ } throw new Error(`Gemini error ${res.status}${msg ? ': ' + msg : ''}`); }
-          let answer = '', thought = '', buf = '';
-          const take = (line) => {
-            if (!line.startsWith('data:')) return;
-            let j; try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
-            const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-            parts.forEach((p) => {
-              if (p.thought) { thought += p.text || ''; if (onThought) onThought(thought, model); }
-              else answer += p.text || '';
-            });
-          };
-          const reader = res.body.getReader(), dec = new TextDecoder();
-          for (;;) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buf += dec.decode(value, { stream: true });
-            const lines = buf.split(/\r?\n/); buf = lines.pop();
-            lines.forEach(take);
-          }
-          take(buf.trim());
-          return { text: answer, thought, model };
-        }
-      }
-      throw new Error('Gemini ' + last);
-    }
-
-    // The model can steer the dashboard: switch view, map tab, area colouring, zoom to a section, jump to a dashboard part.
-    const TAB_NAMES = { areas: 'Areas', parcels: 'Land parcels', environment: 'Environment' };
-    const DASH_IDS = ['kpis', 'cost', 'routes', 'milestones', 'partners', 'risk', 'pipeline', 'external', 'sources'];
     function applyActions(a, ids, el) {
       const done = [];
       const sid = M.byId[a.focus_section] ? a.focus_section : null;
@@ -411,39 +277,10 @@
     }
 
     // last few turns give the model context for follow-up questions ("why?", "and Section C?")
-    function turns(userText) { return convo.slice(-6).concat([{ role: 'user', text: userText }]); }
-
-    async function ask(q) {
+    function ask(q) {
       bubble('user', esc(q));
-      const el = bubble('bot', '<span class="typing">Thinking…</span>');
-      if (mode() !== 'live') return offline(q, el);
-      if (!apiKey) return offline(q, el, 'Live mode needs an API key – showing the offline answer.');
-      const google = !apiKey.startsWith('sk-ant-');   // any key that is not an Anthropic key goes to Gemini
-      try {
-        const userText = `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}`;
-        const onThought = (t, model) => {
-          el.innerHTML = `<details class="think" open><summary>Thinking · ${esc(model)}</summary><div>${esc(t)}</div></details>`;
-          log.scrollTop = log.scrollHeight;
-        };
-        const r = google ? await askGemini(userText, onThought) : { text: await askClaude(userText), thought: '', model: MODEL };
-        const text = r.text;
-        const m = text.match(/\{[\s\S]*\}/);
-        if (!m) throw new Error('Reply was not JSON');
-        const parsed = JSON.parse(m[0]);
-        if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
-        const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
-        convo.push({ role: 'user', text: 'QUESTION: ' + q }, { role: 'model', text: JSON.stringify({ answer: parsed.answer, section_ids: ids }) });
-        const acts = parsed.actions && typeof parsed.actions === 'object' ? parsed.actions : null;
-        show(el, parsed.answer, acts ? [] : ids, `Live answer from ${google ? 'Gemini' : 'Claude'} (${r.model}) · numbers from the dashboard metrics`);
-        if (acts && acts.route_options && Number.isInteger(acts.recommended_option)) lastRoute = { sid: acts.route_options, idx: acts.recommended_option };
-        if (acts) applyActions(acts, ids, el);
-        if (r.thought) el.insertAdjacentHTML('afterbegin', `<details class="think"><summary>Thinking · ${esc(r.model)}</summary><div>${esc(r.thought)}</div></details>`);
-      } catch (err) {
-        console.warn(err);
-        // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
-        if (/\b40[13]\b/.test(err.message) || /API key/i.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); const ke = document.getElementById('key-error'); ke.textContent = 'Google said: ' + err.message.replace(/^Gemini error /, ''); ke.hidden = false; }
-        offline(q, el, 'Live AI unavailable – showing the built-in answer. (' + err.message.replace(/^Gemini error /, 'Google: ').replace(/^API error /, 'Claude API: ').slice(0, 160) + ')');
-      }
+      const el = bubble('bot', '');
+      offline(q, el);
     }
   };
 })();

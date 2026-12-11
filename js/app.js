@@ -334,7 +334,7 @@
     let sid = 'S4';
     const draw = () => {
       pick.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.sid === sid));
-      document.getElementById('ro-why').innerHTML = `<button type="button" class="ask-ai" id="ro-ask">✦ Ask the AI which route to take for ${esc(M.byId[sid].short)}</button>`;
+      document.getElementById('ro-why').innerHTML = `<button type="button" class="ask-ai" id="ro-ask">Ask the assistant which route to take for ${esc(M.byId[sid].short)}</button>`;
       document.getElementById('ro-ask').onclick = () => DCR.askAssistant && DCR.askAssistant(`Which route should we take for ${M.byId[sid].short}?`);
       document.getElementById('ro-table').innerHTML = DCR.routeTable(sid, -1, -1);
     };

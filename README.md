@@ -25,7 +25,7 @@ It also shows project controls data, GIS and AI on one page: click a section on 
 | 6 | Risks | Top 10 risks with score, level and cost if it happens; change requests; other organisations we depend on |
 | 8 | Digital improvements | Ranked list (benefit × 2 − effort), quick wins and hours saved per month |
 | 9 | External data | **Real public data** snapshot from the National Gas Data Portal: entry volumes at Easington and Teesside, plus NTS demand. Used to show outage-window risk for tie-ins. |
-| 10 | AI assistant | Offline mode with six example questions, plus an optional live Claude API mode |
+| 10 | Assistant | Built-in answers to the suggested questions (no external AI service) |
 
 ## How numbers are produced
 
@@ -81,12 +81,9 @@ python data/fetch_environment.py
 
 The panel and the terminal markers are labelled as real public data and cite the source with the snapshot date. I could not find an explicit open licence on the portal. The page links to the portal's data disclaimer and to the National Gas terms, and uses the data for illustration only.
 
-## AI assistant
+## Assistant
 
-- **Offline demo (default).** No network call. The six answers are template strings filled from the computed metrics, and the map zooms to the sections each answer mentions.
-- **Live (optional).** Paste your own Anthropic API key into the panel at demo time. The key is kept in a JavaScript variable only. It is never written to localStorage or committed, and it is cleared on page reload. The page sends only a compact JSON of computed metrics, not the raw rows. The model must answer from that JSON and must not calculate new numbers. If the live call fails, the panel falls back to offline mode.
-
-**No API key is stored anywhere in this repository.**
+The chat column gives built-in answers only. There is no network call to any AI service and no API key. Each answer is a template filled from the computed metrics, and the map and dashboard move to the sections the answer mentions. The live AI mode used for the interview demo has been removed.
 
 ## Tech
 

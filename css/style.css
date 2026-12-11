@@ -307,12 +307,6 @@ body{background:var(--page)}
 .chat-mode{font-size:11px;font-weight:600;color:#065F46;background:#D1FAE5;border-radius:999px;padding:2px 8px}
 .chat-toggle{margin-left:auto;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--ink)}
 .chat-toggle:hover{background:var(--accent-soft)}
-.chat-settings summary{list-style:none;cursor:pointer;font-size:15px;color:var(--muted);padding:2px 4px}
-.chat-settings summary::-webkit-details-marker{display:none}
-.chat-settings[open]{position:static}
-.chat-settings[open]>.ap-mode{position:absolute;left:12px;right:12px;top:44px;z-index:5;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:10px 12px 4px;display:flex;flex-direction:column;gap:4px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.chat-settings[open]>.ap-live{position:absolute;left:12px;right:12px;top:104px;z-index:5;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:4px 12px 10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.chat-settings input[type=password]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit}
 .chat-log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
 .chat-welcome{margin:auto 0;padding:10px 0}
 .chat-welcome.small{margin:0}
@@ -434,9 +428,6 @@ a{color:var(--blue)}
 .howto summary::before{content:"ⓘ ";}
 .howto summary::-webkit-details-marker{display:none}
 .howto .explain{margin-top:6px}
-.think{margin:0 0 8px;font-size:12px;color:#4B5563}
-.think summary{cursor:pointer;font-weight:600;color:var(--teal)}
-.think div{white-space:pre-wrap;margin-top:4px;padding-left:8px;border-left:2px solid #DADADA;max-height:220px;overflow:auto}
 /* dashboard redesign */
 .topbar{padding:6px 24px}
 .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -514,6 +505,4 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #routes .opt-table .tag{font-size:9.5px}
 .ro-map{margin-top:10px;font:inherit;font-size:13px;font-weight:700;border:0;background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
 #ro-pick .rag{min-width:0;font-size:9.5px;padding:0 5px;margin-left:4px}
-.chat-mode.warn{background:#FDE8E8;color:#9B1C1C}
-.key-error{color:#9B1C1C!important;font-weight:600}
 .ask-ai{font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),#00857A);border:0;border-radius:10px;padding:8px 14px;cursor:pointer;box-shadow:var(--card-sh)}

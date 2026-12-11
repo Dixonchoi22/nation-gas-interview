@@ -6,7 +6,7 @@
 <title>New Molecules Digital Control Room – DEMO</title>
 <meta name="description" content="Interview demo dashboard. Fictional projects and data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="this.onerror=null;this.href='vendor/leaflet/leaflet.css'">
-<link rel="stylesheet" href="css/style.css?v=202612120030">
+<link rel="stylesheet" href="css/style.css?v=202612120100">
 </head>
 <body>
 <div class="demo-banner" role="note">DEMO – fictional projects and data. Not National Gas data.</div>
@@ -21,28 +21,16 @@
 </header>
 
 <div class="shell chat-only" id="shell">
-<aside class="chat" id="chat" aria-label="AI assistant">
+<aside class="chat" id="chat" aria-label="Assistant">
   <div class="chat-head">
-    <strong>AI assistant</strong>
+    <strong>Assistant</strong>
     <span class="chat-mode" id="chat-mode"></span>
-    <details class="chat-settings">
-      <summary title="Settings">⚙</summary>
-      <div class="ap-mode">
-        <label><input type="radio" name="mode" value="offline" checked> Offline demo</label>
-        <label><input type="radio" name="mode" value="live"> Live (Gemini or Claude)</label>
-      </div>
-      <div class="ap-live" id="ap-live" hidden>
-        <input type="password" id="api-key" placeholder="Google (AIza…) or Anthropic API key" autocomplete="off" spellcheck="false">
-        <p class="note key-error" id="key-error" hidden></p>
-        <p class="note">Only computed metrics are sent, not raw rows.</p>
-      </div>
-    </details>
     <button type="button" class="chat-reset" id="chat-reset" title="Start again: clear the chat and reset the map">↺ Reset</button>
     <button type="button" class="chat-toggle" id="chat-toggle">Show dashboard →</button>
   </div>
   <div class="chat-log" id="chat-log" aria-live="polite">
     <div class="chat-welcome" id="chat-welcome">
-      <div class="ai-hi">Hi, I’m your AI assistant.<span>How can I help you today?</span></div>
+      <div class="ai-hi">Hi, I’m your planning assistant.<span>How can I help you today?</span></div>
       <div class="ai-chips" id="ai-hero-chips"></div>
     </div>
   </div>
@@ -229,9 +217,9 @@
 <script>window.L || document.write('<script src="vendor/leaflet/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
-<script src="js/map.js?v=202612120030"></script>
-<script src="js/charts.js?v=202612120030"></script>
-<script src="js/assistant.js?v=202612120030"></script>
-<script src="js/app.js?v=202612120030"></script>
+<script src="js/map.js?v=202612120100"></script>
+<script src="js/charts.js?v=202612120100"></script>
+<script src="js/assistant.js?v=202612120100"></script>
+<script src="js/app.js?v=202612120100"></script>
 </body>
 </html>
