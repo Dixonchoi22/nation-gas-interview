@@ -489,3 +489,8 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .next-q button{flex:1;min-width:0;text-align:left;font:inherit;font-size:13px;color:var(--blue);background:var(--accent-soft);border:1px solid #C9D3E0;border-radius:12px;padding:7px 12px;cursor:pointer}
 .next-q button::after{content:"  →";font-weight:700}
 .next-q button:hover{border-color:var(--blue);background:#fff}
+/* show one suggestion at a time, no numbers */
+.steps li:has(button:not(.next)){display:none}
+.steps button b{display:none!important}
+.steps button.next{border:1.5px solid var(--blue)}
+.steps button.next::after{content:"→";margin-left:auto;font-weight:700;color:var(--blue)}

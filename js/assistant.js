@@ -202,7 +202,7 @@
       'What would you tell the board?',
     ];
     const chips = document.getElementById('ai-hero-chips');
-    chips.innerHTML = `<div class="steps-h">Suggested questions</div>
+    chips.innerHTML = `<div class="steps-h">Suggested question</div>
       <ol class="steps">${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
       <details class="more-q"><summary>More example questions</summary><div>${QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('')}</div></details>`;
     // once the chat has started, the list goes away and only the next suggested question sits above the input box
