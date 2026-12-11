@@ -174,7 +174,7 @@
 
     const keyInput = document.getElementById('api-key');
     // take the last full key in the box, in case a new key was pasted next to an old one
-    const readKey = () => { const v = keyInput.value.trim(); const g = v.match(/AIza[0-9A-Za-z_-]{35}/g); const a = v.match(/sk-ant-[0-9A-Za-z_-]+/g); return g ? g[g.length - 1] : a ? a[a.length - 1] : v; };
+    const readKey = () => { const v = keyInput.value.trim(); const g = v.match(/AIza[0-9A-Za-z_-]{35}/g); const a = v.match(/sk-ant-[0-9A-Za-z_-]+/g); return g ? g[g.length - 1] : a ? a[a.length - 1] : v.split(/\s+/).pop().replace(/^['"]|['"]$/g, ''); };
     keyInput.addEventListener('input', () => { apiKey = readKey(); keyFailed = ''; document.getElementById('key-error').hidden = true; modeLabel(); });
     keyInput.addEventListener('focus', () => { if (keyFailed) keyInput.select(); });
     const mode = () => document.querySelector('input[name=mode]:checked').value;
@@ -182,7 +182,7 @@
     function modeLabel() {
       const live = mode() === 'live' && apiKey;
       const el = document.getElementById('chat-mode');
-      el.textContent = live ? (apiKey.startsWith('AIza') ? 'Live · Gemini' : 'Live · Claude') : mode() === 'live' ? (keyFailed ? 'Key rejected – paste a new one in ⚙' : 'Live · paste a key in ⚙') : 'Offline demo';
+      el.textContent = live ? (!apiKey.startsWith('sk-ant-') ? 'Live · Gemini' : 'Live · Claude') : mode() === 'live' ? (keyFailed ? 'Key rejected – paste a new one in ⚙' : 'Live · paste a key in ⚙') : 'Offline demo';
       el.classList.toggle('warn', mode() === 'live' && !apiKey);
     }
     document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
@@ -441,7 +441,7 @@
       const el = bubble('bot', '<span class="typing">Thinking…</span>');
       if (mode() !== 'live') return offline(q, el);
       if (!apiKey) return offline(q, el, 'Live mode needs an API key – showing the offline answer.');
-      const google = apiKey.startsWith('AIza');
+      const google = !apiKey.startsWith('sk-ant-');   // any key that is not an Anthropic key goes to Gemini
       try {
         const userText = `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}`;
         const onThought = (t, model) => {
@@ -465,7 +465,7 @@
         console.warn(err);
         // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
         if (/\b40[13]\b/.test(err.message) || /API key/i.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); const ke = document.getElementById('key-error'); ke.textContent = 'Google said: ' + err.message.replace(/^Gemini error /, ''); ke.hidden = false; }
-        offline(q, el, 'Live AI unavailable – showing the built-in answer. (' + err.message.replace(/^Gemini error /, 'Google: ').slice(0, 160) + ')');
+        offline(q, el, 'Live AI unavailable – showing the built-in answer. (' + err.message.replace(/^Gemini error /, 'Google: ').replace(/^API error /, 'Claude API: ').slice(0, 160) + ')');
       }
     }
   };
