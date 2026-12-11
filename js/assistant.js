@@ -464,8 +464,8 @@
       } catch (err) {
         console.warn(err);
         // a rejected key (401/403) will keep failing: switch to the built-in answers for the rest of the session
-        if (/\b40[013]\b/.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); const ke = document.getElementById('key-error'); ke.textContent = 'Google said: ' + err.message.replace(/^Gemini error /, ''); ke.hidden = false; }
-        offline(q, el, 'Live AI unavailable – showing the built-in answer.');
+        if (/\b40[13]\b/.test(err.message) || /API key/i.test(err.message)) { apiKey = ''; keyFailed = err.message; keyInput.value = ''; modeLabel(); const ke = document.getElementById('key-error'); ke.textContent = 'Google said: ' + err.message.replace(/^Gemini error /, ''); ke.hidden = false; }
+        offline(q, el, 'Live AI unavailable – showing the built-in answer. (' + err.message.replace(/^Gemini error /, 'Google: ').slice(0, 160) + ')');
       }
     }
   };
