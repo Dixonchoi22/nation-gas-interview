@@ -481,3 +481,11 @@ a.gl:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .chat-reset+.chat-toggle{margin-left:0}
 .map-reset{position:absolute;left:12px;top:88px;z-index:800;font:inherit;font-size:12px;font-weight:700;color:var(--blue);background:#fff;border:0;border-radius:8px;padding:6px 10px;box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:pointer}
 .map-reset:hover{background:var(--accent-soft)}
+/* chat started: hide the list, show only the next suggestion above the input */
+.chat-welcome.small{display:none}
+.next-q{display:flex;align-items:center;gap:8px;margin:0 14px 8px;flex-wrap:wrap}
+.shell.chat-only .next-q{max-width:792px;width:calc(100% - 28px);margin-left:auto;margin-right:auto}
+.next-q span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.next-q button{flex:1;min-width:0;text-align:left;font:inherit;font-size:13px;color:var(--blue);background:var(--accent-soft);border:1px solid #C9D3E0;border-radius:12px;padding:7px 12px;cursor:pointer}
+.next-q button::after{content:"  →";font-weight:700}
+.next-q button:hover{border-color:var(--blue);background:#fff}

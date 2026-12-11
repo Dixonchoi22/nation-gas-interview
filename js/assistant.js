@@ -205,9 +205,15 @@
     chips.innerHTML = `<div class="steps-h">Suggested questions</div>
       <ol class="steps">${STEPS.map((q, i) => `<li><button type="button" data-step="${i}"><b>${i + 1}</b><span>${esc(q)}</span></button></li>`).join('')}</ol>
       <details class="more-q"><summary>More example questions</summary><div>${QUESTIONS.map((x, i) => `<button type="button" data-i="${i}">${esc(x.q)}</button>`).join('')}</div></details>`;
+    // once the chat has started, the list goes away and only the next suggested question sits above the input box
+    const nextBox = document.getElementById('next-q');
     const markNext = () => {
       const next = chips.querySelector('.steps button:not(.done)');
       chips.querySelectorAll('.steps button').forEach((b) => b.classList.toggle('next', b === next));
+      const started = !!log.querySelector('.msg');
+      nextBox.hidden = !started || !next;
+      if (started && next) nextBox.innerHTML = `<span>Suggested next</span><button type="button">${esc(STEPS[+next.dataset.step])}</button>`;
+      if (started && next) nextBox.querySelector('button').onclick = () => next.click();
     };
     markNext();
     chips.querySelectorAll('.steps button').forEach((b) => b.addEventListener('click', () => {
@@ -241,12 +247,14 @@
       if (DCR.map) DCR.map.reset();
       DCR.showPage('map');
       DCR.setSplit(false);
+      fitted = false;   // refit the map next time it is shown
       input.value = ''; input.focus();
     });
 
     function bubble(cls, html) {
       const w = document.getElementById('chat-welcome');
       if (w) w.classList.add('small');
+      setTimeout(markNext, 0);
       const d = document.createElement('div');
       d.className = 'msg ' + cls;
       d.innerHTML = html;
