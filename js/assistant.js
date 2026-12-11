@@ -153,35 +153,54 @@
       show(q, r.answer, r.ids, note);
     }
 
+    // Claude Messages API (key starting sk-ant-)
+    async function askClaude(userText) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: MODEL, max_tokens: 800, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
+      });
+      if (!res.ok) throw new Error('API error ' + res.status);
+      const body = await res.json();
+      return (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+    }
+    // Google Gemini API (key starting AIza). Tries a few model names in case one is retired.
+    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    async function askGemini(userText) {
+      let last = '';
+      for (const model of GEMINI_MODELS) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            generationConfig: { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json' },
+          }),
+        });
+        if (res.status === 404) { last = 'model not found'; continue; }
+        if (!res.ok) { let msg = ''; try { msg = (await res.json()).error.message; } catch (e) { /* ignore */ } throw new Error(`Gemini error ${res.status}${msg ? ': ' + msg : ''}`); }
+        const body = await res.json();
+        const parts = (body.candidates && body.candidates[0] && body.candidates[0].content && body.candidates[0].content.parts) || [];
+        return parts.filter((p) => !p.thought).map((p) => p.text || '').join('');
+      }
+      throw new Error('Gemini ' + last);
+    }
+
     async function ask(q) {
       if (mode() !== 'live') return offline(q);
       if (!apiKey) return offline(q, 'Live mode needs an API key – showing the offline answer.');
-      out.innerHTML = `<div class="q">${esc(q)}</div><p class="muted">Asking Claude…</p>`;
+      const google = apiKey.startsWith('AIza');
+      out.innerHTML = `<div class="q">${esc(q)}</div><p class="muted">Asking ${google ? 'Gemini' : 'Claude'}…</p>`;
       try {
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true',
-          },
-          body: JSON.stringify({
-            model: MODEL,
-            max_tokens: 800,
-            system: SYSTEM_PROMPT,
-            messages: [{ role: 'user', content: `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}` }],
-          }),
-        });
-        if (!res.ok) throw new Error('API error ' + res.status);
-        const body = await res.json();
-        const text = (body.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+        const userText = `METRICS JSON:\n${JSON.stringify(compactMetrics())}\n\nQUESTION: ${q}`;
+        const text = google ? await askGemini(userText) : await askClaude(userText);
         const m = text.match(/\{[\s\S]*\}/);
         if (!m) throw new Error('Reply was not JSON');
         const parsed = JSON.parse(m[0]);
         if (typeof parsed.answer !== 'string') throw new Error('Reply missing answer');
         const ids = Array.isArray(parsed.section_ids) ? parsed.section_ids.filter((id) => M.byId[id]) : [];
-        show(q, parsed.answer, ids, 'Live answer from Claude, grounded in the computed metrics JSON.');
+        show(q, parsed.answer, ids, `Live answer from ${google ? 'Gemini' : 'Claude'}, grounded in the computed metrics JSON.`);
       } catch (err) {
         console.warn(err);
         offline(q, `Live mode failed (${err.message}). Showing offline answer.`);
