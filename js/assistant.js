@@ -14,7 +14,7 @@
   // Read it once into memory, then remove it from the address bar.
   const sharedKey = (() => {
     const m = location.hash.match(/(?:^#|&)key=([^&]+)/);
-    if (!m) return '';
+    if (!m) return (window.DCR_API_KEY || '').trim();   // optional key file js/config.js (owner's choice; see README)
     history.replaceState(null, '', location.pathname + location.search + '#map');
     return decodeURIComponent(m[1]).trim();
   })();
