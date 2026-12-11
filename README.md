@@ -138,3 +138,4 @@ vendor/             local fallback copies of Leaflet and Chart.js
 
 ## Route options (illustrative)
 `data/generate_route_options.py` draws two alternative corridors per section (about 2.5 km either side, same start and end) and scores each one against the map layers: protected sites crossed and households within 2 km are REAL (Natural England, ONS Census 2021); objection rate, refused access, FEED cost and programme change are FICTIONAL estimates. Output: `data/route_options.json`. The AI assistant compares these options and draws them on the map. Routes are illustrative, not real alignments.
+Land parcels along the alternative options: `python data/fetch_parcels.py --options` (REAL HM Land Registry INSPIRE parcels within 150 m of each option; Crown copyright, see attribution above) then `python data/generate_option_parcels.py`, which adds a FICTIONAL access status and writes `data/route_parcels/S1.geojson` … (loaded only when that section's options are shown).
