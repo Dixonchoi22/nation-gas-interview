@@ -10,6 +10,14 @@
   const SYSTEM_PROMPT = 'You are a project controls assistant for a fictional demo portfolio. Answer only from the JSON provided. Never calculate new numbers; quote the metrics given. If the data does not answer the question, say so. Reply as JSON: {"answer": string, "section_ids": string[]}. Keep answers under 120 words.';
 
   let apiKey = ''; // in-memory only
+  // Share link: https://…/#key=AIza…  The part after # is never sent to the web server and is not in the repo.
+  // Read it once into memory, then remove it from the address bar.
+  const sharedKey = (() => {
+    const m = location.hash.match(/(?:^#|&)key=([^&]+)/);
+    if (!m) return '';
+    history.replaceState(null, '', location.pathname + location.search + '#map');
+    return decodeURIComponent(m[1]).trim();
+  })();
 
   DCR.initAssistant = function (M) {
     const f = DCR.fmt, esc = DCR.esc;
@@ -130,6 +138,12 @@
       document.getElementById('ap-live').hidden = mode() !== 'live';
     }));
     const mode = () => document.querySelector('input[name=mode]:checked').value;
+    if (sharedKey) {   // opened from a share link: switch to live mode with the key already in place
+      apiKey = sharedKey;
+      keyInput.value = sharedKey;
+      document.querySelector('input[name=mode][value=live]').checked = true;
+      document.getElementById('ap-live').hidden = false;
+    }
 
     document.getElementById('ask-form').addEventListener('submit', (e) => {
       e.preventDefault();
